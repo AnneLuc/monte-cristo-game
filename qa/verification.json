@@ -1,0 +1,24 @@
+{
+  "project": "monte-cristo-return-ledger",
+  "verifiedAt": "2026-12-11",
+  "viewport": "390x844",
+  "buildPassed": true,
+  "storyGraphBrokenLinks": 0,
+  "consoleErrors": 0,
+  "failedNetworkRequests": 0,
+  "checks": {
+    "titleScreenAndOilPortrait": "PASS",
+    "chapter0EntanglementsAndFourOptions": "PASS",
+    "chapter2MultiPathMaskAndMultiTurnInquiry": "PASS",
+    "chapter7FinaleAndEndingScreen": "PASS_AFTER_FIX",
+    "consoleAndNetworkZeroErrors": "PASS"
+  },
+  "fixedDefects": [
+    "Hid floating scene location stamp on EndingScreen to eliminate overlap with ending subtitle on 390x844",
+    "Split EndingScreen stats into 4 distinct columns (iron, mercy, truth, clues/10) so truth > 10 is never misread as 11/10 clues"
+  ],
+  "remainingOptionalArtSlots": {
+    "installedPortraits": ["count", "mercedes", "morrel"],
+    "manifestPath": "design/ASSET_MANIFEST.md"
+  }
+}
