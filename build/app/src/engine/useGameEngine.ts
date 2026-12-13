@@ -4,6 +4,7 @@ import { SoundEngine } from '../audio/soundEngine';
 import { ACHIEVEMENT_MAP } from '../data/achievements';
 import { CHAPTERS, CHAPTER_ORDER } from '../data/chapters';
 import { CLUES } from '../data/clues';
+import { ALL_ROUTE_ORDER, getRouteForChapter, ROUTES } from '../data/routes';
 import { PlatformAdapter } from '../platform/adapter';
 import {
   BondKey,
@@ -12,25 +13,102 @@ import {
   EffectType,
   EndingId,
   GameState,
+  PlayableRouteId,
+  RouteId,
   StatDelta,
   StoryNode
 } from '../types/game';
 
-const SAVE_KEY = 'mc_return_ledger_save_v2';
+const LEGACY_SAVE_KEY = 'mc_return_ledger_save_v2';
+const SAVE_PREFIX = 'mc_return_ledger_save_v3_';
 const META_KEY = 'mc_return_ledger_meta_v2';
 
 interface MetaProgress {
   unlockedChapters: ChapterId[];
   unlockedEndings: EndingId[];
+  completedRoutes: PlayableRouteId[];
   achievements: string[];
   completedSideStories: string[];
 }
 
+function getSaveKey(routeId: RouteId): string {
+  return `${SAVE_PREFIX}${routeId}`;
+}
+
+function loadRouteSave(routeId: RouteId): GameState | null {
+  const saved = PlatformAdapter.getStorage<GameState>(getSaveKey(routeId));
+  if (saved && saved.chapterId && CHAPTERS[saved.chapterId]) {
+    return {
+      ...saved,
+      routeId: saved.routeId ?? routeId,
+      completedRoutes: saved.completedRoutes ?? []
+    };
+  }
+  // Seamless migration of legacy v2 save into Dantes route
+  if (routeId === 'dantes') {
+    const legacy = PlatformAdapter.getStorage<GameState>(LEGACY_SAVE_KEY);
+    if (legacy && typeof legacy.francs === 'number' && legacy.bonds && CHAPTERS[legacy.chapterId]) {
+      return {
+        ...legacy,
+        routeId: 'dantes',
+        completedRoutes: legacy.completedRoutes ?? []
+      };
+    }
+  }
+  return null;
+}
+
+function scanAllRouteSaves(): Record<RouteId, boolean> {
+  const result = {} as Record<RouteId, boolean>;
+  ALL_ROUTE_ORDER.forEach((rid) => {
+    result[rid] = Boolean(loadRouteSave(rid));
+  });
+  return result;
+}
+
 function loadMeta(): MetaProgress {
-  const saved = PlatformAdapter.getStorage<MetaProgress>(META_KEY);
+  const saved = PlatformAdapter.getStorage<Partial<MetaProgress>>(META_KEY);
+  const unlockedEndings = saved?.unlockedEndings ?? [];
+  // Retroactively infer completedRoutes from previously unlocked non-bad endings
+  const inferredRoutes = new Set<PlayableRouteId>(saved?.completedRoutes ?? []);
+  if (
+    unlockedEndings.some((e) =>
+      ['end_wait_and_hope', 'end_lone_arbiter', 'end_marseille_dream'].includes(e)
+    )
+  ) {
+    inferredRoutes.add('dantes');
+  }
+  if (
+    unlockedEndings.some((e) =>
+      ['end_mer_marseille_lantern', 'end_mer_dawn_reconcile', 'end_mer_gilded_cage'].includes(e)
+    )
+  ) {
+    inferredRoutes.add('mercedes');
+  }
+  if (
+    unlockedEndings.some((e) =>
+      ['end_vil_confession', 'end_vil_court_collapse', 'end_vil_cold_escape'].includes(e)
+    )
+  ) {
+    inferredRoutes.add('villefort');
+  }
+  if (
+    unlockedEndings.some((e) =>
+      ['end_dan_catacomb_epiphany', 'end_dan_golden_ruin', 'end_dan_early_retreat'].includes(e)
+    )
+  ) {
+    inferredRoutes.add('danglars');
+  }
+
+  const baseChapters: ChapterId[] = ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1'];
+  const mergedChapters = Array.from(
+    new Set<ChapterId>([...baseChapters, ...(saved?.unlockedChapters ?? [])])
+  );
+
   return {
-    unlockedChapters: saved?.unlockedChapters?.length ? saved.unlockedChapters : ['ch0'],
-    unlockedEndings: saved?.unlockedEndings ?? [],
+    unlockedChapters: mergedChapters,
+    unlockedEndings,
+    completedRoutes: Array.from(inferredRoutes),
     achievements: saved?.achievements ?? [],
     completedSideStories: saved?.completedSideStories ?? []
   };
@@ -42,8 +120,10 @@ function saveMeta(meta: MetaProgress): void {
 
 function createInitialState(chapterId: ChapterId = 'ch0'): GameState {
   const ch = CHAPTERS[chapterId];
+  const routeId = ch.routeId ?? getRouteForChapter(chapterId);
   const meta = loadMeta();
-  const seedCluesByChapter: Record<ChapterId, string[]> = {
+
+  const seedCluesByChapter: Partial<Record<ChapterId, string[]>> = {
     ch0: [],
     ch1: ['E02'],
     ch2: ['E01', 'E02'],
@@ -51,35 +131,74 @@ function createInitialState(chapterId: ChapterId = 'ch0'): GameState {
     ch4: ['E01', 'E02', 'E03', 'E04', 'E05'],
     ch5: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06'],
     ch6: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07'],
-    ch7: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10']
+    ch7: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10'],
+    mer_ch1: [],
+    mer_ch2: ['M01'],
+    mer_ch3: ['M01', 'M02'],
+    mer_ch4: ['M01', 'M02', 'M03'],
+    vil_ch1: [],
+    vil_ch2: ['V01'],
+    vil_ch3: ['V01', 'V02'],
+    vil_ch4: ['V01', 'V02', 'V03'],
+    dan_ch1: [],
+    dan_ch2: ['D01'],
+    dan_ch3: ['D01', 'D02'],
+    dan_ch4: ['D01', 'D02', 'D03'],
+    conv_ch1: []
   };
-  const startingFrancs =
-    chapterId === 'ch0' || chapterId === 'ch1' || chapterId === 'ch2'
-      ? 0
-      : chapterId === 'ch3'
-      ? 5000000
-      : 4700000;
+
+  const seededClues = [...(seedCluesByChapter[chapterId] ?? [])];
+
+  let startingFrancs = 0;
+  if (routeId === 'dantes') {
+    startingFrancs =
+      chapterId === 'ch0' || chapterId === 'ch1' || chapterId === 'ch2'
+        ? 0
+        : chapterId === 'ch3'
+        ? 5000000
+        : 4700000;
+  } else if (routeId === 'danglars') {
+    startingFrancs =
+      chapterId === 'dan_ch1' || chapterId === 'dan_ch2'
+        ? 12000
+        : chapterId === 'dan_ch3'
+        ? 5400000
+        : 5000000;
+  }
+
+  const baseMercy =
+    routeId === 'dantes' ? (chapterId === 'ch0' ? 0 : 25) : chapterId.endsWith('_ch1') ? 10 : 20;
+  const baseIron = routeId === 'dantes' ? 0 : chapterId.endsWith('_ch1') ? 10 : 20;
 
   return {
+    routeId,
     chapterId,
     nodeId: ch.startNodeId,
     scene: ch.defaultScene,
     identity: ch.defaultIdentity,
-    iron: 0,
-    mercy: chapterId === 'ch0' ? 0 : 25,
-    truth: seedCluesByChapter[chapterId].length,
+    iron: baseIron,
+    mercy: baseMercy,
+    truth: seededClues.length,
     exposure: 0,
     francs: startingFrancs,
     bonds: {
       mercedes: chapterId === 'ch0' ? 20 : 25,
       faria: chapterId === 'ch0' ? 0 : 30,
-      haydee: chapterId === 'ch4' || chapterId === 'ch5' || chapterId === 'ch6' || chapterId === 'ch7' ? 25 : 0,
+      haydee: ['ch4', 'ch5', 'ch6', 'ch7'].includes(chapterId) ? 25 : 0,
       morrel: chapterId === 'ch0' ? 15 : 30
     },
-    clues: [...seedCluesByChapter[chapterId]],
-    flags: chapterId === 'ch7' ? { spared_albert: true, saved_valentine: true } : {},
-    unlockedChapters: Array.from(new Set([...meta.unlockedChapters, chapterId])),
+    clues: seededClues,
+    flags:
+      chapterId === 'ch7'
+        ? { spared_albert: true, saved_valentine: true }
+        : chapterId === 'conv_ch1'
+        ? {
+            conv_has_all_four: meta.completedRoutes.length >= 4
+          }
+        : {},
+    unlockedChapters: Array.from(new Set<ChapterId>([...meta.unlockedChapters, chapterId])),
     unlockedEndings: meta.unlockedEndings,
+    completedRoutes: meta.completedRoutes,
     achievements: meta.achievements,
     completedSideStories: meta.completedSideStories,
     logs: [],
@@ -94,7 +213,43 @@ function createInitialState(chapterId: ChapterId = 'ch0'): GameState {
 }
 
 export function resolveFinalEnding(state: GameState): EndingId {
-  const { mercy, iron, truth, flags } = state;
+  const { routeId, mercy, iron, truth, flags } = state;
+
+  if (routeId === 'mercedes') {
+    if (flags.mer_confessed_truth && iron >= 30 && truth >= 3) {
+      return 'end_mer_dawn_reconcile';
+    }
+    if (flags.mer_kept_cage || (mercy > iron + 15 && !flags.mer_abandoned_estate)) {
+      return 'end_mer_gilded_cage';
+    }
+    return 'end_mer_marseille_lantern';
+  }
+
+  if (routeId === 'villefort') {
+    if (flags.vil_chose_confess && mercy >= 25) {
+      return 'end_vil_confession';
+    }
+    if (flags.vil_chose_escape) {
+      return 'end_vil_cold_escape';
+    }
+    return 'end_vil_court_collapse';
+  }
+
+  if (routeId === 'danglars') {
+    if (flags.dan_chose_retreat && mercy >= 25) {
+      return 'end_dan_early_retreat';
+    }
+    if (flags.dan_refused_repent || (iron > mercy + 20 && !flags.dan_repented)) {
+      return 'end_dan_golden_ruin';
+    }
+    return 'end_dan_catacomb_epiphany';
+  }
+
+  if (routeId === 'convergence') {
+    return 'end_convergence_symphony';
+  }
+
+  // Default: Dantes main route (unchanged)
   if (flags.mercedes_dream_flag && flags.saved_valentine && mercy >= 55) {
     return 'end_marseille_dream';
   }
@@ -115,17 +270,14 @@ export function resolveFinalEnding(state: GameState): EndingId {
 
 export function useGameEngine() {
   const [screen, setScreen] = useState<'title' | 'play' | 'ending'>('title');
+  const [selectedRoute, setSelectedRoute] = useState<RouteId>('dantes');
+  const [routeSaves, setRouteSaves] = useState<Record<RouteId, boolean>>(() => scanAllRouteSaves());
   const [state, setState] = useState<GameState>(() => {
-    const saved = PlatformAdapter.getStorage<GameState>(SAVE_KEY);
-    if (saved && typeof saved.francs === 'number' && saved.bonds) {
-      return saved;
-    }
+    const saved = loadRouteSave('dantes');
+    if (saved) return saved;
     return createInitialState('ch0');
   });
-  const [hasSave, setHasSave] = useState<boolean>(() => {
-    const saved = PlatformAdapter.getStorage<GameState>(SAVE_KEY);
-    return Boolean(saved && typeof saved.francs === 'number');
-  });
+
   const [activeEnding, setActiveEnding] = useState<{ endingId: EndingId; retryNodeId?: string } | null>(null);
   const [showChapterIntro, setShowChapterIntro] = useState<boolean>(false);
   const [activeEffect, setActiveEffect] = useState<EffectType | null>(null);
@@ -137,7 +289,7 @@ export function useGameEngine() {
   const achTimerRef = useRef<number | null>(null);
   const effectTimerRef = useRef<number | null>(null);
 
-  const chapter = CHAPTERS[state.chapterId];
+  const chapter = CHAPTERS[state.chapterId] ?? CHAPTERS.ch0;
   const currentNode: StoryNode = useMemo(() => {
     return chapter.nodes[state.nodeId] ?? chapter.nodes[chapter.startNodeId];
   }, [chapter, state.nodeId]);
@@ -147,7 +299,11 @@ export function useGameEngine() {
     if (screen === 'title') {
       BgmEngine.setTheme('marseille');
     } else if (screen === 'ending' && activeEnding) {
-      BgmEngine.setTheme(activeEnding.endingId === 'end_wait_and_hope' ? 'marseille' : 'candlelight');
+      const hopeful =
+        activeEnding.endingId === 'end_wait_and_hope' ||
+        activeEnding.endingId === 'end_convergence_symphony' ||
+        activeEnding.endingId === 'end_mer_dawn_reconcile';
+      BgmEngine.setTheme(hopeful ? 'marseille' : 'candlelight');
     } else if (screen === 'play') {
       BgmEngine.setThemeForScene(state.scene);
     }
@@ -170,36 +326,37 @@ export function useGameEngine() {
     toastTimerRef.current = window.setTimeout(() => setClueToast(null), 2600);
   }, []);
 
+  const persistMetaFromState = (s: GameState) => {
+    saveMeta({
+      unlockedChapters: s.unlockedChapters,
+      unlockedEndings: s.unlockedEndings,
+      completedRoutes: s.completedRoutes,
+      achievements: s.achievements,
+      completedSideStories: s.completedSideStories
+    });
+  };
+
   const unlockAchievement = useCallback((achId?: string) => {
     if (!achId || !ACHIEVEMENT_MAP[achId]) return;
     setState((prev) => {
       if (prev.achievements.includes(achId)) return prev;
       const nextAch = [...prev.achievements, achId];
-      saveMeta({
-        unlockedChapters: prev.unlockedChapters,
-        unlockedEndings: prev.unlockedEndings,
-        achievements: nextAch,
-        completedSideStories: prev.completedSideStories
-      });
+      const nextState = { ...prev, achievements: nextAch };
+      persistMetaFromState(nextState);
       setAchievementToast(achId);
       SoundEngine.play('present_ok');
       if (achTimerRef.current) window.clearTimeout(achTimerRef.current);
       achTimerRef.current = window.setTimeout(() => setAchievementToast(null), 3000);
-      return { ...prev, achievements: nextAch };
+      return nextState;
     });
   }, []);
 
-  // Persist save automatically during play
+  // Persist route-specific save automatically during play
   useEffect(() => {
     if (screen === 'play') {
-      PlatformAdapter.setStorage(SAVE_KEY, state);
-      setHasSave(true);
-      saveMeta({
-        unlockedChapters: state.unlockedChapters,
-        unlockedEndings: state.unlockedEndings,
-        achievements: state.achievements,
-        completedSideStories: state.completedSideStories
-      });
+      PlatformAdapter.setStorage(getSaveKey(state.routeId), state);
+      setRouteSaves((prev) => (prev[state.routeId] ? prev : { ...prev, [state.routeId]: true }));
+      persistMetaFromState(state);
     }
   }, [state, screen]);
 
@@ -286,13 +443,9 @@ export function useGameEngine() {
         const unlockedEndings = prev.unlockedEndings.includes(currentNode.endingId)
           ? prev.unlockedEndings
           : [...prev.unlockedEndings, currentNode.endingId];
-        saveMeta({
-          unlockedChapters: prev.unlockedChapters,
-          unlockedEndings,
-          achievements: prev.achievements,
-          completedSideStories: prev.completedSideStories
-        });
-        return { ...prev, unlockedEndings };
+        const nextState = { ...prev, unlockedEndings };
+        persistMetaFromState(nextState);
+        return nextState;
       });
       setActiveEnding({ endingId: currentNode.endingId, retryNodeId: currentNode.retryNodeId });
       setScreen('ending');
@@ -318,26 +471,51 @@ export function useGameEngine() {
     SoundEngine.play('chord');
     lastEnteredKey.current = '';
     const fresh = createInitialState(chapterId);
+    setSelectedRoute(fresh.routeId);
     setState(fresh);
     setActiveEnding(null);
     setShowChapterIntro(true);
     setScreen('play');
   }, []);
 
+  const startRoute = useCallback(
+    (routeId: RouteId, chapterId?: ChapterId) => {
+      const targetChapter = chapterId ?? ROUTES[routeId].chapters[0];
+      startNewGame(targetChapter);
+    },
+    [startNewGame]
+  );
+
+  const continueRoute = useCallback(
+    (routeId: RouteId) => {
+      BgmEngine.unlock();
+      const saved = loadRouteSave(routeId);
+      if (saved) {
+        const latestMeta = loadMeta();
+        SoundEngine.play('tap');
+        lastEnteredKey.current = '';
+        setSelectedRoute(routeId);
+        setState({
+          ...saved,
+          unlockedChapters: latestMeta.unlockedChapters,
+          unlockedEndings: latestMeta.unlockedEndings,
+          completedRoutes: latestMeta.completedRoutes,
+          achievements: latestMeta.achievements,
+          completedSideStories: latestMeta.completedSideStories
+        });
+        setActiveEnding(null);
+        setShowChapterIntro(false);
+        setScreen('play');
+      } else {
+        startRoute(routeId);
+      }
+    },
+    [startRoute]
+  );
+
   const continueGame = useCallback(() => {
-    BgmEngine.unlock();
-    const saved = PlatformAdapter.getStorage<GameState>(SAVE_KEY);
-    if (saved && typeof saved.francs === 'number') {
-      SoundEngine.play('tap');
-      lastEnteredKey.current = '';
-      setState(saved);
-      setActiveEnding(null);
-      setShowChapterIntro(false);
-      setScreen('play');
-    } else {
-      startNewGame('ch0');
-    }
-  }, [startNewGame]);
+    continueRoute(selectedRoute);
+  }, [continueRoute, selectedRoute]);
 
   const advanceDialogue = useCallback(() => {
     BgmEngine.unlock();
@@ -361,19 +539,23 @@ export function useGameEngine() {
   }, [currentNode, state.clues, showClueToast, unlockAchievement]);
 
   const completeMinigame = useCallback(
-    (res: { perfect: boolean; achievementId?: string }) => {
+    (res: { perfect: boolean; achievementId?: string; statDelta?: StatDelta; setFlag?: string }) => {
       if (currentNode.type !== 'minigame') return;
       if (res.achievementId) unlockAchievement(res.achievementId);
       if (currentNode.grantClue && !state.clues.includes(currentNode.grantClue)) {
         showClueToast(currentNode.grantClue);
       }
       setState((prev) => {
-        const bonusDelta: StatDelta = {
-          ...(currentNode.delta ?? {}),
-          truth: (currentNode.delta?.truth ?? 0) + (res.perfect ? 1 : 0)
+        const mergedDelta: StatDelta = {
+          iron: (currentNode.delta?.iron ?? 0) + (res.statDelta?.iron ?? 0),
+          mercy: (currentNode.delta?.mercy ?? 0) + (res.statDelta?.mercy ?? 0),
+          truth: (currentNode.delta?.truth ?? 0) + (res.statDelta?.truth ?? 0) + (res.perfect ? 1 : 0),
+          exposure: (currentNode.delta?.exposure ?? 0) + (res.statDelta?.exposure ?? 0),
+          francs: (currentNode.delta?.francs ?? 0) + (res.statDelta?.francs ?? 0)
         };
-        const updated = applyDelta(prev, bonusDelta, currentNode.grantClue, currentNode.setFlag);
-        return { ...updated, nodeId: currentNode.next };
+        const updated = applyDelta(prev, mergedDelta, currentNode.grantClue, currentNode.setFlag);
+        const nextFlags = res.setFlag ? { ...updated.flags, [res.setFlag]: true } : updated.flags;
+        return { ...updated, flags: nextFlags, nodeId: currentNode.next };
       });
     },
     [currentNode, state.clues, showClueToast, unlockAchievement]
@@ -403,13 +585,9 @@ export function useGameEngine() {
         const alreadyDone = prev.completedSideStories.includes(storyId);
         const updated = alreadyDone ? prev : applyDelta(prev, delta);
         const nextStories = alreadyDone ? prev.completedSideStories : [...prev.completedSideStories, storyId];
-        saveMeta({
-          unlockedChapters: updated.unlockedChapters,
-          unlockedEndings: updated.unlockedEndings,
-          achievements: updated.achievements,
-          completedSideStories: nextStories
-        });
-        return { ...updated, completedSideStories: nextStories };
+        const nextState = { ...updated, completedSideStories: nextStories };
+        persistMetaFromState(nextState);
+        return nextState;
       });
     },
     [unlockAchievement]
@@ -465,13 +643,9 @@ export function useGameEngine() {
           const unlockedEndings = prev.unlockedEndings.includes(badId)
             ? prev.unlockedEndings
             : [...prev.unlockedEndings, badId];
-          saveMeta({
-            unlockedChapters: prev.unlockedChapters,
-            unlockedEndings,
-            achievements: prev.achievements,
-            completedSideStories: prev.completedSideStories
-          });
-          return { ...prev, exposure: nextExposure, unlockedEndings };
+          const nextState = { ...prev, exposure: nextExposure, unlockedEndings };
+          persistMetaFromState(nextState);
+          return nextState;
         });
         setActiveEnding({ endingId: badId, retryNodeId: currentNode.id });
         setScreen('ending');
@@ -490,18 +664,19 @@ export function useGameEngine() {
     if (currentNode.resolveFinalEnding) {
       const endingId = resolveFinalEnding(state);
       if (endingId === 'end_wait_and_hope') unlockAchievement('ach_wait_and_hope');
+      if (endingId === 'end_convergence_symphony') unlockAchievement('ach_rashomon_master');
       SoundEngine.play('chord');
       setState((prev) => {
         const unlockedEndings = prev.unlockedEndings.includes(endingId)
           ? prev.unlockedEndings
           : [...prev.unlockedEndings, endingId];
-        saveMeta({
-          unlockedChapters: prev.unlockedChapters,
-          unlockedEndings,
-          achievements: prev.achievements,
-          completedSideStories: prev.completedSideStories
-        });
-        return { ...prev, unlockedEndings };
+        let completedRoutes = prev.completedRoutes;
+        if (prev.routeId !== 'convergence' && !completedRoutes.includes(prev.routeId)) {
+          completedRoutes = [...completedRoutes, prev.routeId];
+        }
+        const nextState = { ...prev, unlockedEndings, completedRoutes };
+        persistMetaFromState(nextState);
+        return nextState;
       });
       setActiveEnding({ endingId });
       setScreen('ending');
@@ -544,6 +719,7 @@ export function useGameEngine() {
 
   const returnToTitle = useCallback(() => {
     SoundEngine.play('tap');
+    setRouteSaves(scanAllRouteSaves());
     setScreen('title');
   }, []);
 
@@ -551,19 +727,29 @@ export function useGameEngine() {
     () => ({
       unlockedChapters: state.unlockedChapters,
       unlockedEndings: state.unlockedEndings,
+      completedRoutes: state.completedRoutes,
       achievements: state.achievements,
       completedSideStories: state.completedSideStories,
       totalChapters: CHAPTER_ORDER.length
     }),
-    [state.unlockedChapters, state.unlockedEndings, state.achievements, state.completedSideStories]
+    [
+      state.unlockedChapters,
+      state.unlockedEndings,
+      state.completedRoutes,
+      state.achievements,
+      state.completedSideStories
+    ]
   );
 
   return {
     screen,
+    selectedRoute,
+    setSelectedRoute,
+    routeSaves,
     state,
     chapter,
     currentNode,
-    hasSave,
+    hasSave: routeSaves[selectedRoute],
     meta,
     activeEnding,
     showChapterIntro,
@@ -573,6 +759,8 @@ export function useGameEngine() {
     achievementToast,
     presentWrongFeedback,
     startNewGame,
+    startRoute,
+    continueRoute,
     continueGame,
     advanceDialogue,
     completeProp,

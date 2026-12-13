@@ -1,5 +1,6 @@
 import React from 'react';
 import { ENDINGS } from '../data/endings';
+import { CONVERGENCE_REQUIRED_ROUTES, ROUTES } from '../data/routes';
 import { EndingId, GameState } from '../types/game';
 import { SceneBackdrop } from './SceneBackdrop';
 
@@ -9,6 +10,7 @@ interface Props {
   canRetry: boolean;
   onRetry: () => void;
   onOpenGallery: () => void;
+  onStartConvergence: () => void;
   onReturnTitle: () => void;
 }
 
@@ -18,9 +20,17 @@ export const EndingScreen: React.FC<Props> = ({
   canRetry,
   onRetry,
   onOpenGallery,
+  onStartConvergence,
   onReturnTitle
 }) => {
   const ending = ENDINGS[endingId];
+  const routeMeta = ROUTES[ending.routeId];
+  const routeClueTotal = routeMeta.clueIds.length;
+  const routeOwnedClues = routeMeta.clueIds.filter((id) => state.clues.includes(id)).length;
+  const canLaunchConvergence =
+    !ending.isBadEnd &&
+    ending.routeId !== 'convergence' &&
+    state.completedRoutes.length >= CONVERGENCE_REQUIRED_ROUTES;
 
   return (
     <div className="stage-area" style={{ justifyContent: 'space-between' }}>
@@ -43,12 +53,12 @@ export const EndingScreen: React.FC<Props> = ({
             style={{
               display: 'inline-block',
               fontSize: 11,
-              letterSpacing: '0.2em',
-              padding: '3px 10px',
+              letterSpacing: '0.16em',
+              padding: '3px 11px',
               borderRadius: 999,
-              border: `1px solid ${ending.isBadEnd ? '#e06e75' : 'var(--accent-gold)'}`,
+              border: `1px solid ${ending.isBadEnd ? '#e06e75' : routeMeta.accentColor}`,
               color: ending.isBadEnd ? '#ff9fa5' : 'var(--accent-gold-soft)',
-              background: 'rgba(11, 16, 27, 0.72)'
+              background: 'rgba(11, 16, 27, 0.76)'
             }}
           >
             {ending.code}
@@ -57,7 +67,7 @@ export const EndingScreen: React.FC<Props> = ({
             style={{
               margin: '10px 0 4px',
               fontFamily: 'var(--font-serif)',
-              fontSize: 28,
+              fontSize: 27,
               letterSpacing: '0.1em',
               color: '#fff5e2'
             }}
@@ -99,7 +109,7 @@ export const EndingScreen: React.FC<Props> = ({
           )}
         </div>
 
-        {/* Run summary stats */}
+        {/* Run summary stats (route-aware) */}
         <div
           style={{
             display: 'grid',
@@ -114,11 +124,11 @@ export const EndingScreen: React.FC<Props> = ({
           }}
         >
           <div>
-            <div style={{ color: 'var(--text-muted)', fontSize: 10 }}>铁腕值</div>
+            <div style={{ color: 'var(--text-muted)', fontSize: 10 }}>{routeMeta.statLabels.primary}值</div>
             <div style={{ color: '#e88b90', fontWeight: 700, fontSize: 15 }}>{state.iron}</div>
           </div>
           <div>
-            <div style={{ color: 'var(--text-muted)', fontSize: 10 }}>仁心值</div>
+            <div style={{ color: 'var(--text-muted)', fontSize: 10 }}>{routeMeta.statLabels.secondary}值</div>
             <div style={{ color: '#7cc4d9', fontWeight: 700, fontSize: 15 }}>{state.mercy}</div>
           </div>
           <div>
@@ -126,12 +136,35 @@ export const EndingScreen: React.FC<Props> = ({
             <div style={{ color: 'var(--accent-gold-soft)', fontWeight: 700, fontSize: 15 }}>{state.truth}</div>
           </div>
           <div>
-            <div style={{ color: 'var(--text-muted)', fontSize: 10 }}>密档收录</div>
+            <div style={{ color: 'var(--text-muted)', fontSize: 10 }}>
+              {routeClueTotal > 0 ? '本篇密档' : '视角印章'}
+            </div>
             <div style={{ color: 'var(--accent-gold-soft)', fontWeight: 700, fontSize: 15 }}>
-              {state.clues.length}/10
+              {routeClueTotal > 0 ? `${routeOwnedClues}/${routeClueTotal}` : `${state.completedRoutes.length}/4`}
             </div>
           </div>
         </div>
+
+        {/* Route Seal Progress Hint */}
+        {!ending.isBadEnd && ending.routeId !== 'convergence' && (
+          <div
+            style={{
+              background: 'rgba(18, 28, 42, 0.86)',
+              border: '1px solid rgba(124, 196, 217, 0.4)',
+              borderRadius: 12,
+              padding: '10px 12px',
+              textAlign: 'center',
+              fontSize: 12,
+              color: '#d8ebf2',
+              lineHeight: 1.55
+            }}
+          >
+            ✦ 已点亮【{routeMeta.shortName}】命运印章（当前进度 {state.completedRoutes.length} / 4）
+            {canLaunchConvergence
+              ? ' · 跨视角《命运交汇》终极隐藏终章已开启！'
+              : ` · 再通关 1 条其他视角即可解锁跨视角《命运交汇》终极真结局！`}
+          </div>
+        )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
           {ending.isBadEnd && canRetry && (
@@ -139,11 +172,16 @@ export const EndingScreen: React.FC<Props> = ({
               ↺ 回溯至抉择前重试
             </button>
           )}
-          <button className={ending.isBadEnd ? 'secondary-btn' : 'primary-btn'} onClick={onOpenGallery}>
-            查看结局图鉴与解锁提示
+          {canLaunchConvergence && (
+            <button className="primary-btn" onClick={onStartConvergence}>
+              ✦ 开启《命运交汇》终极隐藏终章 →
+            </button>
+          )}
+          <button className={ending.isBadEnd || canLaunchConvergence ? 'secondary-btn' : 'primary-btn'} onClick={onOpenGallery}>
+            查看全视角结局图鉴与解锁线索
           </button>
           <button className="secondary-btn" onClick={onReturnTitle}>
-            返回标题主界面
+            返回命运书架 · 切换其他视角
           </button>
         </div>
       </div>

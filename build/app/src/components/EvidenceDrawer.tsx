@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { CLUES, CLUE_ORDER } from '../data/clues';
+import { CLUES } from '../data/clues';
+import { ROUTES } from '../data/routes';
+import { RouteId } from '../types/game';
 
 interface Props {
+  routeId: RouteId;
   ownedClues: string[];
   presentMode?: boolean;
   presentHint?: string;
@@ -10,23 +13,21 @@ interface Props {
 }
 
 export const EvidenceDrawer: React.FC<Props> = ({
+  routeId,
   ownedClues,
   presentMode = false,
   presentHint,
   onPresent,
   onClose
 }) => {
-  const ordered = CLUE_ORDER.filter((id) => ownedClues.includes(id));
+  const routeCluePool = ROUTES[routeId]?.clueIds ?? [];
+  const ordered = routeCluePool.filter((id) => ownedClues.includes(id));
   const [selectedId, setSelectedId] = useState<string | null>(ordered[ordered.length - 1] ?? null);
 
   const handlePresentClick = () => {
     if (!selectedId || !onPresent) return;
-    const ok = onPresent(selectedId);
-    if (ok) {
-      onClose();
-    } else {
-      onClose();
-    }
+    onPresent(selectedId);
+    onClose();
   };
 
   return (
@@ -35,12 +36,12 @@ export const EvidenceDrawer: React.FC<Props> = ({
         <div className="drawer-header">
           <div>
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: 16, fontWeight: 700, color: 'var(--accent-gold-soft)' }}>
-              {presentMode ? '⚖ 指证时刻 · 选择出示证物' : '📜 密档手札'}
+              {presentMode ? '⚖ 指证时刻 · 选择出示证物' : `📜 ${ROUTES[routeId].shortName} · 密档手札`}
             </div>
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
               {presentMode
                 ? presentHint ?? '挑选最能击穿对手谎言的铁证'
-                : `已收录原著核心密档 ${ordered.length} / ${CLUE_ORDER.length}`}
+                : `本视角已收录核心密档 ${ordered.length} / ${routeCluePool.length}`}
             </div>
           </div>
           <button className="hud-btn" onClick={onClose}>

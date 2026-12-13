@@ -59,7 +59,31 @@ export const ACHIEVEMENTS: AchievementMeta[] = [
     id: 'ach_wait_and_hope',
     icon: '🌅',
     title: '等待与希望',
-    desc: '以智破局、以仁收刃，达成原著正统真结局《等待与希望》。'
+    desc: '以智破局、以仁收刃，达成唐泰斯线原著正统真结局《等待与希望》。'
+  },
+  {
+    id: 'ach_mer_bread_and_salt',
+    icon: '🍇',
+    title: '面包与盐之约',
+    desc: '以梅塞苔丝视角在巴黎沙龙一眼识破基督山伯爵的真实身份。'
+  },
+  {
+    id: 'ach_vil_unmasked',
+    icon: '⚖',
+    title: '法袍下的微光',
+    desc: '以维尔福视角看穿欧特伊晚宴的暗箭，直面二十三年前的因果。'
+  },
+  {
+    id: 'ach_dan_bourse_gambler',
+    icon: '📈',
+    title: '巴黎交易所豪客',
+    desc: '以丹格拉尔视角完成三轮巴黎债券杠杆博弈，亲历金权沉浮。'
+  },
+  {
+    id: 'ach_rashomon_master',
+    icon: '✦',
+    title: '罗生门见证者',
+    desc: '打通多视角并完成《命运交汇》隐藏终章，达成终极真结局《地中海众生回响》。'
   }
 ];
 

@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { SoundEngine } from '../audio/soundEngine';
 import { PlatformAdapter } from '../platform/adapter';
-import { MinigameConfig } from '../types/game';
+import { MinigameConfig, StatDelta } from '../types/game';
 
 interface Props {
   config: MinigameConfig;
-  onComplete: (result: { perfect: boolean; achievementId?: string }) => void;
+  onComplete: (result: { perfect: boolean; achievementId?: string; statDelta?: StatDelta; setFlag?: string }) => void;
 }
 
 export const MinigameOverlay: React.FC<Props> = ({ config, onComplete }) => {
@@ -20,6 +20,9 @@ export const MinigameOverlay: React.FC<Props> = ({ config, onComplete }) => {
   }
   if (config.kind === 'telegraph_puzzle') {
     return <TelegraphPuzzleGame config={config} onComplete={onComplete} />;
+  }
+  if (config.kind === 'market_trade') {
+    return <MarketTradeGame config={config} onComplete={onComplete} />;
   }
   return <TreasureHuntGame config={config} onComplete={onComplete} />;
 };
@@ -327,9 +330,11 @@ const ClueBoardGame: React.FC<{
             {config.pairs.map((p) => {
               const isMatched = matched.includes(p.leftId);
               const isSelected = selectedLeft === p.leftId;
-              const imgSrc = SUSPECT_PORTRAIT_MAP[p.leftId];
+              const imgSrc = p.avatarId
+                ? `./assets/portraits/${p.avatarId}.jpg`
+                : SUSPECT_PORTRAIT_MAP[p.leftId];
               const shortName = p.leftLabel.split('·').pop()?.trim() ?? p.leftLabel;
-              const roleTitle = p.leftLabel.includes('·') ? p.leftLabel.split('·')[0].trim() : '';
+              const roleTitle = p.leftMeta ?? (p.leftLabel.includes('·') ? p.leftLabel.split('·')[0].trim() : '');
               return (
                 <button
                   key={p.leftId}
@@ -1183,6 +1188,309 @@ const TreasureHuntGame: React.FC<{
               onClick={() => onComplete({ perfect: turns <= 9, achievementId: config.achievementId })}
             >
               收入 500 万法郎，踏上归来之路 →
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* =========================================================
+ * 小游戏 6（丹格拉尔专属）：巴黎交易所 · 三轮公债杠杆博弈
+ * ========================================================= */
+const MarketTradeGame: React.FC<{
+  config: Extract<MinigameConfig, { kind: 'market_trade' }>;
+  onComplete: (r: { perfect: boolean; achievementId?: string; statDelta?: StatDelta; setFlag?: string }) => void;
+}> = ({ config, onComplete }) => {
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [capital, setCapital] = useState(config.initialCapital);
+  const [history, setHistory] = useState<number[]>([config.initialCapital]);
+  const [boldCount, setBoldCount] = useState(0);
+  const [cautiousCount, setCautiousCount] = useState(0);
+  const [roundResult, setRoundResult] = useState<{
+    choiceLabel: string;
+    delta: number;
+    narrative: string;
+  } | null>(null);
+  const [finished, setFinished] = useState(false);
+
+  const round = config.rounds[roundIdx];
+  const totalPnl = capital - config.initialCapital;
+
+  const handleAction = (mode: 'cautious' | 'safe' | 'bold') => {
+    if (!round || roundResult) return;
+    const delta =
+      mode === 'cautious'
+        ? round.cautiousDelta
+        : mode === 'safe'
+        ? round.safeDelta
+        : round.boldDelta;
+    const choiceLabel =
+      mode === 'cautious' ? '谨慎观望' : mode === 'safe' ? '稳健建仓' : '高倍杠杆押注';
+
+    if (mode === 'bold') setBoldCount((c) => c + 1);
+    if (mode === 'cautious') setCautiousCount((c) => c + 1);
+
+    const nextCap = Math.max(500000, capital + delta);
+    setCapital(nextCap);
+    setHistory((prev) => [...prev, nextCap]);
+    SoundEngine.play(delta >= 0 ? 'present_ok' : 'present_fail');
+    PlatformAdapter.vibrate(delta >= 0 ? 'light' : 'medium');
+    setRoundResult({
+      choiceLabel,
+      delta,
+      narrative: round.outcomeText[mode]
+    });
+  };
+
+  const handleNext = () => {
+    SoundEngine.play('tap');
+    setRoundResult(null);
+    if (roundIdx + 1 < config.rounds.length) {
+      setRoundIdx((i) => i + 1);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  const minChart = Math.min(...history, 3800000);
+  const maxChart = Math.max(...history, 7200000);
+  const chartPoints = history
+    .map((val, idx) => {
+      const x = 18 + (idx / Math.max(1, config.rounds.length)) * 264;
+      const ratio = (val - minChart) / Math.max(1, maxChart - minChart);
+      const y = 62 - ratio * 48;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(' ');
+
+  return (
+    <div className="overlay-full" style={{ padding: '14px 12px' }}>
+      <div
+        style={{
+          width: '100%',
+          maxWidth: 368,
+          padding: '16px 14px 15px',
+          borderRadius: 16,
+          background:
+            'radial-gradient(circle at 50% 0%, #241c13 0%, #12151f 62%, #0a0e17 100%)',
+          border: '2px solid #b58d4c',
+          boxShadow: '0 22px 54px rgba(0,0,0,0.85), inset 0 0 0 1px rgba(240,217,168,0.18)'
+        }}
+      >
+        <div style={{ textAlign: 'center', marginBottom: 10 }}>
+          <div style={{ fontSize: 10, letterSpacing: '0.22em', color: '#d4af6a', fontFamily: 'Georgia, serif' }}>
+            BOURSE DE PARIS · 1838 巴黎交易所
+          </div>
+          <h3 style={{ margin: '4px 0 3px', fontFamily: 'var(--font-serif)', fontSize: 18.5, color: '#fff3da' }}>
+            {config.title}
+          </h3>
+          <div style={{ fontSize: 11.5, color: '#b7ab97' }}>{config.subtitle}</div>
+        </div>
+
+        {/* Live Capital & Mini Equity Curve */}
+        <div
+          style={{
+            background: 'rgba(10, 14, 24, 0.78)',
+            border: '1px solid rgba(212, 175, 106, 0.32)',
+            borderRadius: 12,
+            padding: '10px 12px 6px',
+            marginBottom: 12
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
+            <div>
+              <span style={{ fontSize: 10.5, color: '#9ea7bc' }}>丹格拉尔银行可用资本</span>
+              <div style={{ fontFamily: 'var(--font-serif)', fontSize: 20, fontWeight: 700, color: '#f7dfa8' }}>
+                {Math.round(capital / 10000)} 万法郎
+              </div>
+            </div>
+            <div
+              style={{
+                fontSize: 12,
+                fontWeight: 700,
+                padding: '3px 9px',
+                borderRadius: 999,
+                background: totalPnl >= 0 ? 'rgba(90, 173, 128, 0.18)' : 'rgba(209, 78, 86, 0.22)',
+                border: `1px solid ${totalPnl >= 0 ? 'rgba(116, 204, 154, 0.5)' : 'rgba(229, 107, 114, 0.55)'}`,
+                color: totalPnl >= 0 ? '#8be0b0' : '#ff9ca2'
+              }}
+            >
+              {totalPnl >= 0 ? `+${Math.round(totalPnl / 10000)}万` : `${Math.round(totalPnl / 10000)}万`}
+            </div>
+          </div>
+
+          <svg viewBox="0 0 300 72" width="100%" height="58" style={{ display: 'block' }}>
+            <line x1="12" y1="38" x2="288" y2="38" stroke="rgba(212,175,106,0.18)" strokeDasharray="3 4" />
+            <polyline
+              fill="none"
+              stroke={totalPnl >= 0 ? '#e3bd74' : '#e06c75'}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={chartPoints}
+            />
+            {history.map((val, idx) => {
+              const x = 18 + (idx / Math.max(1, config.rounds.length)) * 264;
+              const ratio = (val - minChart) / Math.max(1, maxChart - minChart);
+              const y = 62 - ratio * 48;
+              return (
+                <circle
+                  key={idx}
+                  cx={x}
+                  cy={y}
+                  r="4"
+                  fill={idx === history.length - 1 ? '#fff1cc' : '#c99b4f'}
+                  stroke="#121622"
+                  strokeWidth="1.5"
+                />
+              );
+            })}
+          </svg>
+        </div>
+
+        {!finished && round && (
+          <>
+            <div
+              style={{
+                padding: '10px 12px',
+                borderRadius: 11,
+                background: 'linear-gradient(135deg, rgba(242, 230, 206, 0.96) 0%, rgba(224, 206, 174, 0.95) 100%)',
+                border: '1px solid #9d7a44',
+                color: '#2b2015',
+                marginBottom: 12
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: '#7a592b', marginBottom: 4 }}>
+                <span>{round.rumorSource}</span>
+                <span>标的：{round.assetName} ({roundIdx + 1}/{config.rounds.length})</span>
+              </div>
+              <div style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, fontSize: 14.5, marginBottom: 3 }}>
+                {round.headline}
+              </div>
+              <div style={{ fontSize: 12, color: '#4d3a24', lineHeight: 1.5 }}>{round.subhead}</div>
+            </div>
+
+            {!roundResult ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <button
+                  type="button"
+                  onClick={() => handleAction('cautious')}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    background: 'rgba(24, 34, 48, 0.92)',
+                    border: '1px solid rgba(124, 196, 217, 0.45)',
+                    color: '#e8f1f5'
+                  }}
+                >
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#8cd3e6' }}>Ⅰ · 谨慎观望（轻仓防雷）</div>
+                  <div style={{ fontSize: 11, color: '#b4c2cf', marginTop: 2 }}>
+                    保留充足现金流，谨防有人在暗处做局
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAction('safe')}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    background: 'rgba(34, 29, 21, 0.92)',
+                    border: '1px solid rgba(212, 175, 106, 0.5)',
+                    color: '#f5ebd8'
+                  }}
+                >
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#f0d295' }}>Ⅱ · 稳健建仓（顺势跟单）</div>
+                  <div style={{ fontSize: 11, color: '#cabba0', marginTop: 2 }}>
+                    动用三成资本顺应市场风向套利
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAction('bold')}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    textAlign: 'left',
+                    cursor: 'pointer',
+                    background: 'rgba(48, 22, 26, 0.92)',
+                    border: '1px solid rgba(224, 102, 109, 0.55)',
+                    color: '#fce8e9'
+                  }}
+                >
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#ff9fa5' }}>Ⅲ · 高倍杠杆豪赌（全力博弈）</div>
+                  <div style={{ fontSize: 11, color: '#dfb3b6', marginTop: 2 }}>
+                    以男爵银行信誉加倍借贷押注，盈亏翻番
+                  </div>
+                </button>
+              </div>
+            ) : (
+              <div
+                style={{
+                  padding: '12px',
+                  borderRadius: 11,
+                  background: 'rgba(18, 24, 38, 0.92)',
+                  border: `1px solid ${roundResult.delta >= 0 ? '#74cc9a' : '#e06c75'}`,
+                  textAlign: 'center'
+                }}
+              >
+                <div style={{ fontSize: 12, color: '#d4af6a', marginBottom: 4 }}>
+                  本轮决策：{roundResult.choiceLabel} · 结算{' '}
+                  <strong style={{ color: roundResult.delta >= 0 ? '#8be0b0' : '#ff9ca2' }}>
+                    {roundResult.delta >= 0
+                      ? `+${Math.round(roundResult.delta / 10000)}万法郎`
+                      : `${Math.round(roundResult.delta / 10000)}万法郎`}
+                  </strong>
+                </div>
+                <p style={{ margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.6, color: '#eae2d3' }}>
+                  {roundResult.narrative}
+                </p>
+                <button className="primary-btn" onClick={handleNext}>
+                  {roundIdx + 1 < config.rounds.length ? '进入下一轮开盘 →' : '查看本季交易所总账 →'}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {finished && (
+          <div style={{ textAlign: 'center', padding: '6px 2px' }}>
+            <div style={{ fontSize: 13.5, lineHeight: 1.7, color: '#f3e5c7', marginBottom: 14 }}>
+              三轮震荡收盘！丹格拉尔银行当前可用资本为{' '}
+              <strong style={{ color: '#f7dfa8' }}>{Math.round(capital / 10000)} 万法郎</strong>
+              （净盈亏{' '}
+              <strong style={{ color: totalPnl >= 0 ? '#8be0b0' : '#ff9ca2' }}>
+                {totalPnl >= 0 ? `+${Math.round(totalPnl / 10000)}万` : `${Math.round(totalPnl / 10000)}万`}
+              </strong>
+              ）。
+              {cautiousCount >= 2
+                ? ' 你凭借商海警觉成功避开了最致命的做空暗箭！'
+                : boldCount >= 2
+                ? ' 频繁的高倍杠杆让你的现金流悬于一线，阴影里的对手已露出冷笑……'
+                : ' 市场暗潮汹涌，你的银行资金链正迎来前所未有的考验。'}
+            </div>
+            <button
+              className="primary-btn"
+              onClick={() =>
+                onComplete({
+                  perfect: cautiousCount >= 2 || totalPnl >= -400000,
+                  achievementId: config.achievementId,
+                  statDelta: {
+                    francs: totalPnl,
+                    iron: boldCount * 8,
+                    mercy: cautiousCount * 8 + (totalPnl >= -500000 ? 6 : 0),
+                    truth: 1
+                  },
+                  setFlag: cautiousCount >= 2 ? 'dan_alert_trader' : undefined
+                })
+              }
+            >
+              合上交易所账本，返回银行大厅 →
             </button>
           </div>
         )}

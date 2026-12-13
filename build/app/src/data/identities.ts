@@ -36,5 +36,41 @@ export const IDENTITIES: Record<IdentityId, IdentityMeta> = {
     accentColor: '#D4AF6A',
     glowColor: 'rgba(212, 175, 106, 0.4)',
     latinMotto: 'FAC ET SPERA'
+  },
+  mercedes: {
+    id: 'mercedes',
+    name: '梅塞苔丝',
+    title: '加泰罗尼亚明珠 / 莫尔塞夫夫人',
+    emblem: '✿',
+    accentColor: '#D98E9A',
+    glowColor: 'rgba(217, 142, 154, 0.36)',
+    latinMotto: 'MEMORIA ET FIDES'
+  },
+  villefort: {
+    id: 'villefort',
+    name: '热拉尔·维尔福',
+    title: '国王首席检察官',
+    emblem: '⚜',
+    accentColor: '#8B9CB8',
+    glowColor: 'rgba(139, 156, 184, 0.36)',
+    latinMotto: 'LEX ET UMBRA'
+  },
+  danglars: {
+    id: 'danglars',
+    name: '丹格拉尔男爵',
+    title: '巴黎银行巨头',
+    emblem: '◈',
+    accentColor: '#C9974A',
+    glowColor: 'rgba(201, 151, 74, 0.38)',
+    latinMotto: 'AURUM ET ALEA'
+  },
+  chorus: {
+    id: 'chorus',
+    name: '命运见证者',
+    title: '四重视角交汇 · 1838',
+    emblem: '✦',
+    accentColor: '#7CC4D9',
+    glowColor: 'rgba(124, 196, 217, 0.4)',
+    latinMotto: 'OMNIA MUTANTUR'
   }
 };

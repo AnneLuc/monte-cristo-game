@@ -19,6 +19,7 @@ import { ACHIEVEMENT_MAP } from './data/achievements';
 import { CLUES } from './data/clues';
 import { ENDING_ORDER } from './data/endings';
 import { IDENTITIES } from './data/identities';
+import { ROUTES } from './data/routes';
 import { useGameEngine } from './engine/useGameEngine';
 
 export default function App() {
@@ -31,7 +32,10 @@ export default function App() {
   const [sfxMuted, setSfxMuted] = useState(false);
   const [bgmOn, setBgmOn] = useState(true);
 
-  const identityMeta = IDENTITIES[engine.state.identity];
+  const identityMeta = IDENTITIES[engine.state.identity] ?? IDENTITIES.dantes;
+  const activeRouteMeta = ROUTES[engine.state.routeId] ?? ROUTES.dantes;
+  const routeClueTotal = activeRouteMeta.clueIds.length;
+  const routeOwnedClues = activeRouteMeta.clueIds.filter((id) => engine.state.clues.includes(id)).length;
   const node = engine.currentNode;
   const isPresentNode = node.type === 'present_evidence';
 
@@ -89,16 +93,22 @@ export default function App() {
           </div>
         )}
 
-        {/* Screen: Title */}
+        {/* Screen: Title (Multi-Perspective Bookshelf) */}
         {engine.screen === 'title' && (
           <TitleScreen
-            hasSave={engine.hasSave}
+            selectedRoute={engine.selectedRoute}
+            onSelectRoute={(rid) => {
+              SoundEngine.play('tap');
+              engine.setSelectedRoute(rid);
+            }}
+            routeSaves={engine.routeSaves}
+            completedRoutes={engine.meta.completedRoutes}
             unlockedEndingsCount={engine.meta.unlockedEndings.length}
             totalEndingsCount={ENDING_ORDER.length}
             unlockedChaptersCount={engine.meta.unlockedChapters.length}
             totalChaptersCount={engine.meta.totalChapters}
-            onNewGame={() => engine.startNewGame('ch0')}
-            onContinue={engine.continueGame}
+            onStartRoute={(rid) => engine.startRoute(rid)}
+            onContinueRoute={(rid) => engine.continueRoute(rid)}
             onOpenChapters={() => setGalleryMode('chapters')}
             onOpenEndings={() => setGalleryMode('endings')}
             onOpenCodex={() => setCodexTab('characters')}
@@ -115,6 +125,7 @@ export default function App() {
             canRetry={Boolean(engine.activeEnding.retryNodeId)}
             onRetry={engine.retryFromBadEnd}
             onOpenGallery={() => setGalleryMode('endings')}
+            onStartConvergence={() => engine.startRoute('convergence')}
             onReturnTitle={engine.returnToTitle}
           />
         )}
@@ -172,12 +183,12 @@ export default function App() {
                   </svg>
                 </button>
                 <button className="hud-btn" onClick={engine.returnToTitle}>
-                  主页
+                  书架
                 </button>
               </div>
             </header>
 
-            {/* Balance, Francs & exposure strip */}
+            {/* Route-aware Balance, Francs & exposure strip */}
             <div className="stats-strip">
               <span className="stat-chip">
                 {engine.state.francs > 0 ? (
@@ -190,14 +201,20 @@ export default function App() {
               </span>
               <div style={{ display: 'flex', gap: 8 }}>
                 <span className="stat-chip">
-                  铁腕 <strong>{engine.state.iron}</strong>
+                  {activeRouteMeta.statLabels.primary} <strong>{engine.state.iron}</strong>
                 </span>
                 <span className="stat-chip">
-                  仁心 <strong>{engine.state.mercy}</strong>
+                  {activeRouteMeta.statLabels.secondary} <strong>{engine.state.mercy}</strong>
                 </span>
-                <span className={`stat-chip ${engine.state.exposure >= 2 ? 'danger' : ''}`}>
-                  破绽 <strong>{engine.state.exposure}/3</strong>
-                </span>
+                {engine.state.routeId === 'dantes' ? (
+                  <span className={`stat-chip ${engine.state.exposure >= 2 ? 'danger' : ''}`}>
+                    破绽 <strong>{engine.state.exposure}/3</strong>
+                  </span>
+                ) : (
+                  <span className="stat-chip">
+                    真相 <strong>{engine.state.truth}</strong>
+                  </span>
+                )}
               </div>
             </div>
 
@@ -257,7 +274,7 @@ export default function App() {
                   speaker={node.speaker}
                   text={node.text}
                   narration={node.narration}
-                  clueCount={engine.state.clues.length}
+                  clueCount={routeOwnedClues}
                   autoPlay={autoPlay}
                   onToggleAuto={() => setAutoPlay((v) => !v)}
                   onOpenClues={() => {
@@ -275,16 +292,18 @@ export default function App() {
               {node.type === 'chapter_end' && (
                 <div className="overlay-full" style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: 11, letterSpacing: '0.24em', color: 'var(--accent-gold)', marginBottom: 10 }}>
-                    CHAPTER COMPLETE
+                    CHAPTER COMPLETE · {activeRouteMeta.shortName}视角
                   </div>
-                  <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 24, color: 'var(--accent-gold-soft)', margin: '0 0 14px' }}>
+                  <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 23, color: 'var(--accent-gold-soft)', margin: '0 0 14px' }}>
                     {node.title}
                   </h2>
                   <p style={{ maxWidth: 290, fontSize: 14, lineHeight: 1.8, color: '#dfd7c8', fontFamily: 'var(--font-serif)', fontStyle: 'italic', margin: '0 0 20px' }}>
                     {node.epigraph}
                   </p>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 18 }}>
-                    铁腕 {engine.state.iron} · 仁心 {engine.state.mercy} · 密档 {engine.state.clues.length}/10
+                    {activeRouteMeta.statLabels.primary} {engine.state.iron} · {activeRouteMeta.statLabels.secondary}{' '}
+                    {engine.state.mercy}
+                    {routeClueTotal > 0 ? ` · 密档 ${routeOwnedClues}/${routeClueTotal}` : ''}
                     {engine.state.francs > 0 ? ` · 资产 ${Math.round(engine.state.francs / 10000)}万法郎` : ''}
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 9, width: '100%', maxWidth: 250 }}>
@@ -338,6 +357,7 @@ export default function App() {
         {/* Evidence Drawer */}
         {drawerCluesOpen && (
           <EvidenceDrawer
+            routeId={engine.state.routeId}
             ownedClues={engine.state.clues}
             presentMode={isPresentNode}
             presentHint={isPresentNode ? node.hint : undefined}
@@ -384,8 +404,10 @@ export default function App() {
         {galleryMode && (
           <GalleryModal
             mode={galleryMode}
+            initialRouteId={engine.screen === 'title' ? engine.selectedRoute : engine.state.routeId}
             unlockedChapters={engine.meta.unlockedChapters}
             unlockedEndings={engine.meta.unlockedEndings}
+            completedRoutes={engine.meta.completedRoutes}
             onJumpChapter={(id) => engine.startNewGame(id)}
             onClose={() => setGalleryMode(null)}
           />

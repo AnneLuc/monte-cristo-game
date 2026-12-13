@@ -1,4 +1,16 @@
-export type IdentityId = 'dantes' | 'busoni' | 'sinbad' | 'count';
+export type RouteId = 'dantes' | 'mercedes' | 'villefort' | 'danglars' | 'convergence';
+
+export type PlayableRouteId = 'dantes' | 'mercedes' | 'villefort' | 'danglars';
+
+export type IdentityId =
+  | 'dantes'
+  | 'busoni'
+  | 'sinbad'
+  | 'count'
+  | 'mercedes'
+  | 'villefort'
+  | 'danglars'
+  | 'chorus';
 
 export type SceneId =
   | 'sc_marseille_harbor'
@@ -117,7 +129,36 @@ export type MinigameConfig =
       kind: 'clue_board';
       title: string;
       subtitle: string;
-      pairs: Array<{ leftId: string; leftLabel: string; rightId: string; rightLabel: string }>;
+      pairs: Array<{
+        leftId: string;
+        leftLabel: string;
+        rightId: string;
+        rightLabel: string;
+        avatarId?: CharacterId;
+        leftMeta?: string;
+        rightMeta?: string;
+      }>;
+      achievementId?: string;
+    }
+  | {
+      kind: 'market_trade';
+      title: string;
+      subtitle: string;
+      initialCapital: number;
+      rounds: Array<{
+        headline: string;
+        subhead: string;
+        rumorSource: string;
+        assetName: string;
+        safeDelta: number;
+        boldDelta: number;
+        cautiousDelta: number;
+        outcomeText: {
+          cautious: string;
+          safe: string;
+          bold: string;
+        };
+      }>;
       achievementId?: string;
     }
   | {
@@ -263,10 +304,24 @@ export type ChapterId =
   | 'ch4'
   | 'ch5'
   | 'ch6'
-  | 'ch7';
+  | 'ch7'
+  | 'mer_ch1'
+  | 'mer_ch2'
+  | 'mer_ch3'
+  | 'mer_ch4'
+  | 'vil_ch1'
+  | 'vil_ch2'
+  | 'vil_ch3'
+  | 'vil_ch4'
+  | 'dan_ch1'
+  | 'dan_ch2'
+  | 'dan_ch3'
+  | 'dan_ch4'
+  | 'conv_ch1';
 
 export interface ChapterData {
   id: ChapterId;
+  routeId?: RouteId;
   order: number;
   roman: string;
   title: string;
@@ -276,6 +331,29 @@ export interface ChapterData {
   defaultIdentity: IdentityId;
   startNodeId: string;
   nodes: Record<string, StoryNode>;
+}
+
+export interface RouteMeta {
+  id: RouteId;
+  name: string;
+  shortName: string;
+  title: string;
+  tagline: string;
+  description: string;
+  portrait: CharacterId;
+  backdrop: SceneId;
+  accentColor: string;
+  badgeText: string;
+  statLabels: {
+    primary: string;
+    secondary: string;
+    primaryDesc: string;
+    secondaryDesc: string;
+  };
+  chapters: ChapterId[];
+  endingIds: EndingId[];
+  clueIds: string[];
+  defaultFrancs?: number;
 }
 
 export interface SideStoryStep {
@@ -317,6 +395,7 @@ export interface AchievementMeta {
 
 export interface ClueMeta {
   id: string;
+  routeId?: RouteId;
   code: string;
   name: string;
   chapterLabel: string;
@@ -355,10 +434,21 @@ export type EndingId =
   | 'end_lone_arbiter'
   | 'end_marseille_dream'
   | 'bad_silent_sea'
-  | 'bad_broken_mask';
+  | 'bad_broken_mask'
+  | 'end_mer_marseille_lantern'
+  | 'end_mer_dawn_reconcile'
+  | 'end_mer_gilded_cage'
+  | 'end_vil_confession'
+  | 'end_vil_court_collapse'
+  | 'end_vil_cold_escape'
+  | 'end_dan_catacomb_epiphany'
+  | 'end_dan_golden_ruin'
+  | 'end_dan_early_retreat'
+  | 'end_convergence_symphony';
 
 export interface EndingMeta {
   id: EndingId;
+  routeId: RouteId;
   code: string;
   title: string;
   subtitle: string;
@@ -378,6 +468,7 @@ export interface LogEntry {
 }
 
 export interface GameState {
+  routeId: RouteId;
   chapterId: ChapterId;
   nodeId: string;
   scene: SceneId;
@@ -392,6 +483,7 @@ export interface GameState {
   flags: Record<string, boolean>;
   unlockedChapters: ChapterId[];
   unlockedEndings: EndingId[];
+  completedRoutes: PlayableRouteId[];
   achievements: string[];
   completedSideStories: string[];
   logs: LogEntry[];
