@@ -1,0 +1,34 @@
+{
+  "description": "《基督山：归来手札》微信小游戏工程壳（可直接导入微信开发者工具，支持测试号或替换个人/企业 AppID）",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "file",
+        "value": "preview.html"
+      },
+      {
+        "type": "file",
+        "value": "README_WECHAT.md"
+      }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": true,
+    "newFeature": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    },
+    "compileHotReLoad": true
+  },
+  "compileType": "game",
+  "libVersion": "3.5.5",
+  "appid": "touristappid",
+  "projectname": "monte-cristo-return-ledger",
+  "condition": {}
+}

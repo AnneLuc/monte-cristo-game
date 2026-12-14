@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>《基督山：归来手札》微信小游戏 Canvas 实机模拟器</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #060911;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      #game-canvas {
+        display: block;
+        border-radius: 18px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 175, 106, 0.35);
+        touch-action: none;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+    <script src="./data/bundle.js"></script>
+    <script src="./src/runtime.js"></script>
+    <script src="./src/audio.js"></script>
+    <script src="./src/engine.js"></script>
+    <script src="./src/uiPrimitives.js"></script>
+    <script src="./src/minigamesCanvas.js"></script>
+    <script src="./src/renderer.js"></script>
+    <script src="./game.js"></script>
+    <script>
+      window.MC_BOOT({ canvas: document.getElementById('game-canvas'), width: 390, height: 844 });
+    </script>
+  </body>
+</html>
