@@ -13,6 +13,7 @@
     var safeTop = 14;
     var safeBottom = 16;
     var capsuleRight = 0;
+    var capsuleRect = null;
 
     if (isWx) {
       var sys =
@@ -28,11 +29,12 @@
           ? Math.max(12, sys.screenHeight - sys.safeArea.bottom)
           : 16;
 
-      // Avoid WeChat top-right capsule button cleanly
+      // Avoid WeChat top-right capsule button cleanly & record exact rect for Favorite Guide arrow
       try {
         if (typeof wx.getMenuButtonBoundingClientRect === 'function') {
           var rect = wx.getMenuButtonBoundingClientRect();
           if (rect && rect.bottom) {
+            capsuleRect = rect;
             safeTop = Math.max(safeTop, rect.bottom + 6);
             capsuleRight = Math.max(0, width - rect.left + 8);
           }
@@ -112,8 +114,40 @@
       } catch (e) {}
     }
 
-    // WeChat Share integration
-    var currentShareTitle = '《基督山：归来手札》四视角古典油画互动推理剧，等你来破局！';
+    // WeChat Share (Friend + Timeline) & Favorite (onAddToFavorites + Launch Scene Detection)
+    var sharePayload = {
+      title: '《基督山：归来手札》四视角古典油画互动推理剧，等你来破局！',
+      imageUrl: 'assets/scenes/sc_sunrise_sea.jpg',
+      query: 'route=dantes&from=share'
+    };
+    var favoritePayload = {
+      title: '《基督山：归来手札》· 多视角罗生门',
+      imageUrl: 'assets/scenes/sc_sunrise_sea.jpg',
+      query: 'route=dantes&from=favorite'
+    };
+    var onShowListeners = [];
+
+    function isFavoriteScene(scene) {
+      // 1104: 从我的小程序进入, 1089: 微信聊天主界面下拉, 1003/1103/1023: 收藏/桌面入口
+      return scene === 1104 || scene === 1089 || scene === 1003 || scene === 1103 || scene === 1023;
+    }
+
+    function readLaunchContext(rawOpts) {
+      var opts = rawOpts || {};
+      var query = opts.query || {};
+      var scene = Number(opts.scene || 0);
+      return {
+        scene: scene,
+        fromFavorite: isFavoriteScene(scene) || query.from === 'favorite',
+        fromShare: query.from === 'share',
+        sharedRoute: query.route || ''
+      };
+    }
+
+    var initialLaunch = readLaunchContext(
+      isWx && typeof wx.getLaunchOptionsSync === 'function' ? wx.getLaunchOptionsSync() : null
+    );
+
     if (isWx) {
       try {
         if (typeof wx.showShareMenu === 'function') {
@@ -125,35 +159,73 @@
         if (typeof wx.onShareAppMessage === 'function') {
           wx.onShareAppMessage(function () {
             return {
-              title: currentShareTitle,
-              imageUrl: 'assets/scenes/sc_sunrise_sea.jpg'
+              title: sharePayload.title,
+              imageUrl: sharePayload.imageUrl,
+              query: sharePayload.query
             };
           });
         }
         if (typeof wx.onShareTimeline === 'function') {
           wx.onShareTimeline(function () {
             return {
-              title: currentShareTitle,
-              imageUrl: 'assets/scenes/sc_sunrise_sea.jpg'
+              title: sharePayload.title,
+              imageUrl: sharePayload.imageUrl,
+              query: sharePayload.query
             };
+          });
+        }
+        if (typeof wx.onAddToFavorites === 'function') {
+          wx.onAddToFavorites(function () {
+            return {
+              title: favoritePayload.title,
+              imageUrl: favoritePayload.imageUrl,
+              query: favoritePayload.query
+            };
+          });
+        }
+        if (typeof wx.onShow === 'function') {
+          wx.onShow(function (res) {
+            var info = readLaunchContext(res);
+            for (var i = 0; i < onShowListeners.length; i++) {
+              onShowListeners[i](info);
+            }
           });
         }
       } catch (e) {}
     }
 
-    function shareToFriend(customTitle, customImage) {
-      var title = customTitle || currentShareTitle;
-      currentShareTitle = title;
+    function setShareAndFavoriteContext(ctxInfo) {
+      if (!ctxInfo) return;
+      if (ctxInfo.title) sharePayload.title = ctxInfo.title;
+      if (ctxInfo.imageUrl) sharePayload.imageUrl = ctxInfo.imageUrl;
+      if (ctxInfo.query) sharePayload.query = ctxInfo.query;
+      if (ctxInfo.favTitle) favoritePayload.title = ctxInfo.favTitle;
+      if (ctxInfo.imageUrl) favoritePayload.imageUrl = ctxInfo.imageUrl;
+      if (ctxInfo.favQuery) favoritePayload.query = ctxInfo.favQuery;
+    }
+
+    function shareToFriend(customTitle, customImage, customQuery) {
+      var title = customTitle || sharePayload.title;
+      var img = customImage || sharePayload.imageUrl;
+      var query = customQuery || sharePayload.query;
+      sharePayload.title = title;
+      sharePayload.imageUrl = img;
+      sharePayload.query = query;
       if (isWx && typeof wx.shareAppMessage === 'function') {
         try {
           wx.shareAppMessage({
             title: title,
-            imageUrl: customImage || 'assets/scenes/sc_sunrise_sea.jpg'
+            imageUrl: img,
+            query: query
           });
           return true;
         } catch (e) {}
       }
       return false;
+    }
+
+    function onAppShow(cb) {
+      if (typeof cb === 'function') onShowListeners.push(cb);
     }
 
     function showToast(title) {
@@ -244,12 +316,16 @@
       safeTop: safeTop,
       safeBottom: safeBottom,
       capsuleRight: capsuleRight,
+      capsuleRect: capsuleRect,
+      initialLaunch: initialLaunch,
       getImage: getImage,
       setOnImageLoaded: setOnImageLoaded,
       getStorage: getStorage,
       setStorage: setStorage,
       vibrate: vibrate,
+      setShareAndFavoriteContext: setShareAndFavoriteContext,
       shareToFriend: shareToFriend,
+      onAppShow: onAppShow,
       showToast: showToast,
       onPointer: onPointer,
       raf: raf

@@ -158,18 +158,55 @@
       drawBackdrop(route.backdrop);
 
       var topY = runtime.safeTop + 4;
-      // Top-left BGM toggle button (left side avoids WeChat top-right capsule!)
+      // Top-left utility row (safely left of WeChat top-right capsule!)
       UI.drawButton(
         ctx,
         14,
         topY,
-        74,
+        66,
         28,
         audio.isBgmOn() ? '♪ 乐开' : '♪ 乐关',
         'secondary',
         hits,
         function () {
           audio.toggleBgm();
+        },
+        { radius: 14, fontSize: 11 }
+      );
+      UI.drawButton(
+        ctx,
+        86,
+        topY,
+        meta.isFavorited ? 78 : 66,
+        28,
+        meta.isFavorited ? '★ 已收藏' : '☆ 收藏',
+        meta.isFavorited ? 'selected' : 'secondary',
+        hits,
+        function () {
+          audio.playSfx('seal');
+          engine.syncWeChatShareContext();
+          engine.openModal('favorite');
+        },
+        { radius: 14, fontSize: 11 }
+      );
+      UI.drawButton(
+        ctx,
+        meta.isFavorited ? 170 : 158,
+        topY,
+        66,
+        28,
+        '↗ 分享',
+        'secondary',
+        hits,
+        function () {
+          audio.playSfx('seal');
+          engine.recordShareAction();
+          var ok = runtime.shareToFriend(
+            '《基督山：归来手札》· 以【' + route.shortName + '】视角重走 1815 复仇罗生门！',
+            'assets/scenes/' + route.backdrop + '.jpg',
+            'route=' + selectedRoute + '&from=share'
+          );
+          if (!ok) runtime.showToast('已触发微信好友转发卡片（真机可直接发给好友）');
         },
         { radius: 14, fontSize: 11 }
       );
@@ -386,8 +423,13 @@
       }, { fontSize: 11.5 });
       UI.drawButton(ctx, 24 + halfW, b2Y, halfW, 38, '📨 邀微信好友试玩', 'secondary', hits, function () {
         audio.playSfx('seal');
-        var ok = runtime.shareToFriend('我正在玩《基督山：归来手札》四视角推理剧，快来看看你能打出哪个结局！');
-        if (!ok) runtime.showToast('请在微信开发者工具或真机中体验微信转发');
+        engine.recordShareAction();
+        var ok = runtime.shareToFriend(
+          '我正在玩《基督山：归来手札》【' + route.shortName + '】视角，快来看看你能打出哪个结局！',
+          'assets/scenes/' + route.backdrop + '.jpg',
+          'route=' + selectedRoute + '&from=share'
+        );
+        if (!ok) runtime.showToast('已触发微信转发卡片（真机可直接发给好友）');
       }, { fontSize: 11.5 });
     }
 
@@ -865,9 +907,11 @@
 
       UI.drawButton(ctx, 16, btnY, W - 32, 40, '📨 转发【' + end.title + '】结局给微信好友', 'secondary', hits, function () {
         audio.playSfx('seal');
+        engine.recordShareAction();
         var ok = runtime.shareToFriend(
           '我在《基督山：归来手札》打出了【' + end.title + '】结局！你也来挑战吧',
-          'assets/scenes/' + end.scene + '.jpg'
+          'assets/scenes/' + end.scene + '.jpg',
+          'route=' + end.routeId + '&from=share'
         );
         if (!ok) runtime.showToast('已准备微信转发卡片（真机可直接发送给好友）');
       }, { fontSize: 12 });
@@ -931,7 +975,8 @@
         endings: '🏆 结局图鉴（18 大命运）',
         rashomon: '⏳ 1815–1838 罗生门时间轴',
         coffee: '☕ 马赛咖啡馆 · 随心赞赏',
-        hint: '🕯 法利亚神父锦囊'
+        hint: '🕯 法利亚神父锦囊',
+        favorite: '★ 收藏与添加到我的小游戏'
       };
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -1308,6 +1353,94 @@
           count > 0 ? '✦ 本次已请作者喝了 ' + count + ' 杯马赛咖啡，万分感激！' : '纯自愿支持，不解锁也不限制任何游戏内容',
           W / 2,
           bodyTop + 368
+        );
+      } else if (kind === 'favorite') {
+        // Precise top-right pointer aiming at WeChat's native "···" capsule menu
+        var capX = runtime.capsuleRect ? runtime.capsuleRect.left + runtime.capsuleRect.width * 0.25 : W - 76;
+        var capY = runtime.capsuleRect ? runtime.capsuleRect.bottom + 4 : runtime.safeTop + 2;
+
+        ctx.save();
+        ctx.strokeStyle = '#f4d58d';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(capX, sheetY - 4);
+        ctx.lineTo(capX, capY + 6);
+        ctx.stroke();
+        // Upward arrowhead pointing to "···"
+        ctx.fillStyle = '#f4d58d';
+        ctx.beginPath();
+        ctx.moveTo(capX, capY);
+        ctx.lineTo(capX - 7, capY + 12);
+        ctx.lineTo(capX + 7, capY + 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        UI.drawRoundRect(ctx, 18, bodyTop + 12, W - 36, 234, 14);
+        ctx.fillStyle = '#f2e6cd';
+        ctx.fill();
+        ctx.strokeStyle = '#a88346';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#6c4920';
+        ctx.font = '700 15.5px "Songti SC", serif';
+        ctx.fillText('两步收藏《基督山：归来手札》', W / 2, bodyTop + 28);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#2d2013';
+        ctx.font = '600 13px "Songti SC", "PingFang SC", serif';
+        var steps = [
+          '① 点击屏幕右上角微信胶囊的「···」菜单按钮',
+          '② 选择「添加到我的小程序」或「收藏」',
+          '✦ 收藏后，只需在微信聊天界面轻轻下拉即可一键续读你的 4 视角独立存档，且已定制专属古典油画收藏卡片！'
+        ];
+        var fy = bodyTop + 62;
+        for (var si = 0; si < steps.length; si++) {
+          var fLines = UI.wrapText(ctx, steps[si], W - 72);
+          for (var fl = 0; fl < fLines.length; fl++) {
+            ctx.fillText(fLines[fl], 36, fy);
+            fy += 21;
+          }
+          fy += 10;
+        }
+
+        var isFav = Boolean(engine.getMeta().isFavorited);
+        UI.drawButton(
+          ctx,
+          24,
+          bodyTop + 266,
+          W - 48,
+          44,
+          isFav ? '★ 已点亮收藏徽章 · 返回继续阅读' : '★ 我已完成右上角收藏（点亮徽章）',
+          'primary',
+          hits,
+          function () {
+            if (!isFav) engine.markFavoritedManually();
+            engine.closeModal();
+          },
+          { fontSize: 12.5 }
+        );
+
+        UI.drawButton(
+          ctx,
+          24,
+          bodyTop + 322,
+          W - 48,
+          42,
+          '↗ 顺手转发给微信好友一起破局',
+          'secondary',
+          hits,
+          function () {
+            audio.playSfx('seal');
+            engine.recordShareAction();
+            var ok = runtime.shareToFriend();
+            if (!ok) runtime.showToast('已准备微信转发卡片（真机可直接发送给好友）');
+            engine.closeModal();
+          },
+          { fontSize: 12 }
         );
       }
 

@@ -31,7 +31,7 @@
     var flashEffect = null; // { kind, expiresAt }
 
     // Sub-modals & interactive overlays
-    var modal = null; // null | 'clues' | 'chapters' | 'endings' | 'rashomon' | 'coffee' | 'hint'
+    var modal = null; // null | 'clues' | 'chapters' | 'endings' | 'rashomon' | 'coffee' | 'hint' | 'favorite'
     var modalRouteTab = 'dantes';
     var modalRashomonIdx = 0;
     var modalSelectedClue = null;
@@ -66,6 +66,8 @@
         unlockedEndings: saved.unlockedEndings || [],
         completedRoutes: saved.completedRoutes || [],
         unlockedRoutes: saved.unlockedRoutes && saved.unlockedRoutes.length ? saved.unlockedRoutes : ['dantes'],
+        isFavorited: Boolean(saved.isFavorited),
+        shareCount: Number(saved.shareCount || 0),
         achievements: saved.achievements || []
       };
     }
@@ -171,6 +173,57 @@
     }
 
     var state = createInitialState('ch0');
+
+    function syncWeChatShareContext() {
+      if (!runtime.setShareAndFavoriteContext) return;
+      var rid = screen === 'title' ? selectedRoute : state.routeId;
+      var r = ROUTES[rid] || ROUTES.dantes;
+      if (screen === 'ending' && activeEnding && DATA.ENDINGS[activeEnding.endingId]) {
+        var end = DATA.ENDINGS[activeEnding.endingId];
+        runtime.setShareAndFavoriteContext({
+          title: '我在《基督山：归来手札》打出了【' + end.title + '】结局，你敢来挑战吗？',
+          favTitle: '《基督山：归来手札》· ' + end.title,
+          imageUrl: 'assets/scenes/' + end.scene + '.jpg',
+          query: 'route=' + end.routeId + '&from=share',
+          favQuery: 'route=' + end.routeId + '&from=favorite'
+        });
+      } else {
+        runtime.setShareAndFavoriteContext({
+          title: '《基督山：归来手札》· 以【' + r.shortName + '】视角重写 1815 复仇罗生门！',
+          favTitle: '《基督山：归来手札》· ' + r.shortName + '视角',
+          imageUrl: 'assets/scenes/' + (screen === 'play' ? state.scene : r.backdrop) + '.jpg',
+          query: 'route=' + rid + '&from=share',
+          favQuery: 'route=' + rid + '&from=favorite'
+        });
+      }
+    }
+
+    function applyLaunchInfo(info) {
+      if (!info) return;
+      if (info.sharedRoute && ROUTES[info.sharedRoute]) {
+        selectedRoute = info.sharedRoute;
+        if (info.fromShare) {
+          showBannerToast(
+            'ach',
+            '好友邀你开启【' + ROUTES[info.sharedRoute].shortName + '】视角',
+            '✦ 来自微信好友的分享'
+          );
+        }
+      }
+      if (info.fromFavorite) {
+        if (!meta.isFavorited) {
+          meta.isFavorited = true;
+          saveMeta(meta);
+        }
+        showBannerToast('ach', '欢迎从我的小程序 / 收藏夹归来', '★ 已为你留存全部手札进度');
+      }
+      syncWeChatShareContext();
+    }
+
+    applyLaunchInfo(runtime.initialLaunch);
+    if (runtime.onAppShow) {
+      runtime.onAppShow(applyLaunchInfo);
+    }
 
     function getCurrentChapter() {
       return CHAPTERS[state.chapterId] || CHAPTERS.ch0;
@@ -362,6 +415,7 @@
       }
 
       persistCurrentRun();
+      syncWeChatShareContext();
     }
 
     function isRouteFullUnlocked(routeId) {
@@ -458,6 +512,7 @@
       screen = 'play';
       audio.setThemeForScene(state.scene);
       persistCurrentRun();
+      syncWeChatShareContext();
     }
 
     function startRoute(routeId) {
@@ -605,6 +660,7 @@
         activeEnding = { endingId: endingId };
         screen = 'ending';
         modalScrollY = 0;
+        syncWeChatShareContext();
         return;
       }
       if (node.nextChapterId && CHAPTERS[node.nextChapterId]) {
@@ -706,6 +762,7 @@
       setSelectedRoute: function (rid) {
         selectedRoute = rid;
         audio.setThemeForScene((ROUTES[rid] || ROUTES.dantes).backdrop);
+        syncWeChatShareContext();
       },
       getRouteSaves: function () { return routeSaves; },
       getMeta: function () { return meta; },
@@ -770,6 +827,19 @@
         showBannerToast('ach', '感谢请喝马赛咖啡！', '☕ 你的心意已收到');
       },
       getCoffeeSupportedCount: function () { return coffeeSupportedCount; },
+      markFavoritedManually: function () {
+        if (!meta.isFavorited) {
+          meta.isFavorited = true;
+          saveMeta(meta);
+        }
+        showBannerToast('ach', '已记录收藏！下拉微信随时续读', '★ 我的小程序 / 收藏夹');
+      },
+      recordShareAction: function () {
+        meta.shareCount = (meta.shareCount || 0) + 1;
+        saveMeta(meta);
+        syncWeChatShareContext();
+      },
+      syncWeChatShareContext: syncWeChatShareContext,
       isPropOpened: function () { return propOpened; },
       setPropOpened: function (v) { propOpened = v; },
       getMgState: function () { return mgState; },
