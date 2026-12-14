@@ -22,7 +22,8 @@
       ACH_MAP[ACHIEVEMENTS[i].id] = ACHIEVEMENTS[i];
     }
 
-    var screen = 'title'; // 'title' | 'play' | 'ending'
+    var screen = 'splash'; // 'splash' | 'title' | 'play' | 'ending'
+    var splashStartedAt = Date.now();
     var selectedRoute = 'dantes';
     var showChapterIntro = false;
     var activeEnding = null; // { endingId, retryNodeId? }
@@ -31,7 +32,7 @@
     var flashEffect = null; // { kind, expiresAt }
 
     // Sub-modals & interactive overlays
-    var modal = null; // null | 'clues' | 'chapters' | 'endings' | 'rashomon' | 'coffee' | 'hint' | 'favorite'
+    var modal = null; // null | 'clues' | 'chapters' | 'endings' | 'rashomon' | 'coffee' | 'hint' | 'favorite' | 'age' | 'privacy'
     var modalRouteTab = 'dantes';
     var modalRashomonIdx = 0;
     var modalSelectedClue = null;
@@ -68,6 +69,7 @@
         unlockedRoutes: saved.unlockedRoutes && saved.unlockedRoutes.length ? saved.unlockedRoutes : ['dantes'],
         isFavorited: Boolean(saved.isFavorited),
         shareCount: Number(saved.shareCount || 0),
+        privacyAccepted: Boolean(saved.privacyAccepted),
         achievements: saved.achievements || []
       };
     }
@@ -189,7 +191,7 @@
         });
       } else {
         runtime.setShareAndFavoriteContext({
-          title: '《基督山：归来手札》· 以【' + r.shortName + '】视角重写 1815 复仇罗生门！',
+          title: '《基督山：归来手札》· 以【' + r.shortName + '】视角重走 1815 命运罗生门！',
           favTitle: '《基督山：归来手札》· ' + r.shortName + '视角',
           imageUrl: 'assets/scenes/' + (screen === 'play' ? state.scene : r.backdrop) + '.jpg',
           query: 'route=' + rid + '&from=share',
@@ -700,10 +702,44 @@
       audio.setThemeForScene((ROUTES[selectedRoute] || ROUTES.dantes).backdrop);
     }
 
+    function finishSplash() {
+      if (screen !== 'splash') return;
+      screen = 'title';
+      if (!meta.privacyAccepted) {
+        modal = 'privacy';
+      }
+      syncWeChatShareContext();
+    }
+
+    function acceptPrivacy() {
+      meta.privacyAccepted = true;
+      saveMeta(meta);
+      modal = null;
+      audio.unlock();
+      audio.playSfx('seal');
+    }
+
+    function rejectPrivacy() {
+      if (typeof wx !== 'undefined' && typeof wx.exitMiniProgram === 'function') {
+        try {
+          wx.exitMiniProgram();
+          return;
+        } catch (e) {}
+      }
+      runtime.showToast('同意隐私指引后方可开启手札体验');
+    }
+
     function tick(dtMs) {
       var now = Date.now();
       if (toast && now > toast.expiresAt) toast = null;
       if (flashEffect && now > flashEffect.expiresAt) flashEffect = null;
+
+      if (screen === 'splash') {
+        if (now - splashStartedAt >= 2200) {
+          finishSplash();
+        }
+        return;
+      }
 
       if (screen === 'play' && !showChapterIntro && !modal) {
         var node = getCurrentNode();
@@ -839,6 +875,9 @@
         saveMeta(meta);
         syncWeChatShareContext();
       },
+      finishSplash: finishSplash,
+      acceptPrivacy: acceptPrivacy,
+      rejectPrivacy: rejectPrivacy,
       syncWeChatShareContext: syncWeChatShareContext,
       isPropOpened: function () { return propOpened; },
       setPropOpened: function (v) { propOpened = v; },

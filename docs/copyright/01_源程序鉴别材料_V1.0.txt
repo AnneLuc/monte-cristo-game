@@ -1,0 +1,3082 @@
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 1 页 / 共 60 页 ====================
+/* ===== Module: build/wechat-minigame/game.js ===== */
+// Official WeChat Mini Game entry point (game.js) — also compatible with browser preview.html
+(function (root) {
+  var isCjs = typeof require === 'function' && typeof module !== 'undefined';
+  var DATA = isCjs ? require('./data/bundle.js') : root.MC_GAME_DATA;
+  var RUNTIME = isCjs ? require('./src/runtime.js') : root.MC_RUNTIME;
+  var AUDIO = isCjs ? require('./src/audio.js') : root.MC_AUDIO;
+  var ADS = isCjs ? require('./src/ads.js') : root.MC_ADS;
+  var ENGINE = isCjs ? require('./src/engine.js') : root.MC_ENGINE;
+  var UI = isCjs ? require('./src/uiPrimitives.js') : root.MC_UI;
+  var OVERLAYS = isCjs ? require('./src/minigamesCanvas.js') : root.MC_OVERLAYS;
+  var RENDERER = isCjs ? require('./src/renderer.js') : root.MC_RENDERER;
+  function boot(opts) {
+    var runtime = RUNTIME.createRuntime(opts);
+    var audio = AUDIO.createAudioEngine();
+    var ads = ADS.createAdManager(runtime, audio);
+    var engine = ENGINE.createEngine(DATA, runtime, audio);
+    var overlays = OVERLAYS.createOverlayRenderer(UI, DATA, runtime, audio, ads);
+    var renderer = RENDERER.createRenderer(runtime, UI, overlays, DATA, engine, audio, ads);
+    // Preload title portraits & backdrops for instant crispness
+    ['count', 'mercedes', 'villefort', 'danglars', 'faria'].forEach(function (id) {
+      runtime.getImage('assets/portraits/' + id + '.jpg');
+    });
+    ['sc_sunrise_sea', 'sc_catalan_village', 'sc_villefort_mansion', 'sc_paris_bourse'].forEach(function (id) {
+      runtime.getImage('assets/scenes/' + id + '.jpg');
+    });
+    var lastTs = Date.now();
+    function loop() {
+      var now = Date.now();
+      var dt = Math.min(80, now - lastTs);
+      lastTs = now;
+      engine.tick(dt);
+      ads.tick();
+      renderer.renderFrame();
+      runtime.raf(loop);
+    }
+    runtime.raf(loop);
+    return { runtime: runtime, engine: engine, audio: audio, ads: ads };
+  }
+  if (RUNTIME.isWeChatMiniGame()) {
+    boot();
+  } else {
+    root.MC_BOOT = boot;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this);
+/* ===== Module: build/wechat-minigame/src/runtime.js ===== */
+// Unified runtime adapter for WeChat Mini Game (wx) and local browser Canvas preview
+(function (root) {
+  function isWeChatMiniGame() {
+    return typeof wx !== 'undefined' && typeof wx.createCanvas === 'function';
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 2 页 / 共 60 页 ====================
+  }
+  function createRuntime(options) {
+    var isWx = isWeChatMiniGame();
+    var canvas;
+    var width;
+    var height;
+    var dpr;
+    var safeTop = 14;
+    var safeBottom = 16;
+    var capsuleRight = 0;
+    var capsuleRect = null;
+    if (isWx) {
+      var sys =
+        typeof wx.getWindowInfo === 'function'
+          ? wx.getWindowInfo()
+          : wx.getSystemInfoSync();
+      width = sys.windowWidth || 390;
+      height = sys.windowHeight || 844;
+      dpr = Math.min(sys.pixelRatio || 2, 3);
+      safeTop = (sys.safeArea && sys.safeArea.top) || sys.statusBarHeight || 24;
+      safeBottom =
+        sys.safeArea && sys.screenHeight
+          ? Math.max(12, sys.screenHeight - sys.safeArea.bottom)
+          : 16;
+      // Avoid WeChat top-right capsule button cleanly & record exact rect for Favorite Guide arrow
+      try {
+        if (typeof wx.getMenuButtonBoundingClientRect === 'function') {
+          var rect = wx.getMenuButtonBoundingClientRect();
+          if (rect && rect.bottom) {
+            capsuleRect = rect;
+            safeTop = Math.max(safeTop, rect.bottom + 6);
+            capsuleRight = Math.max(0, width - rect.left + 8);
+          }
+        }
+      } catch (e) {}
+      canvas = wx.createCanvas();
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    } else {
+      canvas = (options && options.canvas) || document.getElementById('game-canvas');
+      width = (options && options.width) || 390;
+      height = (options && options.height) || 844;
+      dpr = Math.min(window.devicePixelRatio || 2, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      safeTop = 14;
+      safeBottom = 16;
+    }
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 3 页 / 共 60 页 ====================
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    // Image cache
+    var imageCache = {};
+    var onImageLoadedCb = null;
+    function getImage(src) {
+      if (!src) return null;
+      var entry = imageCache[src];
+      if (entry) return entry.loaded ? entry.img : null;
+      var img = isWx ? wx.createImage() : new Image();
+      var record = { img: img, loaded: false, failed: false };
+      imageCache[src] = record;
+      img.onload = function () {
+        record.loaded = true;
+        if (onImageLoadedCb) onImageLoadedCb();
+      };
+      img.onerror = function () {
+        record.failed = true;
+      };
+      img.src = src;
+      return null;
+    }
+    function setOnImageLoaded(cb) {
+      onImageLoadedCb = cb;
+    }
+    // Storage
+    function getStorage(key) {
+      try {
+        var raw = isWx ? wx.getStorageSync(key) : window.localStorage.getItem(key);
+        if (!raw) return null;
+        return typeof raw === 'string' ? JSON.parse(raw) : raw;
+      } catch (e) {
+        return null;
+      }
+    }
+    function setStorage(key, value) {
+      try {
+        var s = JSON.stringify(value);
+        if (isWx) wx.setStorageSync(key, s);
+        else window.localStorage.setItem(key, s);
+      } catch (e) {}
+    }
+    // Haptics
+    function vibrate(type) {
+      try {
+        if (isWx && typeof wx.vibrateShort === 'function') {
+          wx.vibrateShort({ type: type || 'light' });
+        }
+      } catch (e) {}
+    }
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 4 页 / 共 60 页 ====================
+    // WeChat Share (Friend + Timeline) & Favorite (onAddToFavorites + Launch Scene Detection)
+    var sharePayload = {
+      title: '《基督山：归来手札》四视角古典油画互动推理剧，等你来破局！',
+      imageUrl: 'assets/scenes/sc_sunrise_sea.jpg',
+      query: 'route=dantes&from=share'
+    };
+    var favoritePayload = {
+      title: '《基督山：归来手札》· 多视角罗生门',
+      imageUrl: 'assets/scenes/sc_sunrise_sea.jpg',
+      query: 'route=dantes&from=favorite'
+    };
+    var onShowListeners = [];
+    function isFavoriteScene(scene) {
+      // 1104: 从我的小程序进入, 1089: 微信聊天主界面下拉, 1003/1103/1023: 收藏/桌面入口
+      return scene === 1104 || scene === 1089 || scene === 1003 || scene === 1103 || scene === 1023;
+    }
+    function readLaunchContext(rawOpts) {
+      var opts = rawOpts || {};
+      var query = opts.query || {};
+      var scene = Number(opts.scene || 0);
+      return {
+        scene: scene,
+        fromFavorite: isFavoriteScene(scene) || query.from === 'favorite',
+        fromShare: query.from === 'share',
+        sharedRoute: query.route || ''
+      };
+    }
+    var initialLaunch = readLaunchContext(
+      isWx && typeof wx.getLaunchOptionsSync === 'function' ? wx.getLaunchOptionsSync() : null
+    );
+    if (isWx) {
+      try {
+        if (typeof wx.showShareMenu === 'function') {
+          wx.showShareMenu({
+            withShareTicket: true,
+            menus: ['shareAppMessage', 'shareTimeline']
+          });
+        }
+        if (typeof wx.onShareAppMessage === 'function') {
+          wx.onShareAppMessage(function () {
+            return {
+              title: sharePayload.title,
+              imageUrl: sharePayload.imageUrl,
+              query: sharePayload.query
+            };
+          });
+        }
+        if (typeof wx.onShareTimeline === 'function') {
+          wx.onShareTimeline(function () {
+            return {
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 5 页 / 共 60 页 ====================
+              title: sharePayload.title,
+              imageUrl: sharePayload.imageUrl,
+              query: sharePayload.query
+            };
+          });
+        }
+        if (typeof wx.onAddToFavorites === 'function') {
+          wx.onAddToFavorites(function () {
+            return {
+              title: favoritePayload.title,
+              imageUrl: favoritePayload.imageUrl,
+              query: favoritePayload.query
+            };
+          });
+        }
+        if (typeof wx.onShow === 'function') {
+          wx.onShow(function (res) {
+            var info = readLaunchContext(res);
+            for (var i = 0; i < onShowListeners.length; i++) {
+              onShowListeners[i](info);
+            }
+          });
+        }
+      } catch (e) {}
+    }
+    function setShareAndFavoriteContext(ctxInfo) {
+      if (!ctxInfo) return;
+      if (ctxInfo.title) sharePayload.title = ctxInfo.title;
+      if (ctxInfo.imageUrl) sharePayload.imageUrl = ctxInfo.imageUrl;
+      if (ctxInfo.query) sharePayload.query = ctxInfo.query;
+      if (ctxInfo.favTitle) favoritePayload.title = ctxInfo.favTitle;
+      if (ctxInfo.imageUrl) favoritePayload.imageUrl = ctxInfo.imageUrl;
+      if (ctxInfo.favQuery) favoritePayload.query = ctxInfo.favQuery;
+    }
+    function shareToFriend(customTitle, customImage, customQuery) {
+      var title = customTitle || sharePayload.title;
+      var img = customImage || sharePayload.imageUrl;
+      var query = customQuery || sharePayload.query;
+      sharePayload.title = title;
+      sharePayload.imageUrl = img;
+      sharePayload.query = query;
+      if (isWx && typeof wx.shareAppMessage === 'function') {
+        try {
+          wx.shareAppMessage({
+            title: title,
+            imageUrl: img,
+            query: query
+          });
+          return true;
+        } catch (e) {}
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 6 页 / 共 60 页 ====================
+      }
+      return false;
+    }
+    function onAppShow(cb) {
+      if (typeof cb === 'function') onShowListeners.push(cb);
+    }
+    function showToast(title) {
+      if (isWx && typeof wx.showToast === 'function') {
+        try {
+          wx.showToast({ title: title, icon: 'none', duration: 2000 });
+        } catch (e) {}
+      }
+    }
+    // Unified touch/pointer input (tap, drag/scroll, press/release)
+    var listeners = { down: [], move: [], up: [] };
+    function emit(kind, pt) {
+      var list = listeners[kind];
+      for (var i = 0; i < list.length; i++) {
+        list[i](pt);
+      }
+    }
+    if (isWx) {
+      wx.onTouchStart(function (e) {
+        var t = e.touches && e.touches[0];
+        if (!t) return;
+        emit('down', { x: t.clientX, y: t.clientY });
+      });
+      wx.onTouchMove(function (e) {
+        var t = e.touches && e.touches[0];
+        if (!t) return;
+        emit('move', { x: t.clientX, y: t.clientY });
+      });
+      wx.onTouchEnd(function (e) {
+        var t = (e.changedTouches && e.changedTouches[0]) || { clientX: 0, clientY: 0 };
+        emit('up', { x: t.clientX, y: t.clientY });
+      });
+    } else {
+      var dragging = false;
+      function toLocal(ev) {
+        var rect = canvas.getBoundingClientRect();
+        var cx = ev.touches && ev.touches[0] ? ev.touches[0].clientX : ev.clientX;
+        var cy = ev.touches && ev.touches[0] ? ev.touches[0].clientY : ev.clientY;
+        return {
+          x: ((cx - rect.left) / rect.width) * width,
+          y: ((cy - rect.top) / rect.height) * height
+        };
+      }
+      canvas.addEventListener('pointerdown', function (ev) {
+        dragging = true;
+        emit('down', toLocal(ev));
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 7 页 / 共 60 页 ====================
+      });
+      window.addEventListener('pointermove', function (ev) {
+        if (!dragging) return;
+        emit('move', toLocal(ev));
+      });
+      window.addEventListener('pointerup', function (ev) {
+        if (!dragging) return;
+        dragging = false;
+        emit('up', toLocal(ev));
+      });
+      canvas.addEventListener(
+        'wheel',
+        function (ev) {
+          ev.preventDefault();
+          emit('move', { x: width / 2, y: height / 2, wheelDeltaY: ev.deltaY });
+        },
+        { passive: false }
+      );
+    }
+    function onPointer(kind, fn) {
+      if (listeners[kind]) listeners[kind].push(fn);
+    }
+    function raf(fn) {
+      if (typeof requestAnimationFrame === 'function') {
+        return requestAnimationFrame(fn);
+      }
+      return setTimeout(fn, 16);
+    }
+    return {
+      isWx: isWx,
+      canvas: canvas,
+      ctx: ctx,
+      width: width,
+      height: height,
+      dpr: dpr,
+      safeTop: safeTop,
+      safeBottom: safeBottom,
+      capsuleRight: capsuleRight,
+      capsuleRect: capsuleRect,
+      initialLaunch: initialLaunch,
+      getImage: getImage,
+      setOnImageLoaded: setOnImageLoaded,
+      getStorage: getStorage,
+      setStorage: setStorage,
+      vibrate: vibrate,
+      setShareAndFavoriteContext: setShareAndFavoriteContext,
+      shareToFriend: shareToFriend,
+      onAppShow: onAppShow,
+      showToast: showToast,
+      onPointer: onPointer,
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 8 页 / 共 60 页 ====================
+      raf: raf
+    };
+  }
+  var api = { createRuntime: createRuntime, isWeChatMiniGame: isWeChatMiniGame };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.MC_RUNTIME = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this);
+/* ===== Module: build/wechat-minigame/src/audio.js ===== */
+// Lightweight zero-dependency classical WebAudio BGM & SFX engine for WeChat Mini Game & Browser
+(function (root) {
+  function createAudioEngine() {
+    var ctx = null;
+    var masterGain = null;
+    var bgmOn = true;
+    var sfxOn = true;
+    var currentTheme = 'marseille';
+    var timer = null;
+    var step = 0;
+    function ensureContext() {
+      if (ctx) return ctx;
+      try {
+        if (typeof wx !== 'undefined' && typeof wx.createWebAudioContext === 'function') {
+          ctx = wx.createWebAudioContext();
+        } else if (typeof window !== 'undefined') {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) ctx = new Ctx();
+        }
+        if (ctx) {
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.52;
+          masterGain.connect(ctx.destination);
+        }
+      } catch (e) {
+        ctx = null;
+      }
+      return ctx;
+    }
+    function unlock() {
+      var c = ensureContext();
+      if (!c) return;
+      try {
+        if (c.state === 'suspended' && typeof c.resume === 'function') {
+          c.resume();
+        }
+      } catch (e) {}
+      if (bgmOn && !timer) {
+        startLoop();
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 9 页 / 共 60 页 ====================
+      }
+    }
+    function playTone(freq, dur, vol, type, startOffset) {
+      var c = ensureContext();
+      if (!c || !masterGain || !freq) return;
+      try {
+        var now = c.currentTime + (startOffset || 0);
+        var osc = c.createOscillator();
+        var g = c.createGain();
+        var lp = c.createBiquadFilter();
+        osc.type = type || 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2200, now);
+        lp.frequency.exponentialRampToValueAtTime(520, now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(vol, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(lp);
+        lp.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.04);
+      } catch (e) {}
+    }
+    var THEMES = {
+      marseille: {
+        tempo: 560,
+        notes: [293.66, 369.99, 440, 587.33, 329.63, 440, 493.88, 659.25],
+        bass: [146.83, 110, 123.47, 98]
+      },
+      salon: {
+        tempo: 600,
+        notes: [440, 523.25, 659.25, 587.33, 523.25, 493.88, 440, 392],
+        bass: [110, 174.61, 130.81, 164.81]
+      },
+      prison: {
+        tempo: 860,
+        notes: [293.66, 0, 349.23, 329.63, 261.63, 0, 220, 261.63],
+        bass: [73.42, 65.41, 58.27, 73.42]
+      },
+      storm: {
+        tempo: 440,
+        notes: [130.81, 155.56, 196, 155.56, 116.54, 155.56, 196, 174.61],
+        bass: [65.41, 58.27, 65.41, 73.42]
+      },
+      paris_waltz: {
+        tempo: 480,
+        notes: [659.25, 587.33, 523.25, 493.88, 523.25, 440, 415.3, 440],
+        bass: [110, 164.81, 174.61, 164.81]
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 10 页 / 共 60 页 ====================
+      },
+      bourse: {
+        tempo: 450,
+        notes: [196, 233.08, 293.66, 233.08, 174.61, 233.08, 293.66, 261.63],
+        bass: [98, 87.31, 98, 82.41]
+      },
+      candlelight: {
+        tempo: 680,
+        notes: [329.63, 392, 493.88, 440, 392, 329.63, 293.66, 329.63],
+        bass: [164.81, 130.81, 98, 123.47]
+      }
+    };
+    function startLoop() {
+      if (timer) clearInterval(timer);
+      if (!bgmOn) return;
+      var cfg = THEMES[currentTheme] || THEMES.marseille;
+      timer = setInterval(function () {
+        if (!bgmOn) return;
+        var tCfg = THEMES[currentTheme] || THEMES.marseille;
+        var note = tCfg.notes[step % tCfg.notes.length];
+        if (note > 0) {
+          playTone(note, 1.4, 0.16, 'triangle', 0);
+          playTone(note * 2, 0.9, 0.04, 'sine', 0);
+        }
+        if (step % 4 === 0) {
+          var b = tCfg.bass[Math.floor(step / 4) % tCfg.bass.length];
+          playTone(b, 2.2, 0.15, 'sawtooth', 0);
+        }
+        step++;
+      }, cfg.tempo);
+    }
+    function setThemeForScene(scene) {
+      var map = {
+        sc_marseille_harbor: 'marseille',
+        sc_sunrise_sea: 'marseille',
+        sc_catalan_village: 'salon',
+        sc_villefort_office: 'prison',
+        sc_villefort_mansion: 'prison',
+        sc_chateau_if: 'prison',
+        sc_stormy_sea: 'storm',
+        sc_monte_cristo_cave: 'storm',
+        sc_roman_catacomb: 'storm',
+        sc_auteuil_garden: 'paris_waltz',
+        sc_paris_chamber: 'paris_waltz',
+        sc_paris_bourse: 'bourse',
+        sc_morrel_study: 'candlelight',
+        sc_mercedes_night: 'candlelight'
+      };
+      var next = map[scene] || 'marseille';
+      if (next === currentTheme && timer) return;
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 11 页 / 共 60 页 ====================
+      currentTheme = next;
+      step = 0;
+      if (bgmOn && ctx) startLoop();
+    }
+    function toggleBgm() {
+      bgmOn = !bgmOn;
+      if (bgmOn) {
+        unlock();
+        startLoop();
+      } else if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      return bgmOn;
+    }
+    function playSfx(kind) {
+      if (!sfxOn) return;
+      unlock();
+      if (kind === 'tap') playTone(520, 0.08, 0.16, 'sine', 0);
+      else if (kind === 'paper' || kind === 'seal') {
+        playTone(392, 0.18, 0.18, 'triangle', 0);
+        playTone(587.33, 0.25, 0.16, 'triangle', 0.06);
+      } else if (kind === 'clue' || kind === 'present_ok') {
+        playTone(440, 0.22, 0.2, 'triangle', 0);
+        playTone(554.37, 0.22, 0.2, 'triangle', 0.08);
+        playTone(659.25, 0.45, 0.22, 'triangle', 0.16);
+      } else if (kind === 'present_fail' || kind === 'thunder') {
+        playTone(130.81, 0.45, 0.24, 'sawtooth', 0);
+        playTone(116.54, 0.5, 0.22, 'sawtooth', 0.09);
+      } else if (kind === 'chord' || kind === 'identity') {
+        playTone(220, 0.6, 0.18, 'triangle', 0);
+        playTone(261.63, 0.6, 0.16, 'triangle', 0.05);
+        playTone(329.63, 0.75, 0.18, 'triangle', 0.1);
+      } else {
+        playTone(480, 0.1, 0.12, 'sine', 0);
+      }
+    }
+    return {
+      unlock: unlock,
+      isBgmOn: function () {
+        return bgmOn;
+      },
+      toggleBgm: toggleBgm,
+      setThemeForScene: setThemeForScene,
+      playSfx: playSfx
+    };
+  }
+  var api = { createAudioEngine: createAudioEngine };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 12 页 / 共 60 页 ====================
+  } else {
+    root.MC_AUDIO = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this);
+/* ===== Module: build/wechat-minigame/src/ads.js ===== */
+// WeChat Mini Game Rewarded Video Ad wrapper (流量主激励视频预埋模块)
+// 累计 UV 达 1000 开通微信流量主后，只需将下方 AD_UNIT_IDS 填入你在公众平台创建的广告位 ID 即可自动生效！
+(function (root) {
+  // ===== 流量主配置区（开通后替换为真实 adunit-xxxxxxxxxxxxxxxx）=====
+  var AD_UNIT_IDS = {
+    unlock_route: '', // 激励位 1：永久解锁新角色视角全 4 幕
+    faria_hint: '',   // 激励位 2：推理/破谎/指证关卡「法利亚神父锦囊」
+    coffee_tip: ''    // 激励位 3：结局页自愿「看 1 次支持广告请作者喝马赛咖啡」
+  };
+  // ==================================================================
+  function createAdManager(runtime, audio) {
+    var adInstances = {};
+    var previewOverlay = null; // { slot, label, startedAt, durationMs, onReward }
+    function getUnitId(slot) {
+      return (AD_UNIT_IDS && AD_UNIT_IDS[slot]) || '';
+    }
+    function ensureWxAd(slot, unitId) {
+      if (adInstances[slot]) return adInstances[slot];
+      if (typeof wx !== 'undefined' && typeof wx.createRewardedVideoAd === 'function' && unitId) {
+        try {
+          var ad = wx.createRewardedVideoAd({ adUnitId: unitId });
+          ad.onError(function () {});
+          adInstances[slot] = ad;
+          return ad;
+        } catch (e) {
+          return null;
+        }
+      }
+      return null;
+    }
+    function showRewardedAd(slot, label, onReward, onCancel) {
+      var unitId = getUnitId(slot);
+      var ad = ensureWxAd(slot, unitId);
+      // 1. 真实微信流量主激励视频通道（填写 adUnitId 后自动走官方广告）
+      if (ad) {
+        var handled = false;
+        var closeHandler = function (res) {
+          if (handled) return;
+          handled = true;
+          try {
+            if (typeof ad.offClose === 'function') ad.offClose(closeHandler);
+          } catch (e) {}
+          var completed = !res || res.isEnded;
+          if (completed) {
+            audio.playSfx('present_ok');
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 13 页 / 共 60 页 ====================
+            if (onReward) onReward();
+          } else if (onCancel) {
+            onCancel();
+          }
+        };
+        ad.onClose(closeHandler);
+        ad.show().catch(function () {
+          ad.load()
+            .then(function () {
+              return ad.show();
+            })
+            .catch(function () {
+              // 若广告拉取失败，不卡死玩家体验，直接回退发放奖励并轻提示
+              if (!handled) {
+                handled = true;
+                try {
+                  if (typeof ad.offClose === 'function') ad.offClose(closeHandler);
+                } catch (e) {}
+                runtime.showToast('暂无可播广告，已为您直接开启礼遇');
+                if (onReward) onReward();
+              }
+            });
+        });
+        return;
+      }
+      // 2. 内测/未开通流量主预埋演示模式（1.6 秒优雅过渡后发放奖励，零卡关）
+      audio.playSfx('seal');
+      previewOverlay = {
+        slot: slot,
+        label: label || '流量主激励视频预埋位',
+        startedAt: Date.now(),
+        durationMs: 1600,
+        onReward: onReward
+      };
+    }
+    function tick() {
+      if (!previewOverlay) return;
+      if (Date.now() - previewOverlay.startedAt >= previewOverlay.durationMs) {
+        var cb = previewOverlay.onReward;
+        previewOverlay = null;
+        audio.playSfx('present_ok');
+        if (cb) cb();
+      }
+    }
+    return {
+      AD_UNIT_IDS: AD_UNIT_IDS,
+      isConfigured: function (slot) {
+        return Boolean(getUnitId(slot));
+      },
+      showRewardedAd: showRewardedAd,
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 14 页 / 共 60 页 ====================
+      getPreviewOverlay: function () {
+        return previewOverlay;
+      },
+      tick: tick
+    };
+  }
+  var api = { createAdManager: createAdManager, AD_UNIT_IDS: AD_UNIT_IDS };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.MC_ADS = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this);
+/* ===== Module: build/wechat-minigame/src/engine.js ===== */
+// Pure JS multi-perspective state machine engine mirroring the H5 engine 1:1
+(function (root) {
+  var SAVE_PREFIX = 'mc_wx_save_v1_';
+  var META_KEY = 'mc_wx_meta_v1';
+  function getRouteForChapter(chapterId) {
+    if (chapterId.indexOf('mer_') === 0) return 'mercedes';
+    if (chapterId.indexOf('vil_') === 0) return 'villefort';
+    if (chapterId.indexOf('dan_') === 0) return 'danglars';
+    if (chapterId.indexOf('conv_') === 0) return 'convergence';
+    return 'dantes';
+  }
+  function createEngine(DATA, runtime, audio) {
+    var CHAPTERS = DATA.CHAPTERS;
+    var CLUES = DATA.CLUES;
+    var ROUTES = DATA.ROUTES;
+    var ALL_ROUTE_ORDER = DATA.ALL_ROUTE_ORDER;
+    var ACHIEVEMENTS = DATA.ACHIEVEMENTS;
+    var ACH_MAP = {};
+    for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+      ACH_MAP[ACHIEVEMENTS[i].id] = ACHIEVEMENTS[i];
+    }
+    var screen = 'splash'; // 'splash' | 'title' | 'play' | 'ending'
+    var splashStartedAt = Date.now();
+    var selectedRoute = 'dantes';
+    var showChapterIntro = false;
+    var activeEnding = null; // { endingId, retryNodeId? }
+    var presentWrongFeedback = null;
+    var toast = null; // { kind, title, sub, expiresAt }
+    var flashEffect = null; // { kind, expiresAt }
+    // Sub-modals & interactive overlays
+    var modal = null; // null | 'clues' | 'chapters' | 'endings' | 'rashomon' | 'coffee' | 'hint' | 'favorite' | 'age' | 'privacy'
+    var modalRouteTab = 'dantes';
+    var modalRashomonIdx = 0;
+    var modalSelectedClue = null;
+    var modalScrollY = 0;
+    var fariaHintText = '';
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 15 页 / 共 60 页 ====================
+    var coffeeSupportedCount = 0;
+    // Typewriter state
+    var typedChars = 0;
+    var typedNodeKey = '';
+    var choiceDeadline = 0;
+    var choiceNodeKey = '';
+    // Minigame & Prop transient state
+    var propOpened = false;
+    var mgState = null;
+    function loadMeta() {
+      var saved = runtime.getStorage(META_KEY) || {};
+      var baseChapters = ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1'];
+      var chSet = {};
+      var list = baseChapters.concat(saved.unlockedChapters || []);
+      var unlockedChapters = [];
+      for (var k = 0; k < list.length; k++) {
+        if (!chSet[list[k]] && CHAPTERS[list[k]]) {
+          chSet[list[k]] = true;
+          unlockedChapters.push(list[k]);
+        }
+      }
+      return {
+        unlockedChapters: unlockedChapters,
+        unlockedEndings: saved.unlockedEndings || [],
+        completedRoutes: saved.completedRoutes || [],
+        unlockedRoutes: saved.unlockedRoutes && saved.unlockedRoutes.length ? saved.unlockedRoutes : ['dantes'],
+        isFavorited: Boolean(saved.isFavorited),
+        shareCount: Number(saved.shareCount || 0),
+        privacyAccepted: Boolean(saved.privacyAccepted),
+        achievements: saved.achievements || []
+      };
+    }
+    function saveMeta(m) {
+      runtime.setStorage(META_KEY, m);
+    }
+    var meta = loadMeta();
+    function scanSaves() {
+      var map = {};
+      for (var k = 0; k < ALL_ROUTE_ORDER.length; k++) {
+        var rid = ALL_ROUTE_ORDER[k];
+        var s = runtime.getStorage(SAVE_PREFIX + rid);
+        map[rid] = Boolean(s && s.chapterId && CHAPTERS[s.chapterId]);
+      }
+      return map;
+    }
+    var routeSaves = scanSaves();
+    function createInitialState(chapterId) {
+      var ch = CHAPTERS[chapterId] || CHAPTERS.ch0;
+      var routeId = ch.routeId || getRouteForChapter(chapterId);
+      var seedCluesMap = {
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 16 页 / 共 60 页 ====================
+        ch0: [],
+        ch1: ['E02'],
+        ch2: ['E01', 'E02'],
+        ch3: ['E01', 'E02', 'E03', 'E04'],
+        ch4: ['E01', 'E02', 'E03', 'E04', 'E05'],
+        ch5: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06'],
+        ch6: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07'],
+        ch7: ['E01', 'E02', 'E03', 'E04', 'E05', 'E06', 'E07', 'E08', 'E09', 'E10'],
+        mer_ch1: [],
+        mer_ch2: ['M01'],
+        mer_ch3: ['M01', 'M02'],
+        mer_ch4: ['M01', 'M02', 'M03'],
+        vil_ch1: [],
+        vil_ch2: ['V01'],
+        vil_ch3: ['V01', 'V02'],
+        vil_ch4: ['V01', 'V02', 'V03'],
+        dan_ch1: [],
+        dan_ch2: ['D01'],
+        dan_ch3: ['D01', 'D02'],
+        dan_ch4: ['D01', 'D02', 'D03'],
+        conv_ch1: []
+      };
+      var seeded = (seedCluesMap[chapterId] || []).slice();
+      var startingFrancs = 0;
+      if (routeId === 'dantes') {
+        startingFrancs =
+          chapterId === 'ch0' || chapterId === 'ch1' || chapterId === 'ch2'
+            ? 0
+            : chapterId === 'ch3'
+            ? 5000000
+            : 4700000;
+      } else if (routeId === 'danglars') {
+        startingFrancs =
+          chapterId === 'dan_ch1' || chapterId === 'dan_ch2'
+            ? 12000
+            : chapterId === 'dan_ch3'
+            ? 5400000
+            : 5000000;
+      }
+      var baseMercy = routeId === 'dantes' ? (chapterId === 'ch0' ? 0 : 25) : chapterId.indexOf('_ch1') > 0 ? 10 : 20;
+      var baseIron = routeId === 'dantes' ? 0 : chapterId.indexOf('_ch1') > 0 ? 10 : 20;
+      var flags = {};
+      if (chapterId === 'ch7') {
+        flags.spared_albert = true;
+        flags.saved_valentine = true;
+      }
+      if (chapterId === 'conv_ch1') {
+        flags.conv_has_all_four = meta.completedRoutes.length >= 4;
+      }
+      if (meta.unlockedChapters.indexOf(chapterId) === -1) {
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 17 页 / 共 60 页 ====================
+        meta.unlockedChapters.push(chapterId);
+        saveMeta(meta);
+      }
+      return {
+        routeId: routeId,
+        chapterId: chapterId,
+        nodeId: ch.startNodeId,
+        scene: ch.defaultScene,
+        identity: ch.defaultIdentity,
+        iron: baseIron,
+        mercy: baseMercy,
+        truth: seeded.length,
+        exposure: 0,
+        francs: startingFrancs,
+        clues: seeded,
+        flags: flags,
+        lastSafeCheckpoint: {
+          chapterId: chapterId,
+          nodeId: ch.startNodeId,
+          scene: ch.defaultScene,
+          identity: ch.defaultIdentity
+        }
+      };
+    }
+    var state = createInitialState('ch0');
+    function syncWeChatShareContext() {
+      if (!runtime.setShareAndFavoriteContext) return;
+      var rid = screen === 'title' ? selectedRoute : state.routeId;
+      var r = ROUTES[rid] || ROUTES.dantes;
+      if (screen === 'ending' && activeEnding && DATA.ENDINGS[activeEnding.endingId]) {
+        var end = DATA.ENDINGS[activeEnding.endingId];
+        runtime.setShareAndFavoriteContext({
+          title: '我在《基督山：归来手札》打出了【' + end.title + '】结局，你敢来挑战吗？',
+          favTitle: '《基督山：归来手札》· ' + end.title,
+          imageUrl: 'assets/scenes/' + end.scene + '.jpg',
+          query: 'route=' + end.routeId + '&from=share',
+          favQuery: 'route=' + end.routeId + '&from=favorite'
+        });
+      } else {
+        runtime.setShareAndFavoriteContext({
+          title: '《基督山：归来手札》· 以【' + r.shortName + '】视角重走 1815 命运罗生门！',
+          favTitle: '《基督山：归来手札》· ' + r.shortName + '视角',
+          imageUrl: 'assets/scenes/' + (screen === 'play' ? state.scene : r.backdrop) + '.jpg',
+          query: 'route=' + rid + '&from=share',
+          favQuery: 'route=' + rid + '&from=favorite'
+        });
+      }
+    }
+    function applyLaunchInfo(info) {
+      if (!info) return;
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 18 页 / 共 60 页 ====================
+      if (info.sharedRoute && ROUTES[info.sharedRoute]) {
+        selectedRoute = info.sharedRoute;
+        if (info.fromShare) {
+          showBannerToast(
+            'ach',
+            '好友邀你开启【' + ROUTES[info.sharedRoute].shortName + '】视角',
+            '✦ 来自微信好友的分享'
+          );
+        }
+      }
+      if (info.fromFavorite) {
+        if (!meta.isFavorited) {
+          meta.isFavorited = true;
+          saveMeta(meta);
+        }
+        showBannerToast('ach', '欢迎从我的小程序 / 收藏夹归来', '★ 已为你留存全部手札进度');
+      }
+      syncWeChatShareContext();
+    }
+    applyLaunchInfo(runtime.initialLaunch);
+    if (runtime.onAppShow) {
+      runtime.onAppShow(applyLaunchInfo);
+    }
+    function getCurrentChapter() {
+      return CHAPTERS[state.chapterId] || CHAPTERS.ch0;
+    }
+    function getCurrentNode() {
+      var ch = getCurrentChapter();
+      return ch.nodes[state.nodeId] || ch.nodes[ch.startNodeId];
+    }
+    function showBannerToast(kind, title, sub) {
+      toast = {
+        kind: kind,
+        title: title,
+        sub: sub,
+        expiresAt: Date.now() + 2600
+      };
+    }
+    function unlockAchievement(achId) {
+      if (!achId || !ACH_MAP[achId]) return;
+      if (meta.achievements.indexOf(achId) === -1) {
+        meta.achievements.push(achId);
+        saveMeta(meta);
+        audio.playSfx('present_ok');
+        showBannerToast('ach', ACH_MAP[achId].title, '名场面成就达成');
+      }
+    }
+    function persistCurrentRun() {
+      runtime.setStorage(SAVE_PREFIX + state.routeId, state);
+      routeSaves[state.routeId] = true;
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 19 页 / 共 60 页 ====================
+      saveMeta(meta);
+    }
+    function applyDelta(delta, grantClue, setFlag) {
+      if (grantClue && CLUES[grantClue] && state.clues.indexOf(grantClue) === -1) {
+        state.clues.push(grantClue);
+        audio.playSfx('clue');
+        runtime.vibrate('medium');
+        showBannerToast('clue', CLUES[grantClue].name, '密档已收录 · ' + CLUES[grantClue].code);
+      }
+      if (setFlag) {
+        state.flags[setFlag] = true;
+      }
+      if (delta) {
+        state.iron = Math.max(0, state.iron + (delta.iron || 0));
+        state.mercy = Math.max(0, state.mercy + (delta.mercy || 0));
+        state.truth = Math.max(0, state.truth + (delta.truth || 0));
+        state.exposure = Math.max(0, state.exposure + (delta.exposure || 0));
+        state.francs = Math.max(0, state.francs + (delta.francs || 0));
+      }
+    }
+    function initMinigameForNode(node) {
+      if (node.type === 'paris_board') {
+        mgState = {
+          kind: 'paris_board',
+          turn: 1,
+          maxTurns: node.turns || 4,
+          francs: state.francs || 4700000,
+          targets: { morcerf: 100, danglars: 100, villefort: 100 },
+          used: {},
+          log: '选择筹码与策略卡牌，在 4 回合内动摇巴黎三方防线。'
+        };
+        return;
+      }
+      if (node.type !== 'minigame') {
+        mgState = null;
+        return;
+      }
+      var cfg = node.config;
+      if (cfg.kind === 'dig_stealth') {
+        mgState = {
+          kind: 'dig_stealth',
+          progress: 0,
+          digging: false,
+          guardPhase: 'safe',
+          phaseEndAt: Date.now() + 2600,
+          caught: 0,
+          msg: '走廊寂静无声，按住下方石砖开始掘墙！'
+        };
+      } else if (cfg.kind === 'clue_board') {
+        var pairs = cfg.pairs;
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 20 页 / 共 60 页 ====================
+        var shuffledRight = [pairs[2], pairs[0], pairs[3], pairs[1]].filter(Boolean);
+        mgState = {
+          kind: 'clue_board',
+          rightItems: shuffledRight,
+          selectedLeft: null,
+          matched: [],
+          mistakes: 0,
+          msg: '点选左侧人物头像，再点右侧对应线索拉起红线。'
+        };
+      } else if (cfg.kind === 'spot_contradiction') {
+        mgState = {
+          kind: 'spot_contradiction',
+          solved: false,
+          mistakes: 0,
+          feedback: cfg.hint
+        };
+      } else if (cfg.kind === 'telegraph_puzzle') {
+        mgState = {
+          kind: 'telegraph_puzzle',
+          arms: [0, 0, 0],
+          solved: false
+        };
+      } else if (cfg.kind === 'treasure_hunt') {
+        mgState = {
+          kind: 'treasure_hunt',
+          phase: 'torch', // 'torch' -> 'lock' -> 'open'
+          foundMarks: [],
+          torchX: 0.5,
+          torchY: 0.5,
+          rings: [2, 4, 1],
+          turns: 0
+        };
+      } else if (cfg.kind === 'market_trade') {
+        mgState = {
+          kind: 'market_trade',
+          roundIdx: 0,
+          capital: cfg.initialCapital || 6000000,
+          history: [cfg.initialCapital || 6000000],
+          boldCount: 0,
+          cautiousCount: 0,
+          roundResult: null,
+          finished: false
+        };
+      }
+    }
+    function enterCurrentNode() {
+      var node = getCurrentNode();
+      presentWrongFeedback = null;
+      propOpened = false;
+      typedChars = 0;
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 21 页 / 共 60 页 ====================
+      typedNodeKey = state.chapterId + ':' + state.nodeId;
+      choiceDeadline = 0;
+      choiceNodeKey = '';
+      mgState = null;
+      if (node.scene) {
+        state.scene = node.scene;
+      }
+      audio.setThemeForScene(state.scene);
+      // Resolve silent branch nodes immediately
+      if (node.type === 'branch_flag') {
+        var target = state.flags[node.flag] ? node.trueNext : node.falseNext;
+        state.nodeId = target;
+        enterCurrentNode();
+        return;
+      }
+      if (node.type === 'dialogue') {
+        if (node.effect) {
+          flashEffect = { kind: node.effect, expiresAt: Date.now() + 550 };
+          if (node.effect === 'shake') runtime.vibrate('heavy');
+        }
+        if (node.sfx) audio.playSfx(node.sfx);
+        applyDelta(node.delta, node.grantClue, node.setFlag);
+        if (node.unlockAchievement) unlockAchievement(node.unlockAchievement);
+      } else if (node.type === 'identity_switch') {
+        state.identity = node.identity;
+        audio.playSfx('identity');
+      } else if (node.type === 'choice' || node.type === 'present_evidence') {
+        state.lastSafeCheckpoint = {
+          chapterId: state.chapterId,
+          nodeId: node.id,
+          scene: state.scene,
+          identity: state.identity
+        };
+        if (node.type === 'choice' && node.timedSeconds) {
+          choiceDeadline = Date.now() + node.timedSeconds * 1000;
+          choiceNodeKey = typedNodeKey;
+        }
+      } else if (node.type === 'minigame' || node.type === 'paris_board') {
+        initMinigameForNode(node);
+      } else if (node.type === 'bad_end') {
+        audio.playSfx('present_fail');
+        runtime.vibrate('heavy');
+        if (meta.unlockedEndings.indexOf(node.endingId) === -1) {
+          meta.unlockedEndings.push(node.endingId);
+          saveMeta(meta);
+        }
+        activeEnding = { endingId: node.endingId, retryNodeId: node.retryNodeId };
+        screen = 'ending';
+        modalScrollY = 0;
+        return;
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 22 页 / 共 60 页 ====================
+      }
+      persistCurrentRun();
+      syncWeChatShareContext();
+    }
+    function isRouteFullUnlocked(routeId) {
+      if (routeId === 'dantes' || routeId === 'convergence') return true;
+      return (meta.unlockedRoutes || []).indexOf(routeId) !== -1;
+    }
+    function unlockFullRoute(routeId) {
+      if (!meta.unlockedRoutes) meta.unlockedRoutes = ['dantes'];
+      if (meta.unlockedRoutes.indexOf(routeId) === -1) {
+        meta.unlockedRoutes.push(routeId);
+        saveMeta(meta);
+      }
+      var r = ROUTES[routeId];
+      showBannerToast('ach', (r ? r.shortName : '') + '全 4 幕已永久解锁', '✦ 典藏视角礼遇开启');
+    }
+    function getFariaHintForCurrentNode() {
+      var node = getCurrentNode();
+      if (node.type === 'present_evidence') {
+        var names = [];
+        for (var k = 0; k < (node.expectedClueIds || []).length; k++) {
+          var cl = CLUES[node.expectedClueIds[k]];
+          if (cl) names.push('【' + cl.name + '】');
+        }
+        return '法利亚神父低声指点：“不要被表象迷惑，直接翻开密档手札出示 ' + (names.join(' 或 ') || '关键旧证') + '，便能一击击穿对方防线！”';
+      }
+      if (node.type === 'minigame' && node.config) {
+        if (node.config.kind === 'spot_contradiction') {
+          var lieSeg = null;
+          for (var s = 0; s < node.config.segments.length; s++) {
+            if (node.config.segments[s].isLie) lieSeg = node.config.segments[s];
+          }
+          return '法利亚神父低声指点：“仔细看对方说到——『' + (lieSeg ? lieSeg.text.slice(0, 26) + '…' : '前后矛盾之处') + '』那一段，正是致命破绽！”';
+        }
+        if (node.config.kind === 'telegraph_puzzle') {
+          return '法利亚神父低声指点：“三组信号臂杆的正确角度依次为：' + node.config.codeHints.join(' → ') + '。”';
+        }
+        if (node.config.kind === 'clue_board') {
+          var firstUnmatched = null;
+          for (var p = 0; p < node.config.pairs.length; p++) {
+            if (!mgState || mgState.matched.indexOf(node.config.pairs[p].leftId) === -1) {
+              firstUnmatched = node.config.pairs[p];
+              break;
+            }
+          }
+          if (firstUnmatched) {
+            return '法利亚神父低声指点：“先将【' + firstUnmatched.leftLabel + '】与【' + firstUnmatched.rightLabel.slice(0, 18) + '…】连上线吧！”';
+          }
+        }
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 23 页 / 共 60 页 ====================
+      }
+      return '法利亚神父微笑道：“保持冷静与耐心——等待与希望，答案就在你方才读过的线索之中。”';
+    }
+    function resolveFinalEnding() {
+      var rid = state.routeId;
+      var mercy = state.mercy;
+      var iron = state.iron;
+      var truth = state.truth;
+      var flags = state.flags;
+      if (rid === 'mercedes') {
+        if (flags.mer_confessed_truth && iron >= 30 && truth >= 3) return 'end_mer_dawn_reconcile';
+        if (flags.mer_kept_cage || (mercy > iron + 15 && !flags.mer_abandoned_estate)) return 'end_mer_gilded_cage';
+        return 'end_mer_marseille_lantern';
+      }
+      if (rid === 'villefort') {
+        if (flags.vil_chose_confess && mercy >= 25) return 'end_vil_confession';
+        if (flags.vil_chose_escape) return 'end_vil_cold_escape';
+        return 'end_vil_court_collapse';
+      }
+      if (rid === 'danglars') {
+        if (flags.dan_chose_retreat && mercy >= 25) return 'end_dan_early_retreat';
+        if (flags.dan_refused_repent || (iron > mercy + 20 && !flags.dan_repented)) return 'end_dan_golden_ruin';
+        return 'end_dan_catacomb_epiphany';
+      }
+      if (rid === 'convergence') return 'end_convergence_symphony';
+      if (flags.mercedes_dream_flag && flags.saved_valentine && mercy >= 55) return 'end_marseille_dream';
+      if (mercy >= 50 && flags.spared_albert && flags.saved_valentine && flags.pardoned_danglars && truth >= 6) {
+        return 'end_wait_and_hope';
+      }
+      if (iron > mercy || !flags.saved_valentine || !flags.spared_albert) return 'end_lone_arbiter';
+      return 'end_wait_and_hope';
+    }
+    function startChapter(chapterId) {
+      audio.unlock();
+      audio.playSfx('chord');
+      state = createInitialState(chapterId);
+      selectedRoute = state.routeId;
+      activeEnding = null;
+      modal = null;
+      showChapterIntro = true;
+      screen = 'play';
+      audio.setThemeForScene(state.scene);
+      persistCurrentRun();
+      syncWeChatShareContext();
+    }
+    function startRoute(routeId) {
+      var r = ROUTES[routeId] || ROUTES.dantes;
+      startChapter(r.chapters[0]);
+    }
+    function continueRoute(routeId) {
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 24 页 / 共 60 页 ====================
+      audio.unlock();
+      var saved = runtime.getStorage(SAVE_PREFIX + routeId);
+      if (saved && saved.chapterId && CHAPTERS[saved.chapterId]) {
+        audio.playSfx('tap');
+        state = saved;
+        selectedRoute = routeId;
+        activeEnding = null;
+        modal = null;
+        showChapterIntro = false;
+        screen = 'play';
+        enterCurrentNode();
+      } else {
+        startRoute(routeId);
+      }
+    }
+    function dismissChapterIntro() {
+      audio.unlock();
+      audio.playSfx('tap');
+      showChapterIntro = false;
+      enterCurrentNode();
+    }
+    function advanceDialogue() {
+      audio.unlock();
+      var node = getCurrentNode();
+      if (node.type === 'dialogue') {
+        if (typedChars < node.text.length) {
+          typedChars = node.text.length;
+          return;
+        }
+        audio.playSfx('tap');
+        state.nodeId = node.next;
+        enterCurrentNode();
+      } else if (node.type === 'identity_switch') {
+        audio.playSfx('tap');
+        state.nodeId = node.next;
+        enterCurrentNode();
+      }
+    }
+    function completeProp() {
+      var node = getCurrentNode();
+      if (node.type !== 'prop') return;
+      audio.playSfx('paper');
+      applyDelta(node.delta, node.grantClue, node.setFlag);
+      if (node.unlockAchievement) unlockAchievement(node.unlockAchievement);
+      state.nodeId = node.next;
+      enterCurrentNode();
+    }
+    function selectChoice(opt) {
+      audio.unlock();
+      audio.playSfx('tap');
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 25 页 / 共 60 页 ====================
+      runtime.vibrate('light');
+      var alreadyVisited = Boolean(opt.visitedFlag && state.flags[opt.visitedFlag]);
+      applyDelta(alreadyVisited ? null : opt.delta, opt.grantClue, opt.setFlag);
+      if (opt.visitedFlag) state.flags[opt.visitedFlag] = true;
+      if (opt.unlockAchievement) unlockAchievement(opt.unlockAchievement);
+      state.nodeId = opt.next;
+      enterCurrentNode();
+    }
+    function presentEvidence(clueId) {
+      var node = getCurrentNode();
+      if (node.type !== 'present_evidence') return false;
+      var ok = node.expectedClueIds.indexOf(clueId) !== -1;
+      modal = null;
+      if (ok) {
+        audio.playSfx('present_ok');
+        flashEffect = { kind: 'gold-flash', expiresAt: Date.now() + 550 };
+        presentWrongFeedback = null;
+        applyDelta(node.onSuccessDelta, null, node.onSuccessFlag);
+        state.nodeId = node.successNext;
+        enterCurrentNode();
+        return true;
+      }
+      audio.playSfx('present_fail');
+      runtime.vibrate('heavy');
+      flashEffect = { kind: 'shake', expiresAt: Date.now() + 550 };
+      state.exposure += 1;
+      if (node.failBadEndId && state.exposure >= 3) {
+        if (meta.unlockedEndings.indexOf(node.failBadEndId) === -1) {
+          meta.unlockedEndings.push(node.failBadEndId);
+          saveMeta(meta);
+        }
+        activeEnding = { endingId: node.failBadEndId, retryNodeId: node.id };
+        screen = 'ending';
+        modalScrollY = 0;
+        return false;
+      }
+      presentWrongFeedback = node.wrongFeedback;
+      persistCurrentRun();
+      return false;
+    }
+    function completeMinigame(res) {
+      var node = getCurrentNode();
+      if (node.type === 'minigame') {
+        if (res && res.achievementId) unlockAchievement(res.achievementId);
+        var merged = {
+          iron: ((node.delta && node.delta.iron) || 0) + ((res && res.statDelta && res.statDelta.iron) || 0),
+          mercy: ((node.delta && node.delta.mercy) || 0) + ((res && res.statDelta && res.statDelta.mercy) || 0),
+          truth:
+            ((node.delta && node.delta.truth) || 0) +
+            ((res && res.statDelta && res.statDelta.truth) || 0) +
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 26 页 / 共 60 页 ====================
+            (res && res.perfect ? 1 : 0),
+          francs: ((node.delta && node.delta.francs) || 0) + ((res && res.statDelta && res.statDelta.francs) || 0)
+        };
+        applyDelta(merged, node.grantClue, node.setFlag);
+        if (res && res.setFlag) state.flags[res.setFlag] = true;
+        state.nodeId = node.next;
+        enterCurrentNode();
+      } else if (node.type === 'paris_board') {
+        unlockAchievement('ach_paris_strategist');
+        if (res && res.statDelta) applyDelta(res.statDelta, null, null);
+        state.nodeId = node.next;
+        enterCurrentNode();
+      }
+    }
+    function advanceChapterEnd() {
+      var node = getCurrentNode();
+      if (node.type !== 'chapter_end') return;
+      if (node.resolveFinalEnding) {
+        var endingId = resolveFinalEnding();
+        if (endingId === 'end_wait_and_hope') unlockAchievement('ach_wait_and_hope');
+        if (endingId === 'end_convergence_symphony') unlockAchievement('ach_rashomon_master');
+        audio.playSfx('chord');
+        if (meta.unlockedEndings.indexOf(endingId) === -1) {
+          meta.unlockedEndings.push(endingId);
+        }
+        if (state.routeId !== 'convergence' && meta.completedRoutes.indexOf(state.routeId) === -1) {
+          meta.completedRoutes.push(state.routeId);
+        }
+        saveMeta(meta);
+        activeEnding = { endingId: endingId };
+        screen = 'ending';
+        modalScrollY = 0;
+        syncWeChatShareContext();
+        return;
+      }
+      if (node.nextChapterId && CHAPTERS[node.nextChapterId]) {
+        var nextCh = CHAPTERS[node.nextChapterId];
+        audio.playSfx('seal');
+        if (meta.unlockedChapters.indexOf(nextCh.id) === -1) {
+          meta.unlockedChapters.push(nextCh.id);
+          saveMeta(meta);
+        }
+        state.chapterId = nextCh.id;
+        state.nodeId = nextCh.startNodeId;
+        state.scene = nextCh.defaultScene;
+        state.exposure = Math.min(state.exposure, 1);
+        showChapterIntro = true;
+        persistCurrentRun();
+      }
+    }
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 27 页 / 共 60 页 ====================
+    function retryFromBadEnd() {
+      audio.playSfx('tap');
+      var targetNode =
+        (activeEnding && activeEnding.retryNodeId) ||
+        (state.lastSafeCheckpoint && state.lastSafeCheckpoint.nodeId) ||
+        getCurrentChapter().startNodeId;
+      state.nodeId = targetNode;
+      state.exposure = 0;
+      activeEnding = null;
+      screen = 'play';
+      enterCurrentNode();
+    }
+    function returnToTitle() {
+      audio.playSfx('tap');
+      routeSaves = scanSaves();
+      modal = null;
+      screen = 'title';
+      audio.setThemeForScene((ROUTES[selectedRoute] || ROUTES.dantes).backdrop);
+    }
+    function finishSplash() {
+      if (screen !== 'splash') return;
+      screen = 'title';
+      if (!meta.privacyAccepted) {
+        modal = 'privacy';
+      }
+      syncWeChatShareContext();
+    }
+    function acceptPrivacy() {
+      meta.privacyAccepted = true;
+      saveMeta(meta);
+      modal = null;
+      audio.unlock();
+      audio.playSfx('seal');
+    }
+    function rejectPrivacy() {
+      if (typeof wx !== 'undefined' && typeof wx.exitMiniProgram === 'function') {
+        try {
+          wx.exitMiniProgram();
+          return;
+        } catch (e) {}
+      }
+      runtime.showToast('同意隐私指引后方可开启手札体验');
+    }
+    function tick(dtMs) {
+      var now = Date.now();
+      if (toast && now > toast.expiresAt) toast = null;
+      if (flashEffect && now > flashEffect.expiresAt) flashEffect = null;
+      if (screen === 'splash') {
+        if (now - splashStartedAt >= 2200) {
+          finishSplash();
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 28 页 / 共 60 页 ====================
+        }
+        return;
+      }
+      if (screen === 'play' && !showChapterIntro && !modal) {
+        var node = getCurrentNode();
+        if (node.type === 'dialogue') {
+          if (typedChars < node.text.length) {
+            typedChars = Math.min(node.text.length, typedChars + dtMs * 0.048);
+          }
+        } else if (node.type === 'choice' && choiceDeadline > 0 && now >= choiceDeadline) {
+          choiceDeadline = 0;
+          var idx = node.defaultOptionIndex || 0;
+          var fallbackOpt = node.options[idx] || node.options[0];
+          if (fallbackOpt) selectChoice(fallbackOpt);
+        } else if (node.type === 'minigame' && mgState && mgState.kind === 'dig_stealth') {
+          if (mgState.progress < 100) {
+            if (now >= mgState.phaseEndAt) {
+              if (mgState.guardPhase === 'safe') {
+                mgState.guardPhase = 'warning';
+                mgState.phaseEndAt = now + 1300;
+                mgState.msg = '⚠ 铁门外传来靴声——快松手装睡！';
+                audio.playSfx('tap');
+              } else if (mgState.guardPhase === 'warning') {
+                mgState.guardPhase = 'inspect';
+                mgState.phaseEndAt = now + 1900;
+                mgState.msg = '🔦 狱卒提灯贴窗巡视中！千万别动！';
+              } else {
+                mgState.guardPhase = 'safe';
+                mgState.phaseEndAt = now + 2600;
+                mgState.msg = '走廊寂静无声，可以放心掘墙！';
+              }
+            }
+            if (mgState.digging) {
+              if (mgState.guardPhase === 'inspect') {
+                mgState.digging = false;
+                mgState.caught += 1;
+                mgState.progress = Math.max(0, mgState.progress - 15);
+                mgState.msg = '❗ 惊动狱卒！被迫停手掩埋碎石 (-15%)';
+                audio.playSfx('present_fail');
+                runtime.vibrate('heavy');
+              } else {
+                mgState.progress = Math.min(100, mgState.progress + dtMs * 0.036);
+                if (mgState.progress >= 100) {
+                  mgState.digging = false;
+                  mgState.msg = '✓ 石块骤然松动！一道暖光透了进来！';
+                  audio.playSfx('present_ok');
+                }
+              }
+            }
+          }
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 29 页 / 共 60 页 ====================
+        }
+      }
+    }
+    return {
+      getScreen: function () { return screen; },
+      getSelectedRoute: function () { return selectedRoute; },
+      setSelectedRoute: function (rid) {
+        selectedRoute = rid;
+        audio.setThemeForScene((ROUTES[rid] || ROUTES.dantes).backdrop);
+        syncWeChatShareContext();
+      },
+      getRouteSaves: function () { return routeSaves; },
+      getMeta: function () { return meta; },
+      getState: function () { return state; },
+      getCurrentChapter: getCurrentChapter,
+      getCurrentNode: getCurrentNode,
+      isShowChapterIntro: function () { return showChapterIntro; },
+      getActiveEnding: function () { return activeEnding; },
+      getPresentWrongFeedback: function () { return presentWrongFeedback; },
+      getToast: function () { return toast; },
+      getFlashEffect: function () { return flashEffect; },
+      getTypedText: function () {
+        var n = getCurrentNode();
+        if (n.type !== 'dialogue') return '';
+        return n.text.slice(0, Math.floor(typedChars));
+      },
+      isTypingDone: function () {
+        var n = getCurrentNode();
+        return n.type !== 'dialogue' || typedChars >= n.text.length;
+      },
+      getChoiceRemainingRatio: function () {
+        var n = getCurrentNode();
+        if (n.type !== 'choice' || !n.timedSeconds || !choiceDeadline) return null;
+        var remain = Math.max(0, choiceDeadline - Date.now());
+        return {
+          ratio: remain / (n.timedSeconds * 1000),
+          seconds: Math.ceil(remain / 1000)
+        };
+      },
+      getModal: function () { return modal; },
+      openModal: function (kind, defaultTab) {
+        modal = kind;
+        modalScrollY = 0;
+        if (defaultTab) modalRouteTab = defaultTab;
+        if (kind === 'clues') {
+          var pool = (ROUTES[state.routeId] || ROUTES.dantes).clueIds || [];
+          var owned = pool.filter(function (id) { return state.clues.indexOf(id) !== -1; });
+          modalSelectedClue = owned[owned.length - 1] || null;
+        }
+      },
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 30 页 / 共 60 页 ====================
+      closeModal: function () { modal = null; modalScrollY = 0; },
+      getModalRouteTab: function () { return modalRouteTab; },
+      setModalRouteTab: function (t) { modalRouteTab = t; modalScrollY = 0; },
+      getModalRashomonIdx: function () { return modalRashomonIdx; },
+      setModalRashomonIdx: function (idx) { modalRashomonIdx = idx; modalScrollY = 0; },
+      getModalSelectedClue: function () { return modalSelectedClue; },
+      setModalSelectedClue: function (id) { modalSelectedClue = id; },
+      getModalScrollY: function () { return modalScrollY; },
+      addModalScrollY: function (dy, maxScroll) {
+        modalScrollY = Math.max(0, Math.min(maxScroll || 0, modalScrollY + dy));
+      },
+      isRouteFullUnlocked: isRouteFullUnlocked,
+      unlockFullRoute: unlockFullRoute,
+      openFariaHint: function () {
+        fariaHintText = getFariaHintForCurrentNode();
+        modal = 'hint';
+        modalScrollY = 0;
+      },
+      getFariaHintText: function () { return fariaHintText; },
+      recordCoffeeSupport: function () {
+        coffeeSupportedCount += 1;
+        showBannerToast('ach', '感谢请喝马赛咖啡！', '☕ 你的心意已收到');
+      },
+      getCoffeeSupportedCount: function () { return coffeeSupportedCount; },
+      markFavoritedManually: function () {
+        if (!meta.isFavorited) {
+          meta.isFavorited = true;
+          saveMeta(meta);
+        }
+        showBannerToast('ach', '已记录收藏！下拉微信随时续读', '★ 我的小程序 / 收藏夹');
+      },
+      recordShareAction: function () {
+        meta.shareCount = (meta.shareCount || 0) + 1;
+        saveMeta(meta);
+        syncWeChatShareContext();
+      },
+      finishSplash: finishSplash,
+      acceptPrivacy: acceptPrivacy,
+      rejectPrivacy: rejectPrivacy,
+      syncWeChatShareContext: syncWeChatShareContext,
+      isPropOpened: function () { return propOpened; },
+      setPropOpened: function (v) { propOpened = v; },
+      getMgState: function () { return mgState; },
+      startChapter: startChapter,
+      startRoute: startRoute,
+      continueRoute: continueRoute,
+      dismissChapterIntro: dismissChapterIntro,
+      advanceDialogue: advanceDialogue,
+      completeProp: completeProp,
+      selectChoice: selectChoice,
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 31 页 / 共 60 页 ====================
+  defaultIdentity: 'villefort',
+  startNodeId: 'v1_01',
+  nodes: {
+    v1_01: {
+      id: 'v1_01',
+      type: 'dialogue',
+      scene: 'sc_villefort_office',
+      narration: true,
+      text: '1815 年 2 月 28 日夜。你刚离开自己的订婚晚宴，便被一封匿名举报信叫回马赛检察官署。壁炉里的橡木劈啪作响，宪兵押进来一个目光清澈的十九岁大副。',
+      next: 'v1_02'
+    },
+    v1_02: {
+      id: 'v1_02',
+      type: 'dialogue',
+      speaker: '爱德蒙·唐泰斯',
+      character: 'dantes',
+      mood: 'warm',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'neutral',
+      text: '“检察官大人，我真的是清白的！老船长临终前托我在厄尔巴岛转交一封信，元帅又交给我一封带去巴黎的回信。信还在我衣袋里，您看过就能还我清白！”',
+      next: 'v1_03'
+    },
+    v1_03: {
+      id: 'v1_03',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'neutral',
+      text: '（多坦率、多无害的年轻人。那封匿名信显然出自嫉妒者之手，放他回去还能博个公正廉明的美名……让我先看一眼收件人地址吧。）',
+      next: 'v1_04'
+    },
+    v1_04: {
+      id: 'v1_04',
+      type: 'prop',
+      scene: 'sc_villefort_office',
+      prop: {
+        id: 'prop_v01_noirtier',
+        kind: 'letter',
+        title: '厄尔巴岛绝密手书',
+        subtitle: '收件人地址令你瞬间如坠冰窟',
+        dateLabel: '1815 年 2 月 · 厄尔巴岛',
+        sealLabel: '赫龙街 13 号',
+        body: [
+          '致巴黎赫龙街十三号 · 诺瓦蒂埃先生亲启：',
+          '潮汐将变，南风已在二月末起势。请联络巴黎旧部静候春雷，马赛港内线已备妥。',
+          '——阅后即焚，切勿落入波旁王室鹰犬之手。'
+        ],
+        redStamp: '收件人：亲父诺瓦蒂埃'
+      },
+      grantClue: 'V01',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 32 页 / 共 60 页 ====================
+      delta: { truth: 1 },
+      next: 'v1_05'
+    },
+    v1_05: {
+      id: 'v1_05',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'shock',
+      effect: 'heartbeat',
+      sfx: 'thunder',
+      text: '你的血液在瞬间凝固！收件人“诺瓦蒂埃”正是你那位顽固的波拿巴派亲生父亲！你刚靠效忠波旁王室攀上侯爵之女的婚事，若这封信公之于众，你的青云仕途今夜便会灰飞烟灭！',
+      next: 'v1_06'
+    },
+    v1_06: {
+      id: 'v1_06',
+      type: 'choice',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'tense',
+      prompt: '唐泰斯还不知信上姓名意味着什么，他只看过信封一眼。壁炉火光舔舐着你手中的信纸——此刻，你作何决断？',
+      timedSeconds: 24,
+      defaultOptionIndex: 0,
+      options: [
+        {
+          id: 'v1_opt_burn',
+          label: '立刻将信投入壁炉烧成灰烬，亲笔签署密令将唐泰斯秘密送往伊夫堡永不复审',
+          delta: { iron: 16 },
+          setFlag: 'vil_ruthless_1815',
+          next: 'v1_07a'
+        },
+        {
+          id: 'v1_opt_hesitate',
+          label: '颤抖着烧毁信件，心底虽生愧疚，仍因畏惧断送前程而下令暂时秘密羁押',
+          delta: { iron: 8, mercy: 8 },
+          next: 'v1_07b'
+        },
+        {
+          id: 'v1_opt_ambition',
+          label: '烧信灭口之余连夜驰马进京面见路易十八，借“截获逆谋”反手邀功升迁',
+          delta: { iron: 14, truth: 1 },
+          next: 'v1_07a'
+        }
+      ]
+    },
+    v1_07a: {
+      id: 'v1_07a',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 33 页 / 共 60 页 ====================
+      mood: 'cold',
+      text: '火舌吞没了“诺瓦蒂埃”四个字。你整理好领结，恢复了冷静威严的神色：“带下去，送往伊夫堡绝密囚室。”——只需牺牲一个无足轻重的水手，通往巴黎最高检察官宝座的阶梯便彻底畅通。',
+      next: 'v1_end'
+    },
+    v1_07b: {
+      id: 'v1_07b',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'sorrow',
+      text: '你听着唐泰斯在门外绝望的呼喊，闭眼按住太阳穴：“只等风头过去……过几年我就想法子放他出来。”可你很快便在加官进爵的浪潮里，将 34 号囚室忘得一干二净。',
+      next: 'v1_end'
+    },
+    v1_end: {
+      id: 'v1_end',
+      type: 'chapter_end',
+      title: '第一幕 · 马赛审讯室的火漆 完',
+      epigraph: '“你以为烧掉的是一张纸，却亲手点燃了二十三年后的雷火。”',
+      nextChapterId: 'vil_ch2'
+    }
+  }
+};
+export const vil_ch2: ChapterData = {
+  id: 'vil_ch2',
+  routeId: 'villefort',
+  order: 2,
+  roman: 'V · II',
+  title: '维尔福 · 第二幕：欧特伊的暗夜铁匣与新客',
+  datePlace: '1838 年春 · 巴黎郊外欧特伊花园',
+  locationLabel: '巴黎郊外 · 欧特伊老宅花园',
+  summary: '二十三年后，你已高居巴黎首席检察官之位。偏偏一位神秘东方伯爵买下了你最想遗忘的欧特伊老宅，并邀你赴宴！',
+  defaultScene: 'sc_auteuil_garden',
+  defaultIdentity: 'villefort',
+  startNodeId: 'v2_01',
+  nodes: {
+    v2_01: {
+      id: 'v2_01',
+      type: 'dialogue',
+      scene: 'sc_auteuil_garden',
+      narration: true,
+      text: '1838 年春夜，巴黎郊外欧特伊老宅灯火辉煌。马车刚驶过铁门，你的手指便无意识攥紧了礼服袖口——二十多年前的一个暴雨夜，你曾在这座花园的栗子树下埋过一只绝不该重见天日的铁匣。',
+      next: 'v2_02'
+    },
+    v2_02: {
+      id: 'v2_02',
+      type: 'prop',
+      scene: 'sc_auteuil_garden',
+      prop: {
+        id: 'prop_v02_deed',
+        kind: 'parchment',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 34 页 / 共 60 页 ====================
+        title: '欧特伊老宅过户密查抄本',
+        subtitle: '检察官办公室私下调阅',
+        dateLabel: '1838 年 5 月 · 巴黎公证处',
+        body: [
+          '原业主：圣梅朗侯爵遗留产业（闲置二十余载）。',
+          '新买主：基督山伯爵，以高于市价三倍的现金一口买断，且特意要求保留原花园栗子树与红缎卧房陈设，不得改动一草一木。',
+          '备注：今晚同席受邀者竟还有当年的旧识——银行家丹格拉尔夫妇。'
+        ],
+        redStamp: '高度异常'
+      },
+      grantClue: 'V02',
+      delta: { truth: 1 },
+      next: 'v2_03'
+    },
+    v2_03: {
+      id: 'v2_03',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'shock',
+      text: '宴席正酣，高踞主位的基督山伯爵举起银杯，目光似笑非笑地落在你苍白的脸上：“诸位，听说这栋老宅曾藏着一段惊心动魄的往事——甚至有人亲眼见过，某位体面的绅士在雨夜抱着铁匣走下花园石阶。”',
+      effect: 'flash',
+      next: 'v2_04'
+    },
+    v2_04: {
+      id: 'v2_04',
+      type: 'dialogue',
+      speaker: '贝尔图乔',
+      character: 'bertuccio',
+      mood: 'shock',
+      text: '一旁端着酒壶的科西嘉管家忽然脸色煞白、酒壶险些倾倒。他的眼神直勾勾钉在你身上——你猛然想起，当年雨夜里草丛中似乎曾闪过一道黑影！',
+      next: 'v2_05'
+    },
+    v2_05: {
+      id: 'v2_05',
+      type: 'minigame',
+      scene: 'sc_auteuil_garden',
+      config: {
+        kind: 'spot_contradiction',
+        title: '欧特伊晚宴 · 捕捉伯爵致命暗箭',
+        speaker: '基督山伯爵',
+        character: 'count',
+        hint: '宾客满座，伯爵正用轻描淡写的语气设下语言陷阱！点出暴露他蓄意针对你设局的关键破绽。',
+        segments: [
+          {
+            id: 'vs1',
+            text: '“诸位不必紧张，我买下这栋荒宅纯粹是偏爱郊外的清静，”',
+            wrongReason: '这是他掩饰真实目的的表面说辞。'
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 35 页 / 共 60 页 ====================
+          },
+          {
+            id: 'vs2',
+            text: '“红缎卧房的装潢颇具帝国末年的古雅风味，我很乐意带大家参观。”',
+            wrongReason: '带宾客参观红缎卧房固然令你不安，但更露骨的破绽在后半句。'
+          },
+          {
+            id: 'vs3',
+            text: '“只是巧合得很，花园栗子树下偏偏新翻过土——检察官大人，您既从未住过这里，怎会一眼就精准望向那棵不起眼的栗子树呢？”',
+            isLie: true
+          },
+          {
+            id: 'vs4',
+            text: '“来吧，让我们为巴黎的良夜干杯。”',
+            wrongReason: '这只是收尾的举杯客套，真正的心理绝杀在上一句。'
+          }
+        ],
+        successLine: '（好狠的布局！他重金买下旧宅、请来丹格拉尔夫妇、又雇来当年目击者做管家，就是为了在众目睽睽下逼我露出破绽！）',
+        achievementId: 'ach_vil_unmasked'
+      },
+      delta: { truth: 1, iron: 8 },
+      next: 'v2_06'
+    },
+    v2_06: {
+      id: 'v2_06',
+      type: 'choice',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'tense',
+      prompt: '满座宾客的视线都聚在你脸上，丹格拉尔夫人已面露惊惶。作为首席检察官，你要如何稳住这场险象环生的晚宴？',
+      timedSeconds: 24,
+      defaultOptionIndex: 0,
+      options: [
+        {
+          id: 'v2_opt_ice',
+          label: '冷笑反击：“伯爵阁下喜欢搜集乡野怪谈，本官倒要提醒一句——若有人无端造谣，法国律法绝不姑息。”',
+          delta: { iron: 12 },
+          setFlag: 'vil_threatened_count',
+          next: 'v2_07'
+        },
+        {
+          id: 'v2_opt_probe',
+          label: '不动声色举杯回敬，私下暗记下管家贝尔图乔的面容，决定回署后彻查伯爵底细',
+          delta: { iron: 6, truth: 1 },
+          setFlag: 'vil_investigated_count',
+          next: 'v2_07'
+        },
+        {
+          id: 'v2_opt_unease',
+          label: '借口公署有急务提前告退，心中第一次涌起对女儿瓦朗蒂娜安危的隐忧',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 36 页 / 共 60 页 ====================
+          delta: { mercy: 12 },
+          next: 'v2_07'
+        }
+      ]
+    },
+    v2_07: {
+      id: 'v2_07',
+      type: 'choice',
+      speaker: '贝尔图乔',
+      character: 'bertuccio',
+      mood: 'tense',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'cold',
+      prompt: '散席后你在走廊截住了面色异样的科西嘉管家贝尔图乔。趁着夜色无人，你要趁机盘问哪些关键细节？',
+      isMultiInquiry: true,
+      options: [
+        {
+          id: 'v2_q_tree',
+          label: '“方才伯爵提到栗子树下新翻的土，你为何失手险些摔碎酒壶？”',
+          visitedFlag: 'v2_asked_tree',
+          delta: { iron: 6, truth: 1 },
+          next: 'v2_rep_tree'
+        },
+        {
+          id: 'v2_q_master',
+          label: '“你的主人基督山伯爵究竟是什么来历？他来巴黎前去过马赛吗？”',
+          visitedFlag: 'v2_asked_master',
+          delta: { truth: 1 },
+          next: 'v2_rep_master'
+        },
+        {
+          id: 'v2_q_child',
+          label: '“二十年前那夜若真有铁匣……里面的东西后来去了何处？”',
+          visitedFlag: 'v2_asked_child',
+          delta: { mercy: 6, truth: 1 },
+          next: 'v2_rep_child'
+        },
+        {
+          id: 'v2_q_leave',
+          label: '不再打草惊蛇，登上马车火速返回巴黎检察官署',
+          requireAnyFlag: ['v2_asked_tree', 'v2_asked_master', 'v2_asked_child'],
+          isExitOption: true,
+          next: 'v2_08'
+        }
+      ]
+    },
+    v2_rep_tree: {
+      id: 'v2_rep_tree',
+      type: 'dialogue',
+      speaker: '贝尔图乔',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 37 页 / 共 60 页 ====================
+      character: 'bertuccio',
+      mood: 'cold',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'tense',
+      text: '贝尔图乔垂下眼帘，语气恭敬却暗藏锋芒：“大人多虑了，小人只是想起当年在这座园子里见过一个以为自己活埋了秘密的人——谁料命运比泥土更浅呢。”',
+      next: 'v2_07'
+    },
+    v2_rep_master: {
+      id: 'v2_rep_master',
+      type: 'dialogue',
+      speaker: '贝尔图乔',
+      character: 'bertuccio',
+      mood: 'neutral',
+      text: '“老爷足迹遍布地中海与罗马。至于马赛……老爷从不提起那座港口，可书房里偏偏挂着一张 1815 年的旧海图。”',
+      next: 'v2_07'
+    },
+    v2_rep_child: {
+      id: 'v2_rep_child',
+      type: 'dialogue',
+      speaker: '贝尔图乔',
+      character: 'bertuccio',
+      mood: 'shock',
+      text: '老管家嘴角浮起一丝苍凉的弧度：“铁匣里原本不该装活人，大人。如今那孩子已经长成大人，而且——很快就会站在全巴黎最明亮的灯光下。”',
+      next: 'v2_07'
+    },
+    v2_08: {
+      id: 'v2_08',
+      type: 'dialogue',
+      narration: true,
+      text: '返程马车碾过巴黎寂静的石板路。你第一次清楚地意识到：那个叫基督山伯爵的东方人，绝不是寻常豪客——他手里攥着一把足以剖开你半生体面的手术刀。',
+      next: 'v2_end'
+    },
+    v2_end: {
+      id: 'v2_end',
+      type: 'chapter_end',
+      title: '第二幕 · 欧特伊的暗夜铁匣与新客 完',
+      epigraph: '“当猎手坐上宴席主位，真正的审判便已在暗处开庭。”',
+      nextChapterId: 'vil_ch3'
+    }
+  }
+};
+export const vil_ch3: ChapterData = {
+  id: 'vil_ch3',
+  routeId: 'villefort',
+  order: 3,
+  roman: 'V · III',
+  title: '维尔福 · 第三幕：宅邸暗潮与卡瓦尔坎蒂案',
+  datePlace: '1838 年夏 · 巴黎圣奥诺雷街维尔福公馆',
+  locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
+  summary: '外患未平，内忧骤起。老父诺瓦蒂埃突然改立遗嘱，女儿瓦朗蒂娜深陷遗产风波，而司法卷宗里又冒出一个令你心惊的名字。',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 38 页 / 共 60 页 ====================
+  defaultScene: 'sc_villefort_mansion',
+  defaultIdentity: 'villefort',
+  startNodeId: 'v3_01',
+  nodes: {
+    v3_01: {
+      id: 'v3_01',
+      type: 'dialogue',
+      scene: 'sc_villefort_mansion',
+      speaker: '瓦朗蒂娜',
+      character: 'valentine',
+      mood: 'sorrow',
+      text: '女儿瓦朗蒂娜脸色苍白地站在书房门口，轻声唤你：“父亲……祖父把全部遗产都改赠给孤儿院了，只为帮我推掉弗朗兹的婚约。而且这几天家里气氛好冷，我总觉得有人在盯着我……”',
+      next: 'v3_02'
+    },
+    v3_02: {
+      id: 'v3_02',
+      type: 'prop',
+      scene: 'sc_villefort_mansion',
+      prop: {
+        id: 'prop_v03_will',
+        kind: 'ledger',
+        title: '维尔福府邸遗产公证与异常备忘',
+        subtitle: '家庭医生阿夫里尼的密函摘要',
+        dateLabel: '1838 年 9 月 · 巴黎',
+        body: [
+          '1. 圣梅朗侯爵夫妇遗产原定由瓦朗蒂娜小姐继承，近日府内接连出现离奇急症与饮水异味，恐与巨额继承权之争有关。',
+          '2. 邻居花园常有一位自称“布索尼神父”的陌生人暗中照料瓦朗蒂娜。',
+          '3. 检察院同时移交新案：自称“安德烈·卡瓦尔坎蒂”的逃犯贝尼代托被捕，扬言要在公开法庭爆出惊天身世！'
+        ],
+        redStamp: '内外夹击'
+      },
+      grantClue: 'V03',
+      delta: { truth: 1 },
+      next: 'v3_03'
+    },
+    v3_03: {
+      id: 'v3_03',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'shock',
+      text: '你的太阳穴突突直跳！外面是虎视眈眈的基督山伯爵与逃犯贝尼代托，里面是岌岌可危的瓦朗蒂娜与深宅暗流。你摊开所有密卷，强迫自己用首席检察官的头脑把四方危局理清！',
+      next: 'v3_04'
+    },
+    v3_04: {
+      id: 'v3_04',
+      type: 'minigame',
+      scene: 'sc_villefort_mansion',
+      config: {
+        kind: 'clue_board',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 39 页 / 共 60 页 ====================
+        title: '首席检察官 · 危局暗档梳理板',
+        subtitle: '将四名与你命运交织的关键人物，与其正在逼近你的真实威胁连线',
+        pairs: [
+          {
+            leftId: 'vil_p_count',
+            leftLabel: '基督山伯爵',
+            avatarId: 'count',
+            leftMeta: '欧特伊新房主',
+            rightId: 'vil_r_count',
+            rightLabel: '重金买下旧宅并在晚宴试探，似与 1815 马赛旧案有关'
+          },
+          {
+            leftId: 'vil_p_bertuccio',
+            leftLabel: '贝尔图乔',
+            avatarId: 'bertuccio',
+            leftMeta: '伯爵府科西嘉管家',
+            rightId: 'vil_r_bertuccio',
+            rightLabel: '欧特伊雨夜的暗处目击者，当年救活了铁匣中的弃婴'
+          },
+          {
+            leftId: 'vil_p_benedetto',
+            leftLabel: '贝尼代托',
+            avatarId: 'benedetto',
+            leftMeta: '在押重犯“安德烈”',
+            rightId: 'vil_r_benedetto',
+            rightLabel: '手握襁褓纹章残片，企图在公开重罪法庭指认生父'
+          },
+          {
+            leftId: 'vil_p_valentine',
+            leftLabel: '瓦朗蒂娜',
+            avatarId: 'valentine',
+            leftMeta: '纯善无辜的亲生女儿',
+            rightId: 'vil_r_valentine',
+            rightLabel: '身处家宅遗产暗潮风暴眼，正被神秘神父暗中守护'
+          }
+        ]
+      },
+      delta: { truth: 1 },
+      next: 'v3_04_present'
+    },
+    v3_04_present: {
+      id: 'v3_04_present',
+      type: 'present_evidence',
+      scene: 'sc_villefort_mansion',
+      locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
+      speaker: '瓦朗蒂娜',
+      character: 'valentine',
+      mood: 'sorrow',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'tense',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 40 页 / 共 60 页 ====================
+      statement: '“父亲，管家和佣人都说家里只是季节时疫，可为何每次风波都恰好发生在我即将继承遗产之时？”',
+      prompt: '翻开检方密卷，出示直指宅邸遗产暗潮与神秘人暗中守护的核心凭据！',
+      hint: '找出一份记录圣梅朗遗产变更与家庭医生异常备忘的府邸公证卷宗。',
+      expectedClueIds: ['V03'],
+      wrongFeedback: '这份卷宗涉及的是外部旧案，无法直接锁定宅邸内部的遗产暗潮，请重新核对！',
+      onSuccessDelta: { mercy: 8, truth: 1 },
+      onSuccessFlag: 'vil_pinpointed_house_danger',
+      successNext: 'v3_05',
+      failBadEndId: 'bad_vil_silent_scandal'
+    },
+    v3_05: {
+      id: 'v3_05',
+      type: 'choice',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'tense',
+      prompt: '暗网已经收紧！一边是明日随时可能引爆的司法丑闻，一边是满眼信任望向你的女儿瓦朗蒂娜。今夜你先处理哪一边？',
+      timedSeconds: 24,
+      defaultOptionIndex: 0,
+      options: [
+        {
+          id: 'v3_opt_protect_val',
+          label: '先放下官场体面：立刻彻查府内饮食隐患，并暗中托付诺瓦蒂埃与可靠医师全力护住瓦朗蒂娜',
+          delta: { mercy: 18, truth: 1 },
+          setFlag: 'vil_protected_valentine',
+          next: 'v3_06a'
+        },
+        {
+          id: 'v3_opt_suppress',
+          label: '官声大过天：先下令封锁阿夫里尼医生的口风，绝不许任何“家丑”泄出维尔福府大门',
+          delta: { iron: 16 },
+          next: 'v3_06b'
+        },
+        {
+          id: 'v3_opt_passport',
+          label: '同时悄悄备好海外匿名护照与瑞士汇票，为万一失控留下一条隐秘退路',
+          delta: { iron: 10, mercy: 6 },
+          setFlag: 'vil_prepared_escape',
+          next: 'v3_06b'
+        }
+      ]
+    },
+    v3_06a: {
+      id: 'v3_06a',
+      type: 'dialogue',
+      speaker: '瓦朗蒂娜',
+      character: 'valentine',
+      mood: 'warm',
+      text: '瓦朗蒂娜眼眶微红，轻轻握住你冰凉的手：“父亲……您今天看起来不再像高不可攀的检察官，而像真正的父亲了。”那一刻，你封尘二十三年的心弦微微一震。',
+      next: 'v3_end'
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 41 页 / 共 60 页 ====================
+    },
+    v3_06b: {
+      id: 'v3_06b',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'cold',
+      text: '你锁紧书房抽屉，冷冷望向窗外浓雾：“只要明天在重罪法庭上压住那个小流氓，维尔福家族的荣光就依然稳如磐石。”',
+      next: 'v3_end'
+    },
+    v3_end: {
+      id: 'v3_end',
+      type: 'chapter_end',
+      title: '第三幕 · 宅邸暗潮与卡瓦尔坎蒂案 完',
+      epigraph: '“当风雪同时叩响前门与后院，人终究要选一样最舍不得失去的东西。”',
+      nextChapterId: 'vil_ch4'
+    }
+  }
+};
+export const vil_ch4: ChapterData = {
+  id: 'vil_ch4',
+  routeId: 'villefort',
+  order: 4,
+  roman: 'V · IV',
+  title: '维尔福 · 第四幕：重罪法庭与法袍抉择',
+  datePlace: '1838 年秋 · 巴黎重罪法庭前夜与开庭日',
+  locationLabel: '巴黎 · 司法宫重罪法庭',
+  summary: '被告贝尼代托的审前密录送抵案头，欧特伊与 1815 年的双重旧案即将同时引爆。黎明之前，你要如何脱下或守住这身法袍？',
+  defaultScene: 'sc_paris_chamber',
+  defaultIdentity: 'villefort',
+  startNodeId: 'v4_01',
+  nodes: {
+    v4_01: {
+      id: 'v4_01',
+      type: 'prop',
+      scene: 'sc_paris_chamber',
+      prop: {
+        id: 'prop_v04_dossier',
+        kind: 'letter',
+        title: '重罪法庭开庭前绝密急报',
+        subtitle: '书记官凌晨三点密呈',
+        dateLabel: '1838 年 9 月 · 巴黎司法宫',
+        sealLabel: '十万火急',
+        body: [
+          '检察官大人：在押被告贝尼代托声称已有一位“神秘东方资助人”替他备齐全部证物。',
+          '其宣称将于今日上午十点公开庭审中，当着全巴黎记者与贵族旁听席，出示欧特伊花园带纹章襁褓残片，并直接点名首席检察官为其生父！',
+          '此外，不知何人今晨将一份 1815 年伊夫堡狱簿抄件悄悄塞进了您的公文包。'
+        ],
+        redStamp: '天亮即开庭'
+      },
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 42 页 / 共 60 页 ====================
+      grantClue: 'V04',
+      delta: { truth: 1 },
+      next: 'v4_02'
+    },
+    v4_02: {
+      id: 'v4_02',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'shock',
+      effect: 'shake',
+      sfx: 'thunder',
+      text: '1815 年伊夫堡狱簿……那行你亲笔写下的“永不复审”朱批！电光石火间，一切拼图轰然贯通——基督山伯爵，就是当年那个被你关进死牢的十九岁大副爱德蒙·唐泰斯！',
+      next: 'v4_03'
+    },
+    v4_03: {
+      id: 'v4_03',
+      type: 'dialogue',
+      speaker: '贝尼代托',
+      character: 'benedetto',
+      mood: 'triumph',
+      text: '脑海里仿佛已经响起被告席上那张桀骜不驯的脸孔的冷笑：“高高在上的首席检察官大人，明天上午十点，全巴黎都会听见欧特伊花园的真相！”',
+      next: 'v4_04'
+    },
+    v4_04: {
+      id: 'v4_04',
+      type: 'choice',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'tense',
+      prompt: '距离上午十点开庭只剩最后三小时。红黑法袍就挂在衣架上，这是你二十三年来最后一次握住自己命运的方向盘：',
+      timedSeconds: 28,
+      defaultOptionIndex: 0,
+      options: [
+        {
+          id: 'v4_opt_confess',
+          label: '亲手摘下法袍：连夜写下完整自白书坦承 1815 与欧特伊旧罪，先护送瓦朗蒂娜安全离开巴黎，天亮后主动向最高法院自首',
+          delta: { mercy: 18, truth: 1 },
+          setFlag: 'vil_chose_confess',
+          next: 'v4_05a'
+        },
+        {
+          id: 'v4_opt_court',
+          label: '披上红黑法袍硬闯法庭：绝不向一个逃犯和旧日幽灵低头，我要用二十三年的司法威严当庭压死所有指控！',
+          delta: { iron: 18 },
+          setFlag: 'vil_chose_court',
+          next: 'v4_05b'
+        },
+        {
+          id: 'v4_opt_escape',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 43 页 / 共 60 页 ====================
+          label: '趁晨雾未散秘密出逃：取出海外汇票与匿名护照，赶在钟声敲响前悄然离开巴黎，隐姓埋名苟全余生',
+          delta: { iron: 10, mercy: 4 },
+          setFlag: 'vil_chose_escape',
+          next: 'v4_05c'
+        }
+      ]
+    },
+    v4_05a: {
+      id: 'v4_05a',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'warm',
+      effect: 'gold-flash',
+      text: '鹅毛笔在纸上沙沙作响，你写下的每一个字都重若千钧，却又前所未有地轻松。天色微亮时，你望见马克西米利安护送着瓦朗蒂娜的马车驶向城南，随后平静地推开了最高法院的铜门。',
+      next: 'v4_end'
+    },
+    v4_05b: {
+      id: 'v4_05b',
+      type: 'dialogue',
+      speaker: '贝尼代托',
+      character: 'benedetto',
+      mood: 'triumph',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'shock',
+      effect: 'shake',
+      sfx: 'chord',
+      text: '十点整，重罪法庭鸦雀无声。当贝尼代托高举欧特伊襁褓残片、响亮地念出“热拉尔·德·维尔福”那一刻，整座大厅瞬间炸裂。你的声音卡在喉间，红黑法袍从颤抖的双肩滑落在地。',
+      next: 'v4_end'
+    },
+    v4_05c: {
+      id: 'v4_05c',
+      type: 'dialogue',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'cold',
+      text: '晨雾吞没了北行的驿马车。身后巴黎司法宫的钟声隐约传来，你拉上车帘遮住苍白的面孔——你躲过了万众瞩目的审判，却把自己放逐进永无尽头的冬夜。',
+      next: 'v4_end'
+    },
+    v4_end: {
+      id: 'v4_end',
+      type: 'chapter_end',
+      title: '维尔福篇 · 全剧终',
+      epigraph: '“律法可以遮蔽他人的眼睛，却永远无法替自己签署赦免令。”',
+      resolveFinalEnding: true
+    }
+  }
+};
+/* ===== Module: build/app/src/data/chapters/danglars_route.ts ===== */
+import { ChapterData } from '../../types/game';
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 44 页 / 共 60 页 ====================
+export const dan_ch1: ChapterData = {
+  id: 'dan_ch1',
+  routeId: 'danglars',
+  order: 1,
+  roman: 'D · I',
+  title: '丹格拉尔 · 第一幕：拉雷塞尔酒馆的左手信',
+  datePlace: '1815 年 2 月 28 日午后 · 马赛拉雷塞尔酒馆',
+  locationLabel: '马赛 · 拉雷塞尔酒馆',
+  summary: '【罗生门镜像】你只是法老号上怀才不遇的会计，看着毛头小子唐泰斯即将升任船长，一柄借刀杀人的算盘在你心里悄然拨响。',
+  defaultScene: 'sc_marseille_harbor',
+  defaultIdentity: 'danglars',
+  startNodeId: 'd1_01',
+  nodes: {
+    d1_01: {
+      id: 'd1_01',
+      type: 'dialogue',
+      scene: 'sc_marseille_harbor',
+      narration: true,
+      text: '1815 年 2 月 28 日午后，马赛拉雷塞尔酒馆凉棚下弥漫着廉价葡萄酒与咸海风的味道。你晃动着酒杯，冷眼看着法老号甲板上春风得意的爱德蒙·唐泰斯。',
+      next: 'd1_02'
+    },
+    d1_02: {
+      id: 'd1_02',
+      type: 'dialogue',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'cold',
+      secondaryCharacter: 'fernand',
+      secondaryMood: 'tense',
+      text: '（老船长死了，莫雷尔竟然要把船长袖章交给一个十九岁的毛头小子！凭什么？就凭他会讨好人？而我管了五年账本，倒要听他差遣！）',
+      next: 'd1_03'
+    },
+    d1_03: {
+      id: 'd1_03',
+      type: 'dialogue',
+      speaker: '费尔南',
+      character: 'fernand',
+      mood: 'tense',
+      text: '桌对面，渔夫费尔南死死盯着远处订婚宴的方向，脸色阴沉得能拧出水来：“唐泰斯今晚就要娶梅塞苔丝了……如果他此刻凭空消失该多好！”',
+      next: 'd1_04'
+    },
+    d1_04: {
+      id: 'd1_04',
+      type: 'dialogue',
+      speaker: '卡德鲁斯',
+      character: 'caderousse',
+      mood: 'neutral',
+      text: '一旁的裁缝卡德鲁斯早已喝得舌头打结，晃着酒瓶傻笑：“别胡说啦……唐泰斯是个好小伙儿……再给我满上一杯！”',
+      next: 'd1_05'
+    },
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 45 页 / 共 60 页 ====================
+    d1_05: {
+      id: 'd1_05',
+      type: 'prop',
+      scene: 'sc_marseille_harbor',
+      prop: {
+        id: 'prop_d01_draft',
+        kind: 'letter',
+        title: '左手斜体匿名信草稿',
+        subtitle: '故意换用左手书写，不留一丝真迹',
+        dateLabel: '1815 年 2 月 28 日 · 拉雷塞尔酒馆',
+        sealLabel: '借刀布局',
+        body: [
+          '尊敬的国王代理检察官先生：',
+          '谨向您检举，“法老号”大副爱德蒙·唐泰斯返航途中私泊厄尔巴岛，受拿破仑党羽密托携带密信欲送往巴黎。',
+          '若趁其今晚订婚之时搜身，必可人赃并获！——一名忠于王室的马赛市民。'
+        ],
+        redStamp: '揉皱弃于桌角'
+      },
+      grantClue: 'D01',
+      delta: { truth: 1 },
+      next: 'd1_06'
+    },
+    d1_06: {
+      id: 'd1_06',
+      type: 'choice',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'cold',
+      secondaryCharacter: 'fernand',
+      secondaryMood: 'tense',
+      prompt: '信已写好，你绝不会愚蠢到亲自去投邮筒。看着眼前满眼嫉恨的费尔南和烂醉的卡德鲁斯，你打算如何收尾这场“零风险的买卖”？',
+      timedSeconds: 24,
+      defaultOptionIndex: 0,
+      options: [
+        {
+          id: 'd1_opt_bait',
+          label: '冷笑一声把信揉成纸团丢在桌上：“不过是开个玩笑罢了，哪有人真敢送去邮局？”——故意激费尔南动手',
+          delta: { iron: 14 },
+          setFlag: 'dan_baited_fernand',
+          next: 'd1_07'
+        },
+        {
+          id: 'd1_opt_caution',
+          label: '先灌醉卡德鲁斯堵住他的嘴，同时暗中盘算即便事败也要把自己摘得干干净净',
+          delta: { iron: 8, mercy: 10 },
+          next: 'd1_07'
+        },
+        {
+          id: 'd1_opt_ledger',
+          label: '转身翻开法老号账本，早已算好唐泰斯被捕后如何顺理成章跳槽去西班牙发战争财',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 46 页 / 共 60 页 ====================
+          delta: { iron: 12, truth: 1 },
+          next: 'd1_07'
+        }
+      ]
+    },
+    d1_07: {
+      id: 'd1_07',
+      type: 'dialogue',
+      narration: true,
+      text: '你起身结账离去，余光里清晰看见费尔南一把抓起桌角那张纸团冲进了暮色。你微微一笑：从今夜起，爱德蒙·唐泰斯只是账本上一笔永远划掉的呆账，而你，即将买下整个巴黎。',
+      next: 'd1_end'
+    },
+    d1_end: {
+      id: 'd1_end',
+      type: 'chapter_end',
+      title: '第一幕 · 拉雷塞尔酒馆的左手信 完',
+      epigraph: '“世界上最昂贵的账单，往往始于一笔自以为零成本的投机。”',
+      nextChapterId: 'dan_ch2'
+    }
+  }
+};
+export const dan_ch2: ChapterData = {
+  id: 'dan_ch2',
+  routeId: 'danglars',
+  order: 2,
+  roman: 'D · II',
+  title: '丹格拉尔 · 第二幕：巴黎交易所与无限信用证',
+  datePlace: '1838 年春 · 巴黎肖塞当坦街丹格拉尔银行',
+  locationLabel: '巴黎 · 丹格拉尔银行与交易所',
+  summary: '二十三年后，你已是坐拥六百万法郎、头戴男爵冠冕的巴黎金融巨头。神秘的基督山伯爵携“无限额信用证”登门，一场豪赌就此开盘！',
+  defaultScene: 'sc_paris_bourse',
+  defaultIdentity: 'danglars',
+  startNodeId: 'd2_01',
+  nodes: {
+    d2_01: {
+      id: 'd2_01',
+      type: 'dialogue',
+      scene: 'sc_paris_bourse',
+      narration: true,
+      text: '1838 年春，巴黎肖塞当坦街的丹格拉尔银行大门车水马龙。凭着西班牙军需生意与公债投机，昔日的商船会计摇身一变成了受封男爵的顶级银行家，账面坐拥六百万法郎。',
+      delta: { francs: 5988000 },
+      next: 'd2_02'
+    },
+    d2_02: {
+      id: 'd2_02',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'danglars',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 47 页 / 共 60 页 ====================
+      secondaryMood: 'triumph',
+      text: '一位穿着讲究得令人咋舌的东方贵族走进你的银行办公室，随手将一张罗马汤姆森与弗伦奇银行背书的羊皮纸推过红木长桌：“丹格拉尔男爵，今年我在巴黎的花销大约只需要六百万法郎——请先开立一笔无限制信用账户吧。”',
+      next: 'd2_03'
+    },
+    d2_03: {
+      id: 'd2_03',
+      type: 'prop',
+      scene: 'sc_paris_bourse',
+      prop: {
+        id: 'prop_d02_credit',
+        kind: 'ledger',
+        title: '罗马汤姆森与弗伦奇银行 · 无限信用证',
+        subtitle: '巴黎金融界从未见过的天价背书',
+        dateLabel: '1838 年 5 月 · 巴黎',
+        body: [
+          '致巴黎丹格拉尔男爵银行：',
+          '兹委托贵行为持票人基督山伯爵阁下提供无上限资金兑付服务，所有款项由本行及全欧洲合作银号联名担保。',
+          '——丹格拉尔批注：好肥的一条金鱼！若能借他的信用背书扩大交易所杠杆，今年身家便能翻倍！'
+        ],
+        redStamp: '信用额度：无上限'
+      },
+      grantClue: 'D02',
+      delta: { truth: 1 },
+      next: 'd2_04'
+    },
+    d2_04: {
+      id: 'd2_04',
+      type: 'choice',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'tense',
+      prompt: '眼前这位手握无限信用证的神秘客户令人又贪又疑。签字授信前，你打算先从哪些商业细节试探他的虚实？',
+      isMultiInquiry: true,
+      options: [
+        {
+          id: 'd2_q_rome',
+          label: '“罗马汤姆森银行凭什么替阁下签发无上限担保？莫非阁下在意大利握有王室矿产？”',
+          visitedFlag: 'd2_asked_rome',
+          delta: { mercy: 6, truth: 1 },
+          next: 'd2_rep_rome'
+        },
+        {
+          id: 'd2_q_spain',
+          label: '“不知伯爵对最近沸沸扬扬的西班牙国王公债有何高见？”',
+          visitedFlag: 'd2_asked_spain',
+          delta: { iron: 6, truth: 1 },
+          next: 'd2_rep_spain'
+        },
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 48 页 / 共 60 页 ====================
+        {
+          id: 'd2_q_marseille',
+          label: '“阁下谈起地中海航运如数家珍，莫非早年曾在马赛做过船务生意？”',
+          visitedFlag: 'd2_asked_marseille',
+          delta: { mercy: 8, truth: 1 },
+          next: 'd2_rep_marseille'
+        },
+        {
+          id: 'd2_q_bourse',
+          label: '大笔一挥盖下银行钢印，转身奔赴巴黎证券交易所开盘！',
+          requireAnyFlag: ['d2_asked_rome', 'd2_asked_spain', 'd2_asked_marseille'],
+          isExitOption: true,
+          next: 'd2_04_go'
+        }
+      ]
+    },
+    d2_rep_rome: {
+      id: 'd2_rep_rome',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'warm',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'triumph',
+      text: '伯爵淡淡一笑：“男爵放心，倘若贵行哪天连几百万现款都周转不开，随时可以向罗马电询——前提是，贵行的金库真的如报表上那般充盈。”',
+      next: 'd2_04'
+    },
+    d2_rep_spain: {
+      id: 'd2_rep_spain',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      text: '“西班牙公债？”伯爵眼神意味深长，“据说只要蒙莱里山顶的信号塔摆动几下臂杆，一夜间就能让贪心的人亏掉半壁江山，男爵可要当心风向啊。”',
+      next: 'd2_04'
+    },
+    d2_rep_marseille: {
+      id: 'd2_rep_marseille',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      text: '伯爵指尖轻轻摩挲着茶杯沿：“马赛是一座很奇妙的城市——有人在那里丢了十四年青春，也有人在那里靠一纸信笺学会了怎么在巴黎数钞票。”',
+      next: 'd2_04'
+    },
+    d2_04_go: {
+      id: 'd2_04_go',
+      type: 'dialogue',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 49 页 / 共 60 页 ====================
+      mood: 'triumph',
+      text: '“六百万？小意思！”你嘴上装得风轻云淡，手心却已经冒汗。送走伯爵后，交易所的钟声恰好敲响——既然要称霸巴黎金融界，今天便先在公债市场上演一场漂亮的多空博弈！',
+      next: 'd2_05'
+    },
+    d2_05: {
+      id: 'd2_05',
+      type: 'minigame',
+      scene: 'sc_paris_bourse',
+      config: {
+        kind: 'market_trade',
+        title: '巴黎交易所 · 三轮公债杠杆博弈',
+        subtitle: '审视每轮行情电报，决定观望、稳健建仓或高倍杠杆押注——赚取暴利还是嗅出陷阱？',
+        initialCapital: 6000000,
+        achievementId: 'ach_dan_bourse_gambler',
+        rounds: [
+          {
+            headline: '第一轮 · 海地航运公债突发异动',
+            subhead: '伦敦商船传来港口封锁传闻，市场抛盘涌现',
+            rumorSource: '交易所经纪人密报',
+            assetName: '海地海运公债',
+            cautiousDelta: -100000,
+            safeDelta: 400000,
+            boldDelta: 900000,
+            outcomeText: {
+              cautious: '你按兵不动，仅支付了少量隔夜拆借息费，稳守资金池。',
+              safe: '封锁传闻下午被证实虚惊一场，你的低位稳健接盘净赚 40 万法郎！',
+              bold: '高倍杠杆抄底大获全胜！账面狂赚 90 万法郎，全交易所都在惊叹男爵的胆识！'
+            }
+          },
+          {
+            headline: '第二轮 · 希腊铁路债券放量拉升',
+            subhead: '传闻某位神秘东方伯爵正在大举扫货',
+            rumorSource: '巴黎沙龙流言',
+            assetName: '东方铁路债券',
+            cautiousDelta: 0,
+            safeDelta: 300000,
+            boldDelta: -800000,
+            outcomeText: {
+              cautious: '你冷眼旁观觉得事有蹊跷，避开了尾盘莫名其妙的砸盘！',
+              safe: '见好就收及时落袋为安，稳稳锁定 30 万法郎利润。',
+              bold: '尾盘突现神秘巨额抛单，你的高杠杆多单被精准爆仓，瞬间亏损 80 万法郎！'
+            }
+          },
+          {
+            headline: '第三轮 · 蒙莱里信号塔传来紧急快报',
+            subhead: '“唐·卡洛斯潜逃出境，西班牙公债恐将崩盘！”',
+            rumorSource: '内政部光学电报转抄',
+            assetName: '西班牙国王公债',
+            cautiousDelta: -200000,
+            safeDelta: -600000,
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 50 页 / 共 60 页 ====================
+            boldDelta: -1500000,
+            outcomeText: {
+              cautious: '你隐隐觉得消息来得太巧，仅轻仓试探，把损失死死压在了 20 万以内！',
+              safe: '你顺势抛售半数仓位，却在次日迎来官方辟谣，平白蒸发 60 万法郎！',
+              bold: '你孤注一掷满仓做空！次日西班牙政局辟谣落地，一夜间巨亏 150 万法郎！'
+            }
+          }
+        ]
+      },
+      next: 'd2_06'
+    },
+    d2_06: {
+      id: 'd2_06',
+      type: 'dialogue',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'tense',
+      text: '三轮博弈落幕，交易所钟声刺耳地回荡在穹顶之下。你擦去额头冷汗，忽然感到一阵莫名的寒意——那位刚开完无限信用证的基督山伯爵，为何偏偏在这个节骨眼出现在巴黎？',
+      next: 'd2_end'
+    },
+    d2_end: {
+      id: 'd2_end',
+      type: 'chapter_end',
+      title: '第二幕 · 巴黎交易所与无限信用证 完',
+      epigraph: '“当潮水涌向最高点，往往正是堤坝悄悄裂开的瞬间。”',
+      nextChapterId: 'dan_ch3'
+    }
+  }
+};
+export const dan_ch3: ChapterData = {
+  id: 'dan_ch3',
+  routeId: 'danglars',
+  order: 3,
+  roman: 'D · III',
+  title: '丹格拉尔 · 第三幕：西班牙假电报与挤兑风暴',
+  datePlace: '1838 年夏 · 丹格拉尔银行金库大厅',
+  locationLabel: '巴黎 · 丹格拉尔银行挤兑大厅',
+  summary: '假电报辟谣与伯爵的巨额现款提现接踵而至，银行现金流瞬间拉响红灯！是及时止损急流抽身，还是卷款奔向罗马？',
+  defaultScene: 'sc_paris_bourse',
+  defaultIdentity: 'danglars',
+  startNodeId: 'd3_01',
+  nodes: {
+    d3_01: {
+      id: 'd3_01',
+      type: 'prop',
+      scene: 'sc_paris_bourse',
+      prop: {
+        id: 'prop_d03_telegraph',
+        kind: 'telegraph',
+        title: '内政部光学信号塔更正通告',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 51 页 / 共 60 页 ====================
+        subtitle: '蒙莱里中继站发生离奇误报',
+        dateLabel: '1838 年 8 月 · 巴黎交易所公告栏',
+        body: [
+          '昨日经蒙莱里信号塔传入巴黎之“西班牙政局突变”消息经核实纯属伪造！',
+          '该塔操作员已于昨晚神秘失踪，疑似遭重金收买篡改信号臂杆。',
+          '西班牙公债今日暴力反弹，昨日大举抛空之银行恐面临致命兑付危机！'
+        ],
+        redStamp: '重大做空陷阱'
+      },
+      grantClue: 'D03',
+      delta: { truth: 1 },
+      next: 'd3_02'
+    },
+    d3_02: {
+      id: 'd3_02',
+      type: 'dialogue',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'shock',
+      effect: 'shake',
+      text: '“伪造的信号塔急报？！是谁有那么大的手笔买通内政部电报员，单单挑我重仓西班牙公债的那一天动手？！”话音未落，柜台伙计连滚带爬冲进门——',
+      next: 'd3_03'
+    },
+    d3_03: {
+      id: 'd3_03',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
+      text: '基督山伯爵优雅地步入大厅，递上一张亲笔签名的巨额提款单：“男爵阁下，实在不巧，我在巴黎购置了几处房产，今天想按无限信用证先提现五百万法郎——您该不会告诉我，堂堂丹格拉尔银行拿不出这笔现款吧？”',
+      next: 'd3_04'
+    },
+    d3_04: {
+      id: 'd3_04',
+      type: 'minigame',
+      scene: 'sc_paris_bourse',
+      config: {
+        kind: 'spot_contradiction',
+        title: '挤兑危机 · 识破连环做空幕后黑手',
+        speaker: '基督山伯爵',
+        character: 'count',
+        hint: '在伯爵看似礼貌的提款辞令里，点出暴露“他正是蒙莱里假电报始作俑者”的致命破绽！',
+        segments: [
+          {
+            id: 'ds1',
+            text: '“男爵何必脸色如此难看？区区数百万法郎，对贵行不过九牛一毛。”',
+            wrongReason: '这是伯爵惯用的反讽试探，还没露骨地暴露电报关联。'
+          },
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 52 页 / 共 60 页 ====================
+          {
+            id: 'ds2',
+            text: '“我一向信奉商业契约，无限信用证既然盖了贵行钢印，自然随时可以兑现。”',
+            wrongReason: '信用证条款本身完全合法，真正的破绽在下一句。'
+          },
+          {
+            id: 'ds3',
+            text: '“真可惜，我前天顺路去蒙莱里山丘散步时还觉得那座信号塔风景绝佳——男爵怎么偏偏就在昨日信了一则假消息，亏光了正好能付给我的那几百万呢？”',
+            isLie: true
+          },
+          {
+            id: 'ds4',
+            text: '“没关系，若今日现款吃紧，我明早再来拜访便是。”',
+            wrongReason: '这是他逼宫后的从容撤步，线索藏在他提到蒙莱里山丘的那句话里！'
+          }
+        ],
+        successLine: '“前天去蒙莱里山丘散步……好啊，原来那座信号塔、那张无限信用证、还有这半年的连环厄运，全是你基督山伯爵一手导演的局！”'
+      },
+      delta: { truth: 1, mercy: 8 },
+      next: 'd3_04_present'
+    },
+    d3_04_present: {
+      id: 'd3_04_present',
+      type: 'present_evidence',
+      scene: 'sc_paris_bourse',
+      locationLabel: '巴黎 · 丹格拉尔银行挤兑大厅',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'tense',
+      statement: '“男爵何出此言？交易所涨跌皆是天意，贵行亏损岂能归咎于在下的一纸提款单？”',
+      prompt: '翻开商行密账，拍出直指蒙莱里信号塔遭人为篡改做空的铁证！',
+      hint: '找出一份记载蒙莱里信号塔操作员失踪与假电报辟谣的官方急报抄件。',
+      expectedClueIds: ['D03'],
+      wrongFeedback: '这份文件无法直接揭穿昨日西班牙公债闪崩的人为黑幕，换一份证物！',
+      onSuccessDelta: { mercy: 8, truth: 1 },
+      onSuccessFlag: 'dan_exposed_telegraph_plot',
+      successNext: 'd3_05',
+      failBadEndId: 'bad_dan_bank_run'
+    },
+    d3_05: {
+      id: 'd3_05',
+      type: 'choice',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'tense',
+      secondaryCharacter: 'count',
+      secondaryMood: 'cold',
+      prompt: '大厅外已经挤满闻风而来的储户，银行金库里只剩下最后五百万法郎的慈善信托存款！生死一线间，你决定如何出牌？',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 53 页 / 共 60 页 ====================
+      timedSeconds: 26,
+      defaultOptionIndex: 0,
+      options: [
+        {
+          id: 'd3_opt_flee',
+          label: '绝不能空手认输！连夜卷走账上仅存的五百万法郎匿名逃往罗马，在意大利东山再起！',
+          delta: { iron: 16 },
+          setFlag: 'dan_fled_to_rome',
+          next: 'd3_06a'
+        },
+        {
+          id: 'd3_opt_retreat',
+          label: '既然看穿这是冲着我来的死局，不如壮士断腕：变卖巴黎豪宅全额赔付储户，辞去男爵头衔立刻乘船离开法兰西！',
+          delta: { mercy: 18, truth: 1 },
+          setFlag: 'dan_chose_retreat',
+          next: 'd3_06b'
+        },
+        {
+          id: 'd3_opt_double',
+          label: '向高利贷拆借最后一笔筹码企图翻本，同时收拾密箱准备随时奔逃罗马',
+          delta: { iron: 18 },
+          setFlag: 'dan_refused_repent',
+          next: 'd3_06a'
+        }
+      ]
+    },
+    d3_06a: {
+      id: 'd3_06a',
+      type: 'dialogue',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'cold',
+      text: '你把装满五百万法郎可兑票据的皮箱死死抱在怀里，趁夜色钻进南下的邮车：“只要这笔钱还在手里，到了罗马我丹格拉尔照样能当大银行家！”——却不知前方等待着你的，是一座没有出口的地下石窟。',
+      next: 'd3_end'
+    },
+    d3_06b: {
+      id: 'd3_06b',
+      type: 'dialogue',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'sorrow',
+      effect: 'gold-flash',
+      text: '你长叹一声，第一次把公章与地契全部交到清算官手中：“告诉门外所有人，丹格拉尔银行绝不赖账。”虽然一夜散尽豪门荣华，但你背上那道冷汗终于止住了——这一局，你选择在棋盘合拢前亲手退场。',
+      next: 'd3_end_retreat'
+    },
+    d3_end: {
+      id: 'd3_end',
+      type: 'chapter_end',
+      title: '第三幕 · 西班牙假电报与挤兑风暴 完',
+      epigraph: '“抱着最后五百万法郎逃向罗马的旅人，并不知道价目表早已在石窟里写好。”',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 54 页 / 共 60 页 ====================
+      nextChapterId: 'dan_ch4'
+    },
+    d3_end_retreat: {
+      id: 'd3_end_retreat',
+      type: 'chapter_end',
+      title: '丹格拉尔篇 · 急流抽身终章',
+      epigraph: '“看穿天罗地网并舍得弃子退场的人，方能在风暴眼中保住残生。”',
+      resolveFinalEnding: true
+    }
+  }
+};
+export const dan_ch4: ChapterData = {
+  id: 'dan_ch4',
+  routeId: 'danglars',
+  order: 4,
+  roman: 'D · IV',
+  title: '丹格拉尔 · 第四幕：罗马地窟与十万法郎的烤鸡',
+  datePlace: '1838 年秋 · 罗马圣塞巴斯蒂安地下石窟',
+  locationLabel: '罗马郊外 · 圣塞巴斯蒂安地窟',
+  summary: '携款逃抵罗马的你被强盗路易吉·万帕软禁地窟：不杀你，却按“十万法郎一只烤鸡”收费。当最后一枚金币耗尽，旧日的幽灵缓缓走来。',
+  defaultScene: 'sc_roman_catacomb',
+  defaultIdentity: 'danglars',
+  startNodeId: 'd4_01',
+  nodes: {
+    d4_01: {
+      id: 'd4_01',
+      type: 'dialogue',
+      scene: 'sc_roman_catacomb',
+      narration: true,
+      text: '罗马城外的圣塞巴斯蒂安地下石窟阴冷潮湿。刚在罗马银号兑出五百万法郎汇票的你，在官道上被强盗首领路易吉·万帕连人带箱请进了这座古墓深处。',
+      next: 'd4_02'
+    },
+    d4_02: {
+      id: 'd4_02',
+      type: 'dialogue',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'shock',
+      text: '整整三天滴水未进，你的胃像着了火一样绞痛！你抓着铁栏嘶吼：“你们到底要多少赎金？给我一口面包和水，我给你们一千法郎！”',
+      next: 'd4_03'
+    },
+    d4_03: {
+      id: 'd4_03',
+      type: 'prop',
+      scene: 'sc_roman_catacomb',
+      prop: {
+        id: 'prop_d04_menu',
+        kind: 'ledger',
+        title: '圣塞巴斯蒂安石窟 · 贵宾餐单',
+        subtitle: '路易吉·万帕亲签价目表',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 55 页 / 共 60 页 ====================
+        dateLabel: '1838 年 9 月 · 罗马郊外',
+        body: [
+          '尊敬的丹格拉尔男爵阁下，本石窟童叟无欺、明码标价：',
+          '· 烤嫩鸡一只 ……………… 100,000 法郎',
+          '· 罗马清泉水一杯 ………… 100,000 法郎',
+          '· 麦芽黑面包半块 ………… 100,000 法郎',
+          '注：仅接受阁下怀中五百万法郎汇票当场签字划账，概不赊欠。'
+        ],
+        redStamp: '明码标价 · 概不议价'
+      },
+      grantClue: 'D04',
+      delta: { truth: 1, francs: -4950000 },
+      next: 'd4_04'
+    },
+    d4_04: {
+      id: 'd4_04',
+      type: 'dialogue',
+      narration: true,
+      effect: 'heartbeat',
+      text: '一天，两天，十天……为了不被活活饿死，你颤抖着在一张又一张十万法郎的收据上按下手印。直到怀里五百万法郎彻底花到只剩最后五万，石窟深处的火把忽然大亮——',
+      next: 'd4_05'
+    },
+    d4_05: {
+      id: 'd4_05',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
+      sfx: 'chord',
+      text: '一身黑衣的基督山伯爵从拱门阴影中缓缓步出，居高临下俯视着蜷缩在干草堆里的你：“饥饿的滋味如何，男爵阁下？二十三年前，马赛阁楼里有一位可怜的老人，也是这样在绝望与饥饿中咽下最后一口气。”',
+      next: 'd4_06'
+    },
+    d4_06: {
+      id: 'd4_06',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'tense',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
+      effect: 'flash',
+      text: '“你曾问我是谁——现在记起来了吗？我就是你在拉雷塞尔酒馆里用左手毁掉一生的大副，爱德蒙·唐泰斯！”',
+      next: 'd4_07'
+    },
+    d4_07: {
+      id: 'd4_07',
+      type: 'choice',
+      speaker: '丹格拉尔',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 56 页 / 共 60 页 ====================
+      character: 'danglars',
+      mood: 'shock',
+      secondaryCharacter: 'count',
+      secondaryMood: 'cold',
+      prompt: '“爱德蒙·唐泰斯”五个字像惊雷劈进你的灵魂！五百万法郎已化作泡影，生死只在他一念之间。跪在冰冷石板上的你，说出了人生最后一句真话：',
+      timedSeconds: 26,
+      defaultOptionIndex: 0,
+      options: [
+        {
+          id: 'd4_opt_repent',
+          label: '彻底崩溃、双膝跪地忏悔：“唐泰斯……我错了！金钱买不来良心，当年那封左手信毁了你，也彻底毁了我自己！”',
+          delta: { mercy: 20, truth: 1 },
+          setFlag: 'dan_repented',
+          next: 'd4_08a'
+        },
+        {
+          id: 'd4_opt_bargain',
+          label: '颤抖着交出最后一张五万法郎汇票：“我把剩下的钱全给你！只求你饶我一条老命，我再也不敢踏回巴黎！”',
+          delta: { mercy: 10, iron: 6 },
+          setFlag: 'dan_repented',
+          next: 'd4_08a'
+        },
+        {
+          id: 'd4_opt_defiant',
+          label: '死死护住怀里残存的旧账本嘶吼：“成王败寇罢了！商海本就是弱肉强食，当年换作是你，未必不会动笔！”',
+          delta: { iron: 20 },
+          setFlag: 'dan_refused_repent',
+          next: 'd4_08b'
+        }
+      ]
+    },
+    d4_08a: {
+      id: 'd4_08a',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'sorrow',
+      effect: 'gold-flash',
+      text: '伯爵凝视着你早已在一夜之间尽数花白的鬓发，良久，将最后那五万法郎轻轻放回石桌：“留着它活下去吧。我饶恕你，如同神明终将宽恕我。从此以后，别再把人的性命写进你的账本。”',
+      next: 'd4_end'
+    },
+    d4_08b: {
+      id: 'd4_08b',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      text: '伯爵眼底掠过一丝彻底的厌倦与悲凉：“直到只剩一把枯骨，你心里装的仍只有银币与账簿。罢了——让你带着这颗贪婪却一无所有的空壳灵魂活下去，便是命运对你最严厉的裁决。”',
+      next: 'd4_end'
+    },
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 57 页 / 共 60 页 ====================
+    d4_end: {
+      id: 'd4_end',
+      type: 'chapter_end',
+      title: '丹格拉尔篇 · 全剧终',
+      epigraph: '“当五百万法郎换来一杯清水，人类才终于看清黄金的真正重量。”',
+      resolveFinalEnding: true
+    }
+  }
+};
+/* ===== Module: build/app/src/data/chapters/convergence_route.ts ===== */
+import { ChapterData } from '../../types/game';
+export const conv_ch1: ChapterData = {
+  id: 'conv_ch1',
+  routeId: 'convergence',
+  order: 1,
+  roman: '✦ FINALE',
+  title: '命运交汇 · 1838 地中海众生回响',
+  datePlace: '1838 年 10 月 5 日清晨 · 地中海四岸同时刻',
+  summary: '四重视角在此合流。当十月五日的晨光洒满地中海，执棋人与局中人各自迎来了属于自己的回响与终局。',
+  defaultScene: 'sc_sunrise_sea',
+  defaultIdentity: 'chorus',
+  startNodeId: 'cv_01',
+  nodes: {
+    cv_01: {
+      id: 'cv_01',
+      type: 'dialogue',
+      scene: 'sc_sunrise_sea',
+      narration: true,
+      sfx: 'chord',
+      text: '1838 年 10 月 5 日清晨六点。同一轮红日跃出地中海的海平线，金红色的光线穿过咸湿海风，同时照亮了四处遥隔千里的海岸与窗台。',
+      next: 'cv_02'
+    },
+    cv_02: {
+      id: 'cv_02',
+      type: 'dialogue',
+      speaker: '法利亚神父的回响',
+      character: 'faria',
+      mood: 'warm',
+      text: '“孩子，你可曾听见？当年我们在伊夫堡阴暗石壁间推演的那场风暴，如今终于走过全部四季。换一双眼睛回望同一段往事，你会看见恨意之外，更辽阔的人间。”',
+      next: 'cv_03'
+    },
+    cv_03: {
+      id: 'cv_03',
+      type: 'dialogue',
+      scene: 'sc_catalan_village',
+      locationLabel: '马赛 · 加泰罗尼亚高崖',
+      speaker: '梅塞苔丝',
+      character: 'mercedes',
+      mood: 'warm',
+      text: '【马赛 · 加泰罗尼亚高崖】梅塞苔丝轻轻吹熄守望了二十三年的铜风灯。海风吹起她素雅的披肩，她望向东方海面上那点渐渐远去的白帆，唇边终于浮现少女时代般清朗的笑意：“一路顺风，爱德蒙。”',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 58 页 / 共 60 页 ====================
+      next: 'cv_04'
+    },
+    cv_04: {
+      id: 'cv_04',
+      type: 'dialogue',
+      scene: 'sc_villefort_mansion',
+      locationLabel: '巴黎 · 晨雾中的长窗',
+      speaker: '热拉尔·德·维尔福',
+      character: 'villefort',
+      mood: 'sorrow',
+      text: '【巴黎 · 晨雾中的长窗】法袍早已卸下，曾经不可一世的检察官安静地看着桌角女儿平安抵港的来信。二十三年前那枚烧毁的火漆终于凉透，迟来的忏悔虽不能抹平旧痕，却让余生第一次有了微光。',
+      next: 'cv_05'
+    },
+    cv_05: {
+      id: 'cv_05',
+      type: 'dialogue',
+      scene: 'sc_roman_catacomb',
+      locationLabel: '罗马 · 台伯河畔石桥',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'neutral',
+      text: '【罗马 · 台伯河畔】满头霜雪的旅人走过晨光中的石桥，用兜里最后几枚银币买下一块刚出炉的热麦面包。昔日男爵对着河水中苍老的倒影微微一怔，竟第一次觉得——活着本身，便已是无价的恩赐。',
+      next: 'cv_06'
+    },
+    cv_06: {
+      id: 'cv_06',
+      type: 'dialogue',
+      scene: 'sc_sunrise_sea',
+      locationLabel: '地中海 · 基督山号白帆',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'warm',
+      secondaryCharacter: 'haydee',
+      secondaryMood: 'warm',
+      effect: 'gold-flash',
+      text: '【地中海 · 基督山号白帆】甲板上，海黛轻挽着他的手臂。爱德蒙·唐泰斯最后一次回望法兰西的海岸线——曾经以为唯有用仇恨才能填平十四年的黑夜，直到走遍四重命运，才明白真正的胜利是重新学会去爱与宽宥。',
+      next: 'cv_07'
+    },
+    cv_07: {
+      id: 'cv_07',
+      type: 'branch_flag',
+      flag: 'conv_has_all_four',
+      trueNext: 'cv_08_all',
+      falseNext: 'cv_08_partial'
+    },
+    cv_08_all: {
+      id: 'cv_08_all',
+      type: 'dialogue',
+      speaker: '海黛',
+      character: 'haydee',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 59 页 / 共 60 页 ====================
+      mood: 'triumph',
+      text: '【✦ 四重视角全达成专属回响】海黛仰首望向晨曦：“你已走完唐泰斯、梅塞苔丝、维尔福与丹格拉尔四重命运——执棋者、守望者、权谋者与贪婪者的悲欢，此刻尽数归于海天一色。”',
+      delta: { iron: 20, mercy: 20, truth: 4 },
+      next: 'cv_09'
+    },
+    cv_08_partial: {
+      id: 'cv_08_partial',
+      type: 'dialogue',
+      speaker: '海黛',
+      character: 'haydee',
+      mood: 'warm',
+      text: '海黛轻声道：“每一双眼睛都映照出 1815 年那场风暴的不同切面。若你愿回到命运书架，把尚未开启的视角也一一走完，这幅十九世纪的群像画卷将更加璀璨。”',
+      delta: { iron: 12, mercy: 12, truth: 2 },
+      next: 'cv_09'
+    },
+    cv_09: {
+      id: 'cv_09',
+      type: 'choice',
+      speaker: '命运见证者',
+      character: 'faria',
+      mood: 'warm',
+      prompt: '走过重重罗生门，在合上这本《基督山：归来手札》的最后一页前，你想在扉页留下怎样的终极题记？',
+      timedSeconds: 28,
+      defaultOptionIndex: 0,
+      options: [
+        {
+          id: 'cv_opt_hope',
+          label: '“人类全部的智慧，都凝聚在这四个字里——等待与希望。”',
+          delta: { mercy: 15, truth: 2 },
+          next: 'cv_10'
+        },
+        {
+          id: 'cv_opt_mercy',
+          label: '“真相必须被照亮，而仁心，让穿越黑夜的人得以归航。”',
+          delta: { iron: 10, mercy: 10, truth: 2 },
+          next: 'cv_10'
+        },
+        {
+          id: 'cv_opt_witness',
+          label: '“没有谁永远站在棋盘之上；唯有守住良知，才不负风浪人间。”',
+          delta: { iron: 15, truth: 2 },
+          next: 'cv_10'
+        }
+      ]
+    },
+    cv_10: {
+      id: 'cv_10',
+      type: 'dialogue',
+      narration: true,
+      effect: 'gold-flash',
+
+==================== 基督山归来手札互动叙事小游戏软件 V1.0    第 60 页 / 共 60 页 ====================
+      sfx: 'chord',
+      text: '海风鼓满洁白的船帆，晨钟在马赛、巴黎与罗马的上空依次敲响。二十三年的漫长回响，终在此刻化作永恒的经典乐章。',
+      next: 'cv_end'
+    },
+    cv_end: {
+      id: 'cv_end',
+      type: 'chapter_end',
+      title: '命运交汇 · 全剧终',
+      epigraph: '“等待，并怀抱希望——致敬亚历山大·大仲马，也致敬每一位穿过风暴的见证者。”',
+      resolveFinalEnding: true
+    }
+  }
+};

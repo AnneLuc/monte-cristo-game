@@ -61,6 +61,10 @@
   - 微信小游戏 `src/ads.js` 预埋 3 个 `wx.createRewardedVideoAd` 激励视频位（`unlock_route` 新视角全 4 幕解锁、`faria_hint` 法利亚神父锦囊、`coffee_tip` 结局自愿咖啡支持，未填 `adUnitId` 前走优雅 1.6s 内测演示）；
   - 双端结局页最底部均新增极克制的「☕ 请作者喝杯马赛咖啡（随心赞赏）」按钮与典雅致谢弹窗（纯自愿，绝不锁任何内容；H5 预留 `assets/tip_qr.jpg` 赞赏码开关 `HAS_TIP_QR`）。
 
+- **微信提审与发布就绪（7/7 合规全绿勾）**：
+  - 已实装启动页 2.2s《健康游戏忠告》闪屏、CADPA 12+ 适龄提示标准蓝标与说明弹窗、首次进入《用户隐私保护指引》弹窗（含 `exitMiniProgram` 退出兼容），以及合规自动化自检脚本 `npm run audit:wx`（主包 2.19 MB，高危词 0 命中）；
+  - 已自动生成个人免费软著申请材料（`docs/copyright/01_源程序鉴别材料_V1.0.txt` 共 60 页 + `02_软件设计使用说明书_V1.0.md`，命令 `npm run export:copyright`）及保姆级提审发布手册 `build/wechat-minigame/RELEASE_CHECKLIST.md`。
+
 ## 后续扩展建议
 - 继续新增海黛（流亡与证人线）或瓦朗蒂娜（豪门惊魂线）视角；
 - 增加跨视角“同日罗生门对照时间轴”或原著章回对照鉴赏；

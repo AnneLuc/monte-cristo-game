@@ -147,6 +147,71 @@
       }
     }
 
+    /* ==================== HEALTH ADVICE SPLASH (WECHAT MANDATORY) ==================== */
+    function renderSplash() {
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, W, H);
+
+      var g = ctx.createRadialGradient(W / 2, H * 0.38, 12, W / 2, H * 0.42, W * 0.8);
+      g.addColorStop(0, 'rgba(212, 175, 106, 0.18)');
+      g.addColorStop(1, 'rgba(9, 13, 22, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#d4af6a';
+      ctx.font = '600 11px Georgia, serif';
+      ctx.fillText('LE COMTE DE MONTE-CRISTO', W / 2, H * 0.28);
+
+      ctx.fillStyle = '#fff4df';
+      ctx.font = '700 28px "Songti SC", "PingFang SC", serif';
+      ctx.fillText('基督山：归来手札', W / 2, H * 0.34);
+
+      ctx.fillStyle = '#bfb49f';
+      ctx.font = '500 12px "PingFang SC", sans-serif';
+      ctx.fillText('多视角古典油画互动推理剧', W / 2, H * 0.39);
+
+      // Standard Health Game Advice box
+      var boxX = 28;
+      var boxY = H * 0.52;
+      var boxW = W - 56;
+      var boxH = 148;
+      UI.drawRoundRect(ctx, boxX, boxY, boxW, boxH, 14);
+      ctx.fillStyle = 'rgba(18, 24, 38, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(212, 175, 106, 0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f0d9a8';
+      ctx.font = '700 13.5px "Songti SC", "PingFang SC", serif';
+      ctx.fillText('健康游戏忠告', W / 2, boxY + 28);
+
+      ctx.fillStyle = '#dcd4c5';
+      ctx.font = '500 12.5px "PingFang SC", sans-serif';
+      ctx.fillText('抵制不良游戏，拒绝盗版游戏。', W / 2, boxY + 58);
+      ctx.fillText('注意自我保护，谨防受骗上当。', W / 2, boxY + 80);
+      ctx.fillText('适度游戏益脑，沉迷游戏伤身。', W / 2, boxY + 102);
+      ctx.fillText('合理安排时间，享受健康生活。', W / 2, boxY + 124);
+
+      ctx.fillStyle = '#8b96ad';
+      ctx.font = '500 10px "PingFang SC", sans-serif';
+      ctx.fillText('改编自大仲马公有领域经典名著（1844）· 100% 原创中文脚本', W / 2, H - runtime.safeBottom - 36);
+      ctx.fillStyle = '#d4af6a';
+      ctx.fillText('轻触屏幕立即翻开手札', W / 2, H - runtime.safeBottom - 16);
+
+      hits.push({
+        x: 0,
+        y: 0,
+        w: W,
+        h: H,
+        onTap: function () {
+          engine.finishSplash();
+        }
+      });
+    }
+
     /* ==================== TITLE SCREEN ==================== */
     function renderTitle() {
       var selectedRoute = engine.getSelectedRoute();
@@ -202,7 +267,7 @@
           audio.playSfx('seal');
           engine.recordShareAction();
           var ok = runtime.shareToFriend(
-            '《基督山：归来手札》· 以【' + route.shortName + '】视角重走 1815 复仇罗生门！',
+            '《基督山：归来手札》· 以【' + route.shortName + '】视角重走 1815 命运罗生门！',
             'assets/scenes/' + route.backdrop + '.jpg',
             'route=' + selectedRoute + '&from=share'
           );
@@ -253,6 +318,33 @@
       for (var d = 0; d < Math.min(descLines.length, 3); d++) {
         ctx.fillText(descLines[d], cardX + 88, cardY + 54 + d * 16);
       }
+
+      // CADPA 12+ Age Rating Badge (WeChat Mini Game mandatory visible badge on title screen)
+      var ageX = cardX + cardW - 44;
+      var ageY = cardY + 8;
+      UI.drawRoundRect(ctx, ageX, ageY, 36, 36, 8);
+      ctx.fillStyle = '#1b73c9';
+      ctx.fill();
+      ctx.strokeStyle = '#d4e8ff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 13px Arial, sans-serif';
+      ctx.fillText('12+', ageX + 18, ageY + 14);
+      ctx.font = '600 8px "PingFang SC", sans-serif';
+      ctx.fillText('适龄', ageX + 18, ageY + 28);
+      hits.push({
+        x: ageX - 4,
+        y: ageY - 4,
+        w: 44,
+        h: 44,
+        onTap: function () {
+          audio.playSfx('tap');
+          engine.openModal('age');
+        }
+      });
 
       // Bottom Shelf Panel
       var panelH = 318;
@@ -976,7 +1068,9 @@
         rashomon: '⏳ 1815–1838 罗生门时间轴',
         coffee: '☕ 马赛咖啡馆 · 随心赞赏',
         hint: '🕯 法利亚神父锦囊',
-        favorite: '★ 收藏与添加到我的小游戏'
+        favorite: '★ 收藏与添加到我的小游戏',
+        age: '🛡 CADPA 12+ 适龄提示说明',
+        privacy: '🔒 用户隐私保护指引'
       };
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -984,10 +1078,12 @@
       ctx.font = '700 15.5px "Songti SC", "PingFang SC", serif';
       ctx.fillText(titles[kind] || '', 16, sheetY + 26);
 
-      UI.drawButton(ctx, W - 66, sheetY + 12, 52, 28, '关闭', 'secondary', hits, function () {
-        audio.playSfx('tap');
-        engine.closeModal();
-      }, { radius: 8, fontSize: 11.5 });
+      if (kind !== 'privacy') {
+        UI.drawButton(ctx, W - 66, sheetY + 12, 52, 28, '关闭', 'secondary', hits, function () {
+          audio.playSfx('tap');
+          engine.closeModal();
+        }, { radius: 8, fontSize: 11.5 });
+      }
 
       var bodyTop = sheetY + 54;
 
@@ -1355,27 +1451,6 @@
           bodyTop + 368
         );
       } else if (kind === 'favorite') {
-        // Precise top-right pointer aiming at WeChat's native "···" capsule menu
-        var capX = runtime.capsuleRect ? runtime.capsuleRect.left + runtime.capsuleRect.width * 0.25 : W - 76;
-        var capY = runtime.capsuleRect ? runtime.capsuleRect.bottom + 4 : runtime.safeTop + 2;
-
-        ctx.save();
-        ctx.strokeStyle = '#f4d58d';
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(capX, sheetY - 4);
-        ctx.lineTo(capX, capY + 6);
-        ctx.stroke();
-        // Upward arrowhead pointing to "···"
-        ctx.fillStyle = '#f4d58d';
-        ctx.beginPath();
-        ctx.moveTo(capX, capY);
-        ctx.lineTo(capX - 7, capY + 12);
-        ctx.lineTo(capX + 7, capY + 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
         UI.drawRoundRect(ctx, 18, bodyTop + 12, W - 36, 234, 14);
         ctx.fillStyle = '#f2e6cd';
         ctx.fill();
@@ -1442,9 +1517,91 @@
           },
           { fontSize: 12 }
         );
+      } else if (kind === 'age') {
+        UI.drawRoundRect(ctx, 18, bodyTop + 12, W - 36, 290, 14);
+        ctx.fillStyle = '#f2e6cd';
+        ctx.fill();
+        ctx.strokeStyle = '#a88346';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#2d2013';
+        ctx.font = '500 12.5px "PingFang SC", "Songti SC", sans-serif';
+        var ageLines = UI.wrapText(
+          ctx,
+          '1、本游戏是一款以 19 世纪世界文学名著《基督山伯爵》（公有领域）为背景改编的竖屏互动文字推理游戏，适用于年满 12 周岁及以上的用户，建议未成年人在家长监护下使用游戏产品。\n\n2、本游戏以历史文学叙事、线索连线推理与经典人文抉择为核心玩法，不含血腥、暴力、恐怖或低俗画面，倡导正义、感恩、希望与宽宥的人文价值。\n\n3、本游戏为纯单机剧情体验，不含真实货币付费充值、不含随机抽取付费道具、不含陌生人语音/文字社交聊天功能。',
+          W - 68
+        );
+        for (var al = 0; al < ageLines.length; al++) {
+          ctx.fillText(ageLines[al], 34, bodyTop + 28 + al * 20);
+        }
+
+        UI.drawButton(ctx, 32, bodyTop + 322, W - 64, 42, '查看用户隐私保护指引', 'secondary', hits, function () {
+          audio.playSfx('tap');
+          engine.openModal('privacy');
+        }, { fontSize: 12 });
+
+        UI.drawButton(ctx, 32, bodyTop + 374, W - 64, 44, '我知道了', 'primary', hits, function () {
+          audio.playSfx('tap');
+          engine.closeModal();
+        });
+      } else if (kind === 'privacy') {
+        UI.drawRoundRect(ctx, 18, bodyTop + 12, W - 36, 290, 14);
+        ctx.fillStyle = '#f2e6cd';
+        ctx.fill();
+        ctx.strokeStyle = '#a88346';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#2d2013';
+        ctx.font = '500 12.5px "PingFang SC", "Songti SC", sans-serif';
+        var pvLines = UI.wrapText(
+          ctx,
+          '欢迎来到《基督山：归来手札》！我们高度重视您的个人信息与隐私保护：\n\n1、本小游戏为纯本地离线互动剧，不会收集、上传或共享您的手机号、微信号、通讯录、相册、麦克风或地理位置等任何敏感个人信息。\n\n2、本小游戏仅使用微信本地存储（Storage）保存您的章节进度、密档与结局解锁记录；您可随时删除小游戏清除本地存档。\n\n3、点击“同意并翻开手札”即表示您已阅读并知晓本隐私保护指引。',
+          W - 68
+        );
+        for (var pl = 0; pl < pvLines.length; pl++) {
+          ctx.fillText(pvLines[pl], 34, bodyTop + 28 + pl * 20);
+        }
+
+        UI.drawButton(ctx, 24, bodyTop + 322, W - 48, 44, '同意并翻开手札 →', 'primary', hits, function () {
+          engine.acceptPrivacy();
+        });
+        UI.drawButton(ctx, 24, bodyTop + 378, W - 48, 40, '暂不同意（退出小游戏）', 'secondary', hits, function () {
+          engine.rejectPrivacy();
+        }, { fontSize: 12 });
       }
 
       ctx.restore();
+
+      // Draw top-right capsule arrow OUTSIDE clip rect so it points cleanly to WeChat "···"
+      if (kind === 'favorite') {
+        var capX = runtime.capsuleRect ? runtime.capsuleRect.left + runtime.capsuleRect.width * 0.25 : W - 68;
+        var capY = runtime.capsuleRect ? runtime.capsuleRect.bottom + 4 : runtime.safeTop + 6;
+        ctx.save();
+        ctx.strokeStyle = '#f6db96';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(capX, sheetY - 4);
+        ctx.lineTo(capX, capY + 8);
+        ctx.stroke();
+        ctx.fillStyle = '#f6db96';
+        ctx.beginPath();
+        ctx.moveTo(capX, capY);
+        ctx.lineTo(capX - 8, capY + 13);
+        ctx.lineTo(capX + 8, capY + 13);
+        ctx.closePath();
+        ctx.fill();
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 11.5px "PingFang SC", sans-serif';
+        ctx.fillText('点此处「···」添加收藏', capX - 14, capY + 24);
+        ctx.restore();
+      }
       activeScrollMax = Math.max(0, cursorY + scrollY - bodyBottom + 16);
 
       // Present Evidence Footer CTA inside Clues Drawer
@@ -1506,7 +1663,8 @@
       activeScrollMax = 0;
 
       var scr = engine.getScreen();
-      if (scr === 'title') renderTitle();
+      if (scr === 'splash') renderSplash();
+      else if (scr === 'title') renderTitle();
       else if (scr === 'play') renderPlay();
       else if (scr === 'ending') renderEnding();
 
