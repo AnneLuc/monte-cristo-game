@@ -16,14 +16,14 @@ export const ch6_court: ChapterData = {
       type: 'dialogue',
       scene: 'sc_paris_chamber',
       narration: true,
-      text: '第二与第三枚棋子同步收网。昔日嫉妒你升船长的腾格拉尔，如今是巴黎最贪婪的银行家男爵——他连老船主莫雷尔的求助都不屑一顾，却对你的无尽财富趋之若鹜。',
+      text: '第二与第三枚棋子同步收网。昔日嫉妒你升船长的丹格拉尔，如今是巴黎最贪婪的银行家男爵——他连老船主莫雷尔的求助都不屑一顾，却对你的无尽财富趋之若鹜。',
       sfx: 'chord',
       next: 'c6_01_banter'
     },
     c6_01_banter: {
       id: 'c6_01_banter',
       type: 'dialogue',
-      speaker: '腾格拉尔男爵',
+      speaker: '丹格拉尔男爵',
       character: 'danglars',
       mood: 'triumph',
       text: '（在银行沙龙里志得意满）伯爵阁下，在这个时代，荣誉和感情都是虚的，唯有金融和债券才是真金白银！我押上了半数家产重仓西班牙公债，只要风声一动，我就能翻倍赚进百万！',
@@ -35,7 +35,7 @@ export const ch6_court: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
-      prompt: '【套话布局】腾格拉尔亲口暴露了他的命门——高杠杆西班牙公债。你不动声色地顺势引导：',
+      prompt: '【套话布局】丹格拉尔亲口暴露了他的命门——高杠杆西班牙公债。你不动声色地顺势引导：',
       options: [
         {
           id: 'trap_telegraph',
@@ -78,7 +78,7 @@ export const ch6_court: ChapterData = {
     c6_02: {
       id: 'c6_02',
       type: 'dialogue',
-      speaker: '腾格拉尔男爵',
+      speaker: '丹格拉尔男爵',
       character: 'danglars',
       mood: 'shock',
       text: '（在交易所大厅面无人色）什么？！昨天我刚听信急报亏本抛空百万法郎西班牙公债，今天辟谣说边境根本风平浪静？！是谁在背后暗算我的银行！',
@@ -91,7 +91,7 @@ export const ch6_court: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
-      text: '（优雅步入腾格拉尔银行柜台，轻轻敲响桌面）男爵大人，听说贵行周转吃紧？真不巧，今日我恰好要按约兑付五百万法郎现款。',
+      text: '（优雅步入丹格拉尔银行柜台，轻轻敲响桌面）男爵大人，听说贵行周转吃紧？真不巧，今日我恰好要按约兑付五百万法郎现款。',
       grantClue: 'E09',
       sfx: 'clue',
       next: 'c6_present_bank'
@@ -99,14 +99,14 @@ export const ch6_court: ChapterData = {
     c6_present_bank: {
       id: 'c6_present_bank',
       type: 'present_evidence',
-      speaker: '腾格拉尔男爵',
+      speaker: '丹格拉尔男爵',
       character: 'danglars',
       mood: 'tense',
       statement: '“五百万法郎现金？！伯爵阁下，即便您腰缠万贯，凭什么要求我今天立刻无条件全额兑付？”',
-      prompt: '打开【密档手札】，出示金融铁证彻底抽干腾格拉尔银行的虚假体面！',
+      prompt: '打开【密档手札】，出示金融铁证彻底抽干丹格拉尔银行的虚假体面！',
       hint: '提示：出示【无限制信用证】(E09) 或【虚假西班牙电报】(E08)。',
       expectedClueIds: ['E09', 'E08'],
-      wrongFeedback: '腾格拉尔强撑笑容：“这可不是银行兑付凭证，阁下莫非拿错了文件？”（破绽值 +1）',
+      wrongFeedback: '丹格拉尔强撑笑容：“这可不是银行兑付凭证，阁下莫非拿错了文件？”（破绽值 +1）',
       onSuccessDelta: { truth: 1 },
       successNext: 'c6_04',
       failBadEndId: 'bad_broken_mask'
@@ -115,7 +115,7 @@ export const ch6_court: ChapterData = {
       id: 'c6_04',
       type: 'dialogue',
       narration: true,
-      text: '【无限制信用证】拍在柜台之上！连环亏损叠加巨额挤兑，腾格拉尔的金融帝国瞬间崩塌。他不愿面对破产清算，竟连夜卷走仅剩的慈善公款仓皇逃往意大利——却不知罗马郊外早有另一张网在静候着他。',
+      text: '【无限制信用证】拍在柜台之上！连环亏损叠加巨额挤兑，丹格拉尔的金融帝国瞬间崩塌。他不愿面对破产清算，竟连夜卷走仅剩的慈善公款仓皇逃往意大利——却不知罗马郊外早有另一张网在静候着他。',
       effect: 'gold-flash',
       sfx: 'present_ok',
       next: 'c6_05'

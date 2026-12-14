@@ -21,6 +21,7 @@ interface Props {
   onOpenChapters: () => void;
   onOpenEndings: () => void;
   onOpenCodex: () => void;
+  onOpenRashomon: () => void;
   bgmOn: boolean;
   onToggleBgm: () => void;
 }
@@ -39,6 +40,7 @@ export const TitleScreen: React.FC<Props> = ({
   onOpenChapters,
   onOpenEndings,
   onOpenCodex,
+  onOpenRashomon,
   bgmOn,
   onToggleBgm
 }) => {
@@ -406,18 +408,23 @@ export const TitleScreen: React.FC<Props> = ({
         )}
 
         {/* Secondary navigation */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-          <button className="secondary-btn" onClick={onOpenChapters}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+          <button className="secondary-btn" style={{ padding: '9px 8px', fontSize: 12.5 }} onClick={onOpenChapters}>
             多视角章节 ({unlockedChaptersCount}/{totalChaptersCount})
           </button>
-          <button className="secondary-btn" onClick={onOpenEndings}>
+          <button className="secondary-btn" style={{ padding: '9px 8px', fontSize: 12.5 }} onClick={onOpenEndings}>
             结局图鉴 ({unlockedEndingsCount}/{totalEndingsCount})
           </button>
         </div>
 
-        <button className="secondary-btn" onClick={onOpenCodex}>
-          ⚜ 典藏图鉴（16 人物图谱 · 4 羁绊支线 · 14 成就）
-        </button>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+          <button className="secondary-btn" style={{ padding: '9px 8px', fontSize: 12.5 }} onClick={onOpenRashomon}>
+            ⏳ 罗生门时间轴
+          </button>
+          <button className="secondary-btn" style={{ padding: '9px 8px', fontSize: 12.5 }} onClick={onOpenCodex}>
+            ⚜ 典藏图鉴 · 成就
+          </button>
+        </div>
       </div>
     </div>
   );

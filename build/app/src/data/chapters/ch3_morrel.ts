@@ -57,7 +57,7 @@ export const ch3_morrel: ChapterData = {
         },
         {
           id: 'morrel_ask_enemies',
-          label: '“如今马赛生意难做，当年的旧会计腾格拉尔去巴黎后可曾帮过您？”',
+          label: '“如今马赛生意难做，当年的旧会计丹格拉尔去巴黎后可曾帮过您？”',
           sublabel: '探看世态',
           visitedFlag: 'c3_ask_danglars',
           delta: { iron: 4, truth: 1 },
@@ -96,7 +96,7 @@ export const ch3_morrel: ChapterData = {
       speaker: '皮埃尔·莫雷尔',
       character: 'morrel',
       mood: 'sorrow',
-      text: '（苦笑一声）腾格拉尔如今是巴黎显赫的大银行家了，上月我厚着脸皮写信求他周转十万法郎，他连一封回信都没让人写……世态炎凉啊。',
+      text: '（苦笑一声）丹格拉尔如今是巴黎显赫的大银行家了，上月我厚着脸皮写信求他周转十万法郎，他连一封回信都没让人写……世态炎凉啊。',
       next: 'c3_choice_visit'
     },
     c3_03_c: {

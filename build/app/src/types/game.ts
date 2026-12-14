@@ -191,9 +191,12 @@ export type StoryNode =
       id: string;
       type: 'dialogue';
       scene?: SceneId;
+      locationLabel?: string;
       speaker?: string;
       character?: CharacterId;
       mood?: Mood;
+      secondaryCharacter?: CharacterId;
+      secondaryMood?: Mood;
       text: string;
       narration?: boolean;
       effect?: EffectType;
@@ -211,12 +214,14 @@ export type StoryNode =
       quote: string;
       subtitle: string;
       scene?: SceneId;
+      locationLabel?: string;
       next: string;
     }
   | {
       id: string;
       type: 'prop';
       scene?: SceneId;
+      locationLabel?: string;
       prop: PropConfig;
       grantClue?: string;
       setFlag?: string;
@@ -228,6 +233,7 @@ export type StoryNode =
       id: string;
       type: 'minigame';
       scene?: SceneId;
+      locationLabel?: string;
       config: MinigameConfig;
       grantClue?: string;
       setFlag?: string;
@@ -238,6 +244,7 @@ export type StoryNode =
       id: string;
       type: 'paris_board';
       scene?: SceneId;
+      locationLabel?: string;
       title: string;
       subtitle: string;
       turns: number;
@@ -247,9 +254,12 @@ export type StoryNode =
       id: string;
       type: 'choice';
       scene?: SceneId;
+      locationLabel?: string;
       speaker?: string;
       character?: CharacterId;
       mood?: Mood;
+      secondaryCharacter?: CharacterId;
+      secondaryMood?: Mood;
       prompt: string;
       timedSeconds?: number;
       defaultOptionIndex?: number;
@@ -261,9 +271,12 @@ export type StoryNode =
       id: string;
       type: 'present_evidence';
       scene?: SceneId;
+      locationLabel?: string;
       speaker: string;
       character: CharacterId;
       mood?: Mood;
+      secondaryCharacter?: CharacterId;
+      secondaryMood?: Mood;
       statement: string;
       prompt: string;
       hint: string;
@@ -326,6 +339,7 @@ export interface ChapterData {
   roman: string;
   title: string;
   datePlace: string;
+  locationLabel?: string;
   summary: string;
   defaultScene: SceneId;
   defaultIdentity: IdentityId;
@@ -438,12 +452,15 @@ export type EndingId =
   | 'end_mer_marseille_lantern'
   | 'end_mer_dawn_reconcile'
   | 'end_mer_gilded_cage'
+  | 'bad_mer_duel_dawn'
   | 'end_vil_confession'
   | 'end_vil_court_collapse'
   | 'end_vil_cold_escape'
+  | 'bad_vil_silent_scandal'
   | 'end_dan_catacomb_epiphany'
   | 'end_dan_golden_ruin'
   | 'end_dan_early_retreat'
+  | 'bad_dan_bank_run'
   | 'end_convergence_symphony';
 
 export interface EndingMeta {

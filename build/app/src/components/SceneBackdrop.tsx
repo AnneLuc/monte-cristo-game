@@ -4,6 +4,7 @@ import { SceneId } from '../types/game';
 
 interface Props {
   scene: SceneId;
+  locationLabel?: string;
   hideLocationStamp?: boolean;
 }
 
@@ -98,7 +99,11 @@ const SCENE_STYLES: Record<
   }
 };
 
-export const SceneBackdrop: React.FC<Props> = ({ scene, hideLocationStamp = false }) => {
+export const SceneBackdrop: React.FC<Props> = ({
+  scene,
+  locationLabel,
+  hideLocationStamp = false
+}) => {
   const cfg = SCENE_STYLES[scene];
   const [imgAvailable, setImgAvailable] = useState(INSTALLED_SCENES.has(scene));
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -320,24 +325,30 @@ export const SceneBackdrop: React.FC<Props> = ({ scene, hideLocationStamp = fals
         }}
       />
 
-      {/* Subtle corner location stamp */}
+      {/* Subtle top-left safe-zone location stamp (0 overlap with center or dual portraits) */}
       {!hideLocationStamp && (
         <div
           style={{
             position: 'absolute',
-            top: 96,
-            right: 12,
-            fontSize: 10,
-            letterSpacing: '0.12em',
-            color: 'rgba(240, 217, 168, 0.7)',
+            top: 10,
+            left: 12,
+            maxWidth: 'calc(100% - 24px)',
+            fontSize: 10.5,
+            letterSpacing: '0.1em',
+            color: 'rgba(245, 226, 184, 0.88)',
             fontFamily: 'var(--font-serif)',
-            background: 'rgba(8, 12, 22, 0.52)',
-            padding: '3px 8px',
-            borderRadius: 6,
-            border: '1px solid rgba(212, 175, 106, 0.26)'
+            background: 'rgba(8, 12, 22, 0.6)',
+            backdropFilter: 'blur(5px)',
+            padding: '3px 9px',
+            borderRadius: 999,
+            border: '1px solid rgba(212, 175, 106, 0.32)',
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            zIndex: 6
           }}
         >
-          {cfg.label}
+          ✦ {locationLabel ?? cfg.label}
         </div>
       )}
     </div>

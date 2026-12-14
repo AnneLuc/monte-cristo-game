@@ -147,7 +147,7 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
   },
   danglars: {
     id: 'danglars',
-    name: '腾格拉尔男爵',
+    name: '丹格拉尔男爵',
     role: '巴黎银行家',
     monogram: 'D',
     accentColor: '#C9974A',

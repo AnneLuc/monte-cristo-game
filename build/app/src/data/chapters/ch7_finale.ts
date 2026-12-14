@@ -16,14 +16,14 @@ export const ch7_finale: ChapterData = {
       type: 'dialogue',
       scene: 'sc_roman_catacomb',
       narration: true,
-      text: '罗马郊外的古老地下石室，火把摇曳。携慈善公款潜逃的腾格拉尔落入了你的意大利旧交手中，被困石室多日，已被饥饿折磨得形销骨立。',
+      text: '罗马郊外的古老地下石室，火把摇曳。携慈善公款潜逃的丹格拉尔落入了你的意大利旧交手中，被困石室多日，已被饥饿折磨得形销骨立。',
       sfx: 'chord',
       next: 'c7_02'
     },
     c7_02: {
       id: 'c7_02',
       type: 'dialogue',
-      speaker: '腾格拉尔男爵',
+      speaker: '丹格拉尔男爵',
       character: 'danglars',
       mood: 'sorrow',
       text: '（颤抖着伸出干枯的手）水……给我一口面包吧……我什么都签！一只烤鸡十万法郎，一杯清水五万法郎……我抢来的五百万法郎全掏空了，求求你们别让我像乞丐一样饿死！',
@@ -39,7 +39,7 @@ export const ch7_finale: ChapterData = {
       options: [
         {
           id: 'c7_ask_father',
-          label: '“腾格拉尔，你现在总算体会到，当年马赛阁楼里一位白发老人活活挨饿的滋味了吗？”',
+          label: '“丹格拉尔，你现在总算体会到，当年马赛阁楼里一位白发老人活活挨饿的滋味了吗？”',
           sublabel: '追问良心',
           delta: { truth: 1 },
           next: 'c7_03'
@@ -66,6 +66,8 @@ export const ch7_finale: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
       text: '（摘下宽檐礼帽，火光照亮那双穿越二十三载风雪的眼眸）抬头看看我吧，昔日“法老号”的会计先生。',
       effect: 'flash',
       next: 'c7_04'
@@ -73,9 +75,11 @@ export const ch7_finale: ChapterData = {
     c7_04: {
       id: 'c7_04',
       type: 'dialogue',
-      speaker: '腾格拉尔男爵',
+      speaker: '丹格拉尔男爵',
       character: 'danglars',
       mood: 'shock',
+      secondaryCharacter: 'count',
+      secondaryMood: 'cold',
       text: '（猛然抬头，双目圆睁，惊骇得几乎失声）你……你是——爱德蒙·唐泰斯！！饶命……我错了，当年是我鬼迷心窍写下那封告密信，我把所有不义之财全还出来，求你饶我一命！',
       effect: 'shake',
       sfx: 'thunder',
@@ -84,7 +88,7 @@ export const ch7_finale: ChapterData = {
     c7_final_choice: {
       id: 'c7_final_choice',
       type: 'choice',
-      speaker: '腾格拉尔男爵',
+      speaker: '丹格拉尔男爵',
       character: 'danglars',
       mood: 'sorrow',
       prompt: '【终局抉择】最后一位旧案元凶已交出全部赃款、瘫跪在你脚下。你决定如何为这场二十三年的棋局画下句号？',
@@ -120,7 +124,7 @@ export const ch7_finale: ChapterData = {
       id: 'c7_05_pardon',
       type: 'dialogue',
       narration: true,
-      text: '你挥手放走了身无分文、满头白发的腾格拉尔，并将追回的慈善公款匿名归还巴黎。走出石室的刹那，罗马清冷的晨风拂过面颊，你心中压了二十三年的巨石第一次真正松动了。',
+      text: '你挥手放走了身无分文、满头白发的丹格拉尔，并将追回的慈善公款匿名归还巴黎。走出石室的刹那，罗马清冷的晨风拂过面颊，你心中压了二十三年的巨石第一次真正松动了。',
       next: 'c7_06'
     },
     c7_05_harsh: {

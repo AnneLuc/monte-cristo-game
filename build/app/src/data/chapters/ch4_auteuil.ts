@@ -100,7 +100,7 @@ export const ch4_auteuil: ChapterData = {
       speaker: '贝尔图乔',
       character: 'bertuccio',
       mood: 'tense',
-      text: '伯爵大人，请恕老奴失态……二十多年前的一个深夜，我曾亲眼看见检察官维尔福与腾格拉尔夫人密会于此，随后维尔福在这棵树下亲手埋下一只装着新生男婴的铁匣！孩子被我挖出救活，如今就叫贝尼代托！',
+      text: '伯爵大人，请恕老奴失态……二十多年前的一个深夜，我曾亲眼看见检察官维尔福与丹格拉尔夫人密会于此，随后维尔福在这棵树下亲手埋下一只装着新生男婴的铁匣！孩子被我挖出救活，如今就叫贝尼代托！',
       next: 'c4_06'
     },
     c4_06: {
@@ -109,7 +109,7 @@ export const ch4_auteuil: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'triumph',
-      text: '（接过管家保存的带纹章襁褓残片，唇角勾起冷峻弧度）原来庄严铁面的国王首席检察官，藏着这样见不得光的旧案。贝尔图乔，擦亮水晶吊灯——今晚，把维尔福、腾格拉尔夫人和莫尔塞夫全请来赴宴。',
+      text: '（接过管家保存的带纹章襁褓残片，唇角勾起冷峻弧度）原来庄严铁面的国王首席检察官，藏着这样见不得光的旧案。贝尔图乔，擦亮水晶吊灯——今晚，把维尔福、丹格拉尔夫人和莫尔塞夫全请来赴宴。',
       grantClue: 'E06',
       sfx: 'clue',
       next: 'c4_07'
@@ -118,7 +118,7 @@ export const ch4_auteuil: ChapterData = {
       id: 'c4_07',
       type: 'dialogue',
       narration: true,
-      text: '暮色四合，欧特伊庄园华灯初上。宾客谈笑风生间，你故意引领众人步入花园角落那棵老树旁——维尔福与腾格拉尔夫人的脸色同时变得僵硬无比。',
+      text: '暮色四合，欧特伊庄园华灯初上。宾客谈笑风生间，你故意引领众人步入花园角落那棵老树旁——维尔福与丹格拉尔夫人的脸色同时变得僵硬无比。',
       next: 'c4_08'
     },
     c4_08: {
@@ -183,7 +183,7 @@ export const ch4_auteuil: ChapterData = {
       speaker: '热拉尔·德·维尔福',
       character: 'villefort',
       mood: 'shock',
-      text: '（酒杯猛然一晃，深红酒液洒在袖口，腾格拉尔夫人险些晕厥）这……这绝不可能！晚宴过于闷热，请容我先告退！',
+      text: '（酒杯猛然一晃，深红酒液洒在袖口，丹格拉尔夫人险些晕厥）这……这绝不可能！晚宴过于闷热，请容我先告退！',
       effect: 'shake',
       next: 'c4_timed_pressure'
     },
@@ -213,7 +213,7 @@ export const ch4_auteuil: ChapterData = {
         },
         {
           id: 'auteuil_lady',
-          label: '温和搀扶受惊的腾格拉尔夫人，故意低语：“夫人，有些旧事连泥土都盖不住。”',
+          label: '温和搀扶受惊的丹格拉尔夫人，故意低语：“夫人，有些旧事连泥土都盖不住。”',
           sublabel: '离间攻心',
           delta: { truth: 1, iron: 6 },
           next: 'c4_11'
@@ -247,7 +247,7 @@ export const ch4_auteuil: ChapterData = {
       type: 'paris_board',
       scene: 'sc_auteuil_garden',
       title: '巴黎暗局 · 三大势力棋盘',
-      subtitle: '你有 4 次暗棋行动机会，自由调配法郎筹码与盟友，动摇莫尔塞夫、腾格拉尔与维尔福防线！',
+      subtitle: '你有 4 次暗棋行动机会，自由调配法郎筹码与盟友，动摇莫尔塞夫、丹格拉尔与维尔福防线！',
       turns: 4,
       next: 'c4_end'
     },

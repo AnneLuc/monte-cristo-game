@@ -290,7 +290,7 @@ export const ch2_escape: ChapterData = {
       character: 'caderousse',
       mood: 'shock',
       unlockAchievement: 'ach_thousand_faces',
-      text: '神父大人，您手里的钻石真是可怜的唐泰斯临终托付的？！天呐……当年在拉雷塞尔酒馆，我喝高了没拦住腾格拉尔和费尔南，我心里也一直愧疚啊！',
+      text: '神父大人，您手里的钻石真是可怜的唐泰斯临终托付的？！天呐……当年在拉雷塞尔酒馆，我喝高了没拦住丹格拉尔和费尔南，我心里也一直愧疚啊！',
       next: 'c2_choice_probe_cade'
     },
     c2_switch_sinbad: {
@@ -334,7 +334,7 @@ export const ch2_escape: ChapterData = {
       speaker: '卡德鲁斯',
       character: 'caderousse',
       mood: 'shock',
-      text: '（你掀开帽檐的刹那，卡德鲁斯吓得打翻酒壶跌坐在地）鬼、鬼啊！！爱德蒙·唐泰斯……你不是死在伊夫堡了吗？！别杀我，当年是腾格拉尔和费尔南干的，我全都招！（虽然逼出了实话，但你的行踪已留下暴露风险）',
+      text: '（你掀开帽檐的刹那，卡德鲁斯吓得打翻酒壶跌坐在地）鬼、鬼啊！！爱德蒙·唐泰斯……你不是死在伊夫堡了吗？！别杀我，当年是丹格拉尔和费尔南干的，我全都招！（虽然逼出了实话，但你的行踪已留下暴露风险）',
       effect: 'shake',
       sfx: 'present_fail',
       next: 'c2_choice_probe_cade'
@@ -366,7 +366,7 @@ export const ch2_escape: ChapterData = {
         },
         {
           id: 'probe_conspirators',
-          label: '“拉雷塞尔酒馆那晚，腾格拉尔和费尔南究竟是怎么写信陷害他的？”',
+          label: '“拉雷塞尔酒馆那晚，丹格拉尔和费尔南究竟是怎么写信陷害他的？”',
           sublabel: '追问酒馆共谋细节',
           visitedFlag: 'c2_ask_tavern',
           delta: { truth: 1, iron: 3 },
@@ -414,7 +414,7 @@ export const ch2_escape: ChapterData = {
       speaker: '卡德鲁斯',
       character: 'caderousse',
       mood: 'tense',
-      text: '那天腾格拉尔故意把我灌得半醉，自己拿左手歪歪扭扭写下那封告密信，还假惺惺说只是开玩笑把信揉了扔在地上——谁知费尔南转身就把纸团捡起来，趁夜塞进了检察署的邮筒！我当时怕惹祸上身，就没敢声张……',
+      text: '那天丹格拉尔故意把我灌得半醉，自己拿左手歪歪扭扭写下那封告密信，还假惺惺说只是开玩笑把信揉了扔在地上——谁知费尔南转身就把纸团捡起来，趁夜塞进了检察署的邮筒！我当时怕惹祸上身，就没敢声张……',
       next: 'c2_choice_probe_cade'
     },
     c2_08_where: {
@@ -423,7 +423,7 @@ export const ch2_escape: ChapterData = {
       speaker: '卡德鲁斯',
       character: 'caderousse',
       mood: 'tense',
-      text: '那三个家伙如今全飞黄腾达了！费尔南靠希腊“战功”当了莫尔塞夫伯爵；腾格拉尔摇身成了巴黎大银行家男爵；维尔福高升为国王首席检察官！偏偏唯一帮过唐泰斯的莫雷尔商行连年遭海难，眼看就要破产了……',
+      text: '那三个家伙如今全飞黄腾达了！费尔南靠希腊“战功”当了莫尔塞夫伯爵；丹格拉尔摇身成了巴黎大银行家男爵；维尔福高升为国王首席检察官！偏偏唯一帮过唐泰斯的莫雷尔商行连年遭海难，眼看就要破产了……',
       next: 'c2_choice_probe_cade'
     },
     c2_choice_cade: {

@@ -207,8 +207,8 @@ export const ch1_chateau_if: ChapterData = {
       speaker: '法利亚神父',
       character: 'faria',
       mood: 'tense',
-      statement: '“第一证：谁在船上对你当船长耿耿于怀、又擅长文书账簿？出示那件能揭露腾格拉尔伪装执笔的证物！”',
-      prompt: '打开底部【密档手札】，出示指认腾格拉尔的笔迹证物',
+      statement: '“第一证：谁在船上对你当船长耿耿于怀、又擅长文书账簿？出示那件能揭露丹格拉尔伪装执笔的证物！”',
+      prompt: '打开底部【密档手札】，出示指认丹格拉尔的笔迹证物',
       hint: '提示：查看带有“左手斜体字与文书习惯”记录的密档。',
       expectedClueIds: ['E01'],
       wrongFeedback: '法利亚摇头：“再想想，能暴露执笔人‘会计身份与左手斜体笔迹’的是哪一件？”',
@@ -221,7 +221,7 @@ export const ch1_chateau_if: ChapterData = {
       speaker: '法利亚神父',
       character: 'faria',
       mood: 'triumph',
-      text: '环环相扣！腾格拉尔嫉妒你升船长，用左手起草密信；费尔南觊觎你的未婚妻，亲手把信投入邮筒；卡德鲁斯则在酒馆里怯懦缄口！',
+      text: '环环相扣！丹格拉尔嫉妒你升船长，用左手起草密信；费尔南觊觎你的未婚妻，亲手把信投入邮筒；卡德鲁斯则在酒馆里怯懦缄口！',
       effect: 'gold-flash',
       next: 'c1_present_2'
     },
@@ -258,7 +258,7 @@ export const ch1_chateau_if: ChapterData = {
         title: '1815 马赛旧案 · 复盘连线板',
         subtitle: '凶手已全部水落石出！将四名涉案人物与各自罪行连线刻入密档手札',
         pairs: [
-          { leftId: 'p_danglars', leftLabel: '会计 · 腾格拉尔', rightId: 'r_letter', rightLabel: '嫉妒升船长，左手起草匿名告密信' },
+          { leftId: 'p_danglars', leftLabel: '会计 · 丹格拉尔', rightId: 'r_letter', rightLabel: '嫉妒升船长，左手起草匿名告密信' },
           { leftId: 'p_fernand', leftLabel: '渔夫 · 费尔南', rightId: 'r_love', rightLabel: '觊觎梅塞苔丝，深夜投递举报信' },
           { leftId: 'p_villefort', leftLabel: '检察官 · 维尔福', rightId: 'r_career', rightLabel: '为掩盖父子隐秘与保仕途私自灭口' },
           { leftId: 'p_cade', leftLabel: '邻居 · 卡德鲁斯', rightId: 'r_silence', rightLabel: '醉酒目睹密谋全过程却怯懦缄口' }

@@ -44,7 +44,7 @@ export const ch5_peers: ChapterData = {
         },
         {
           id: 'st_danglars_bait',
-          label: '故意让贪利的腾格拉尔暗中核查雅尼纳账目，借刀把丑闻捅向报界',
+          label: '故意让贪利的丹格拉尔暗中核查雅尼纳账目，借刀把丑闻捅向报界',
           sublabel: '驱虎吞狼',
           delta: { iron: 8, truth: 1 },
           next: 'c5_prop_news'
@@ -137,6 +137,8 @@ export const ch5_peers: ChapterData = {
       speaker: '海黛',
       character: 'haydee',
       mood: 'tense',
+      secondaryCharacter: 'fernand',
+      secondaryMood: 'shock',
       text: '（身披素白长纱步入大厅，目光清澈而凛冽）诸位大人，我便是阿里帕夏之女海黛！这份盖有印信的密约字字属实——我亲眼看见此人交出要塞，又亲眼见他收下金银、将我与母亲推入深渊！',
       effect: 'gold-flash',
       sfx: 'present_ok',
@@ -148,6 +150,8 @@ export const ch5_peers: ChapterData = {
       speaker: '费尔南 · 莫尔塞夫伯爵',
       character: 'fernand',
       mood: 'shock',
+      secondaryCharacter: 'haydee',
+      secondaryMood: 'tense',
       text: '（如遭雷击般踉跄后退，胸前荣誉勋章颤抖作响）不……不可能……你明明……你们全都在算计我！',
       effect: 'shake',
       sfx: 'thunder',
@@ -184,6 +188,8 @@ export const ch5_peers: ChapterData = {
       speaker: '梅塞苔丝',
       character: 'mercedes',
       mood: 'sorrow',
+      secondaryCharacter: 'count',
+      secondaryMood: 'cold',
       text: '爱德蒙……从你在莫尔塞夫府拒绝那串葡萄起，我就彻底认出了你。当年是我怯懦，误信你死在狱中才嫁给费尔南……你要清算旧账我无话可说，可阿尔贝对二十三年前的事一无所知，求你饶过我的孩子！',
       next: 'c5_08'
     },
@@ -193,6 +199,8 @@ export const ch5_peers: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'tense',
+      secondaryCharacter: 'mercedes',
+      secondaryMood: 'sorrow',
       text: '（指尖微微颤抖，声音低哑）梅塞苔丝……二十三年来，我从未失手过一枪。若是明日我不开枪，倒下的就是我自己——你是要我用命去换你儿子的命吗？',
       next: 'c5_choice_mercedes'
     },

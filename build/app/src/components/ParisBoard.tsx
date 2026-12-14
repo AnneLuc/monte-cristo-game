@@ -46,7 +46,7 @@ const SCHEMES: SchemeCard[] = [
     ally: '舆论暗棋',
     cost: 400000,
     desc: '匿名提供雅尼纳档案副本，引发巴黎政坛舆论地震，同时惊动债券市场。',
-    effectText: '莫尔塞夫防线 -45% · 腾格拉尔联动 -15%',
+    effectText: '莫尔塞夫防线 -45% · 丹格拉尔联动 -15%',
     apply: (h) => ({
       houses: {
         ...h,
@@ -79,7 +79,7 @@ const SCHEMES: SchemeCard[] = [
     ally: '金融奇袭',
     cost: 600000,
     desc: '在蒙勒里信号塔安插内线，随时可发出足以颠覆西班牙公债的改写急报。',
-    effectText: '腾格拉尔防线 -55% · 维尔福警觉受牵制 -15%',
+    effectText: '丹格拉尔防线 -55% · 维尔福警觉受牵制 -15%',
     apply: (h) => ({
       houses: {
         ...h,
@@ -89,20 +89,20 @@ const SCHEMES: SchemeCard[] = [
       iron: 6,
       truth: 1,
       flag: 'board_telegraph_ready',
-      feedback: '信号塔电报员收下了金袋——腾格拉尔最信赖的金融命门已落入你的掌心！'
+      feedback: '信号塔电报员收下了金袋——丹格拉尔最信赖的金融命门已落入你的掌心！'
     })
   },
   {
     id: 'sch_credit_run',
-    name: '试探腾格拉尔银行现金底仓',
+    name: '试探丹格拉尔银行现金底仓',
     ally: '威尔莫勋爵',
     cost: 500000,
     desc: '以无限额信用证预先提取大额现款，并联合罗马银行制造挤兑恐慌。',
-    effectText: '腾格拉尔防线 -45% · 强化破局威慑',
+    effectText: '丹格拉尔防线 -45% · 强化破局威慑',
     apply: (h) => ({
       houses: { ...h, danglars: Math.max(0, h.danglars - 45) },
       iron: 8,
-      feedback: '腾格拉尔银行柜台现金告急，男爵被迫四处拆借高息短债！'
+      feedback: '丹格拉尔银行柜台现金告急，男爵被迫四处拆借高息短债！'
     })
   },
   {
@@ -227,7 +227,7 @@ export const ParisBoard: React.FC<Props> = ({
 
   const houseCards = [
     { key: 'morcerf', name: '莫尔塞夫府', label: '荣誉防线', img: './assets/portraits/fernand.jpg', val: houses.morcerf, color: '#d46a6a' },
-    { key: 'danglars', name: '腾格拉尔行', label: '资金防线', img: './assets/portraits/danglars.jpg', val: houses.danglars, color: '#e0a85c' },
+    { key: 'danglars', name: '丹格拉尔行', label: '资金防线', img: './assets/portraits/danglars.jpg', val: houses.danglars, color: '#e0a85c' },
     { key: 'villefort', name: '维尔福署', label: '司法防线', img: './assets/portraits/villefort.jpg', val: houses.villefort, color: '#7ea3cc' }
   ];
 

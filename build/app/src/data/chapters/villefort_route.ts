@@ -7,6 +7,7 @@ export const vil_ch1: ChapterData = {
   roman: 'V · I',
   title: '维尔福 · 第一幕：马赛审讯室的火漆',
   datePlace: '1815 年 2 月 28 日深夜 · 马赛代理检察官署',
+  locationLabel: '马赛 · 代理检察官署审讯室',
   summary: '【罗生门镜像】本以为只是一桩寻常的匿名举报案，直到你拆开厄尔巴岛来信，看见收件人竟写着自己亲生父亲的名字。',
   defaultScene: 'sc_villefort_office',
   defaultIdentity: 'villefort',
@@ -26,6 +27,8 @@ export const vil_ch1: ChapterData = {
       speaker: '爱德蒙·唐泰斯',
       character: 'dantes',
       mood: 'warm',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'neutral',
       text: '“检察官大人，我真的是清白的！老船长临终前托我在厄尔巴岛转交一封信，元帅又交给我一封带去巴黎的回信。信还在我衣袋里，您看过就能还我清白！”',
       next: 'v1_03'
     },
@@ -137,6 +140,7 @@ export const vil_ch2: ChapterData = {
   roman: 'V · II',
   title: '维尔福 · 第二幕：欧特伊的暗夜铁匣与新客',
   datePlace: '1838 年春 · 巴黎郊外欧特伊花园',
+  locationLabel: '巴黎郊外 · 欧特伊老宅花园',
   summary: '二十三年后，你已高居巴黎首席检察官之位。偏偏一位神秘东方伯爵买下了你最想遗忘的欧特伊老宅，并邀你赴宴！',
   defaultScene: 'sc_auteuil_garden',
   defaultIdentity: 'villefort',
@@ -177,6 +181,8 @@ export const vil_ch2: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'shock',
       text: '宴席正酣，高踞主位的基督山伯爵举起银杯，目光似笑非笑地落在你苍白的脸上：“诸位，听说这栋老宅曾藏着一段惊心动魄的往事——甚至有人亲眼见过，某位体面的绅士在雨夜抱着铁匣走下花园石阶。”',
       effect: 'flash',
       next: 'v2_04'
@@ -262,6 +268,76 @@ export const vil_ch2: ChapterData = {
     },
     v2_07: {
       id: 'v2_07',
+      type: 'choice',
+      speaker: '贝尔图乔',
+      character: 'bertuccio',
+      mood: 'tense',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'cold',
+      prompt: '散席后你在走廊截住了面色异样的科西嘉管家贝尔图乔。趁着夜色无人，你要趁机盘问哪些关键细节？',
+      isMultiInquiry: true,
+      options: [
+        {
+          id: 'v2_q_tree',
+          label: '“方才伯爵提到栗子树下新翻的土，你为何失手险些摔碎酒壶？”',
+          visitedFlag: 'v2_asked_tree',
+          delta: { iron: 6, truth: 1 },
+          next: 'v2_rep_tree'
+        },
+        {
+          id: 'v2_q_master',
+          label: '“你的主人基督山伯爵究竟是什么来历？他来巴黎前去过马赛吗？”',
+          visitedFlag: 'v2_asked_master',
+          delta: { truth: 1 },
+          next: 'v2_rep_master'
+        },
+        {
+          id: 'v2_q_child',
+          label: '“二十年前那夜若真有铁匣……里面的东西后来去了何处？”',
+          visitedFlag: 'v2_asked_child',
+          delta: { mercy: 6, truth: 1 },
+          next: 'v2_rep_child'
+        },
+        {
+          id: 'v2_q_leave',
+          label: '不再打草惊蛇，登上马车火速返回巴黎检察官署',
+          requireAnyFlag: ['v2_asked_tree', 'v2_asked_master', 'v2_asked_child'],
+          isExitOption: true,
+          next: 'v2_08'
+        }
+      ]
+    },
+    v2_rep_tree: {
+      id: 'v2_rep_tree',
+      type: 'dialogue',
+      speaker: '贝尔图乔',
+      character: 'bertuccio',
+      mood: 'cold',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'tense',
+      text: '贝尔图乔垂下眼帘，语气恭敬却暗藏锋芒：“大人多虑了，小人只是想起当年在这座园子里见过一个以为自己活埋了秘密的人——谁料命运比泥土更浅呢。”',
+      next: 'v2_07'
+    },
+    v2_rep_master: {
+      id: 'v2_rep_master',
+      type: 'dialogue',
+      speaker: '贝尔图乔',
+      character: 'bertuccio',
+      mood: 'neutral',
+      text: '“老爷足迹遍布地中海与罗马。至于马赛……老爷从不提起那座港口，可书房里偏偏挂着一张 1815 年的旧海图。”',
+      next: 'v2_07'
+    },
+    v2_rep_child: {
+      id: 'v2_rep_child',
+      type: 'dialogue',
+      speaker: '贝尔图乔',
+      character: 'bertuccio',
+      mood: 'shock',
+      text: '老管家嘴角浮起一丝苍凉的弧度：“铁匣里原本不该装活人，大人。如今那孩子已经长成大人，而且——很快就会站在全巴黎最明亮的灯光下。”',
+      next: 'v2_07'
+    },
+    v2_08: {
+      id: 'v2_08',
       type: 'dialogue',
       narration: true,
       text: '返程马车碾过巴黎寂静的石板路。你第一次清楚地意识到：那个叫基督山伯爵的东方人，绝不是寻常豪客——他手里攥着一把足以剖开你半生体面的手术刀。',
@@ -284,6 +360,7 @@ export const vil_ch3: ChapterData = {
   roman: 'V · III',
   title: '维尔福 · 第三幕：宅邸暗潮与卡瓦尔坎蒂案',
   datePlace: '1838 年夏 · 巴黎圣奥诺雷街维尔福公馆',
+  locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
   summary: '外患未平，内忧骤起。老父诺瓦蒂埃突然改立遗嘱，女儿瓦朗蒂娜深陷遗产风波，而司法卷宗里又冒出一个令你心惊的名字。',
   defaultScene: 'sc_villefort_office',
   defaultIdentity: 'villefort',
@@ -373,7 +450,27 @@ export const vil_ch3: ChapterData = {
         ]
       },
       delta: { truth: 1 },
-      next: 'v3_05'
+      next: 'v3_04_present'
+    },
+    v3_04_present: {
+      id: 'v3_04_present',
+      type: 'present_evidence',
+      scene: 'sc_villefort_office',
+      locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
+      speaker: '瓦朗蒂娜',
+      character: 'valentine',
+      mood: 'sorrow',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'tense',
+      statement: '“父亲，管家和佣人都说家里只是季节时疫，可为何每次风波都恰好发生在我即将继承遗产之时？”',
+      prompt: '翻开检方密卷，出示直指宅邸遗产暗潮与神秘人暗中守护的核心凭据！',
+      hint: '找出一份记录圣梅朗遗产变更与家庭医生异常备忘的府邸公证卷宗。',
+      expectedClueIds: ['V03'],
+      wrongFeedback: '这份卷宗涉及的是外部旧案，无法直接锁定宅邸内部的遗产暗潮，请重新核对！',
+      onSuccessDelta: { mercy: 8, truth: 1 },
+      onSuccessFlag: 'vil_pinpointed_house_danger',
+      successNext: 'v3_05',
+      failBadEndId: 'bad_vil_silent_scandal'
     },
     v3_05: {
       id: 'v3_05',
@@ -442,6 +539,7 @@ export const vil_ch4: ChapterData = {
   roman: 'V · IV',
   title: '维尔福 · 第四幕：重罪法庭与法袍抉择',
   datePlace: '1838 年秋 · 巴黎重罪法庭前夜与开庭日',
+  locationLabel: '巴黎 · 司法宫重罪法庭',
   summary: '被告贝尼代托的审前密录送抵案头，欧特伊与 1815 年的双重旧案即将同时引爆。黎明之前，你要如何脱下或守住这身法袍？',
   defaultScene: 'sc_paris_chamber',
   defaultIdentity: 'villefort',
@@ -538,6 +636,8 @@ export const vil_ch4: ChapterData = {
       speaker: '贝尼代托',
       character: 'benedetto',
       mood: 'triumph',
+      secondaryCharacter: 'villefort',
+      secondaryMood: 'shock',
       effect: 'shake',
       sfx: 'chord',
       text: '十点整，重罪法庭鸦雀无声。当贝尼代托高举欧特伊襁褓残片、响亮地念出“热拉尔·德·维尔福”那一刻，整座大厅瞬间炸裂。你的声音卡在喉间，红黑法袍从颤抖的双肩滑落在地。',

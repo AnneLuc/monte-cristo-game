@@ -49,7 +49,8 @@ export const ROUTES: Record<RouteId, RouteMeta> = {
     endingIds: [
       'end_mer_marseille_lantern',
       'end_mer_dawn_reconcile',
-      'end_mer_gilded_cage'
+      'end_mer_gilded_cage',
+      'bad_mer_duel_dawn'
     ],
     clueIds: ['M01', 'M02', 'M03', 'M04']
   },
@@ -74,13 +75,14 @@ export const ROUTES: Record<RouteId, RouteMeta> = {
     endingIds: [
       'end_vil_confession',
       'end_vil_court_collapse',
-      'end_vil_cold_escape'
+      'end_vil_cold_escape',
+      'bad_vil_silent_scandal'
     ],
     clueIds: ['V01', 'V02', 'V03', 'V04']
   },
   danglars: {
     id: 'danglars',
-    name: '丹格拉尔 / 腾格拉尔',
+    name: '丹格拉尔男爵',
     shortName: '丹格拉尔',
     title: '金权与崩盘线',
     tagline: '六百万法郎的盛宴，一只烤鸡的终局',
@@ -99,7 +101,8 @@ export const ROUTES: Record<RouteId, RouteMeta> = {
     endingIds: [
       'end_dan_catacomb_epiphany',
       'end_dan_golden_ruin',
-      'end_dan_early_retreat'
+      'end_dan_early_retreat',
+      'bad_dan_bank_run'
     ],
     clueIds: ['D01', 'D02', 'D03', 'D04'],
     defaultFrancs: 6000000

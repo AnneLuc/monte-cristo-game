@@ -13,6 +13,7 @@ import { IdentityOverlay } from './components/IdentityOverlay';
 import { MinigameOverlay } from './components/MinigameOverlay';
 import { ParisBoard } from './components/ParisBoard';
 import { PropModal } from './components/PropModal';
+import { RashomonModal } from './components/RashomonModal';
 import { SceneBackdrop } from './components/SceneBackdrop';
 import { TitleScreen } from './components/TitleScreen';
 import { ACHIEVEMENT_MAP } from './data/achievements';
@@ -28,6 +29,7 @@ export default function App() {
   const [logOpen, setLogOpen] = useState(false);
   const [galleryMode, setGalleryMode] = useState<'chapters' | 'endings' | null>(null);
   const [codexTab, setCodexTab] = useState<'characters' | 'sides' | 'achievements' | null>(null);
+  const [rashomonOpen, setRashomonOpen] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
   const [sfxMuted, setSfxMuted] = useState(false);
   const [bgmOn, setBgmOn] = useState(true);
@@ -38,6 +40,8 @@ export default function App() {
   const routeOwnedClues = activeRouteMeta.clueIds.filter((id) => engine.state.clues.includes(id)).length;
   const node = engine.currentNode;
   const isPresentNode = node.type === 'present_evidence';
+  const resolvedLocationLabel =
+    ('locationLabel' in node && node.locationLabel) ? node.locationLabel : engine.chapter.locationLabel;
 
   const handleToggleSfx = () => {
     const next = SoundEngine.toggleMute();
@@ -71,15 +75,24 @@ export default function App() {
           </div>
         )}
 
-        {/* Achievement unlocked toast */}
+        {/* Achievement unlocked toast (bottom-docked on EndingScreen so it never covers the title) */}
         {engine.achievementToast && ACHIEVEMENT_MAP[engine.achievementToast] && (
           <div
             className="clue-toast"
-            style={{
-              top: engine.clueToast ? 136 : 76,
-              borderColor: '#f0d9a8',
-              background: 'linear-gradient(135deg, rgba(48, 36, 18, 0.98) 0%, rgba(20, 26, 42, 0.98) 100%)'
-            }}
+            style={
+              engine.screen === 'ending'
+                ? {
+                    top: 'auto',
+                    bottom: 20,
+                    borderColor: '#f0d9a8',
+                    background: 'linear-gradient(135deg, rgba(48, 36, 18, 0.98) 0%, rgba(20, 26, 42, 0.98) 100%)'
+                  }
+                : {
+                    top: engine.clueToast ? 136 : 76,
+                    borderColor: '#f0d9a8',
+                    background: 'linear-gradient(135deg, rgba(48, 36, 18, 0.98) 0%, rgba(20, 26, 42, 0.98) 100%)'
+                  }
+            }
           >
             <span style={{ fontSize: 22 }}>{ACHIEVEMENT_MAP[engine.achievementToast].icon}</span>
             <div>
@@ -112,6 +125,7 @@ export default function App() {
             onOpenChapters={() => setGalleryMode('chapters')}
             onOpenEndings={() => setGalleryMode('endings')}
             onOpenCodex={() => setCodexTab('characters')}
+            onOpenRashomon={() => setRashomonOpen(true)}
             bgmOn={bgmOn}
             onToggleBgm={handleToggleBgm}
           />
@@ -206,7 +220,7 @@ export default function App() {
                 <span className="stat-chip">
                   {activeRouteMeta.statLabels.secondary} <strong>{engine.state.mercy}</strong>
                 </span>
-                {engine.state.routeId === 'dantes' ? (
+                {engine.state.routeId === 'dantes' || isPresentNode ? (
                   <span className={`stat-chip ${engine.state.exposure >= 2 ? 'danger' : ''}`}>
                     破绽 <strong>{engine.state.exposure}/3</strong>
                   </span>
@@ -220,12 +234,14 @@ export default function App() {
 
             {/* Stage */}
             <main className="stage-area">
-              <SceneBackdrop scene={engine.state.scene} />
+              <SceneBackdrop scene={engine.state.scene} locationLabel={resolvedLocationLabel} />
 
               {(node.type === 'dialogue' || node.type === 'choice' || node.type === 'present_evidence') && (
                 <CharacterPortrait
                   character={node.character}
                   mood={node.mood}
+                  secondaryCharacter={node.secondaryCharacter}
+                  secondaryMood={node.secondaryMood}
                   compact={node.type === 'choice'}
                 />
               )}
@@ -424,6 +440,15 @@ export default function App() {
             francs={engine.state.francs}
             onCompleteSideStory={engine.completeSideStory}
             onClose={() => setCodexTab(null)}
+          />
+        )}
+
+        {/* Rashomon Cross-Perspective Timeline Modal */}
+        {rashomonOpen && (
+          <RashomonModal
+            unlockedChapters={engine.meta.unlockedChapters}
+            onJumpChapter={(id) => engine.startNewGame(id)}
+            onClose={() => setRashomonOpen(false)}
           />
         )}
       </div>

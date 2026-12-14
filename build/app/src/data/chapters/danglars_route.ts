@@ -7,6 +7,7 @@ export const dan_ch1: ChapterData = {
   roman: 'D · I',
   title: '丹格拉尔 · 第一幕：拉雷塞尔酒馆的左手信',
   datePlace: '1815 年 2 月 28 日午后 · 马赛拉雷塞尔酒馆',
+  locationLabel: '马赛 · 拉雷塞尔酒馆',
   summary: '【罗生门镜像】你只是法老号上怀才不遇的会计，看着毛头小子唐泰斯即将升任船长，一柄借刀杀人的算盘在你心里悄然拨响。',
   defaultScene: 'sc_marseille_harbor',
   defaultIdentity: 'danglars',
@@ -23,9 +24,11 @@ export const dan_ch1: ChapterData = {
     d1_02: {
       id: 'd1_02',
       type: 'dialogue',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'cold',
+      secondaryCharacter: 'fernand',
+      secondaryMood: 'tense',
       text: '（老船长死了，莫雷尔竟然要把船长袖章交给一个十九岁的毛头小子！凭什么？就凭他会讨好人？而我管了五年账本，倒要听他差遣！）',
       next: 'd1_03'
     },
@@ -72,9 +75,11 @@ export const dan_ch1: ChapterData = {
     d1_06: {
       id: 'd1_06',
       type: 'choice',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'cold',
+      secondaryCharacter: 'fernand',
+      secondaryMood: 'tense',
       prompt: '信已写好，你绝不会愚蠢到亲自去投邮筒。看着眼前满眼嫉恨的费尔南和烂醉的卡德鲁斯，你打算如何收尾这场“零风险的买卖”？',
       timedSeconds: 24,
       defaultOptionIndex: 0,
@@ -124,6 +129,7 @@ export const dan_ch2: ChapterData = {
   roman: 'D · II',
   title: '丹格拉尔 · 第二幕：巴黎交易所与无限信用证',
   datePlace: '1838 年春 · 巴黎肖塞当坦街丹格拉尔银行',
+  locationLabel: '巴黎 · 丹格拉尔银行与交易所',
   summary: '二十三年后，你已是坐拥六百万法郎、头戴男爵冠冕的巴黎金融巨头。神秘的基督山伯爵携“无限额信用证”登门，一场豪赌就此开盘！',
   defaultScene: 'sc_paris_chamber',
   defaultIdentity: 'danglars',
@@ -144,6 +150,8 @@ export const dan_ch2: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'triumph',
       text: '一位穿着讲究得令人咋舌的东方贵族走进你的银行办公室，随手将一张罗马汤姆森与弗伦奇银行背书的羊皮纸推过红木长桌：“丹格拉尔男爵，今年我在巴黎的花销大约只需要六百万法郎——请先开立一笔无限制信用账户吧。”',
       next: 'd2_03'
     },
@@ -170,8 +178,78 @@ export const dan_ch2: ChapterData = {
     },
     d2_04: {
       id: 'd2_04',
+      type: 'choice',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'tense',
+      prompt: '眼前这位手握无限信用证的神秘客户令人又贪又疑。签字授信前，你打算先从哪些商业细节试探他的虚实？',
+      isMultiInquiry: true,
+      options: [
+        {
+          id: 'd2_q_rome',
+          label: '“罗马汤姆森银行凭什么替阁下签发无上限担保？莫非阁下在意大利握有王室矿产？”',
+          visitedFlag: 'd2_asked_rome',
+          delta: { mercy: 6, truth: 1 },
+          next: 'd2_rep_rome'
+        },
+        {
+          id: 'd2_q_spain',
+          label: '“不知伯爵对最近沸沸扬扬的西班牙国王公债有何高见？”',
+          visitedFlag: 'd2_asked_spain',
+          delta: { iron: 6, truth: 1 },
+          next: 'd2_rep_spain'
+        },
+        {
+          id: 'd2_q_marseille',
+          label: '“阁下谈起地中海航运如数家珍，莫非早年曾在马赛做过船务生意？”',
+          visitedFlag: 'd2_asked_marseille',
+          delta: { mercy: 8, truth: 1 },
+          next: 'd2_rep_marseille'
+        },
+        {
+          id: 'd2_q_bourse',
+          label: '大笔一挥盖下银行钢印，转身奔赴巴黎证券交易所开盘！',
+          requireAnyFlag: ['d2_asked_rome', 'd2_asked_spain', 'd2_asked_marseille'],
+          isExitOption: true,
+          next: 'd2_04_go'
+        }
+      ]
+    },
+    d2_rep_rome: {
+      id: 'd2_rep_rome',
       type: 'dialogue',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'warm',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'triumph',
+      text: '伯爵淡淡一笑：“男爵放心，倘若贵行哪天连几百万现款都周转不开，随时可以向罗马电询——前提是，贵行的金库真的如报表上那般充盈。”',
+      next: 'd2_04'
+    },
+    d2_rep_spain: {
+      id: 'd2_rep_spain',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      text: '“西班牙公债？”伯爵眼神意味深长，“据说只要蒙莱里山顶的信号塔摆动几下臂杆，一夜间就能让贪心的人亏掉半壁江山，男爵可要当心风向啊。”',
+      next: 'd2_04'
+    },
+    d2_rep_marseille: {
+      id: 'd2_rep_marseille',
+      type: 'dialogue',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      text: '伯爵指尖轻轻摩挲着茶杯沿：“马赛是一座很奇妙的城市——有人在那里丢了十四年青春，也有人在那里靠一纸信笺学会了怎么在巴黎数钞票。”',
+      next: 'd2_04'
+    },
+    d2_04_go: {
+      id: 'd2_04_go',
+      type: 'dialogue',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'triumph',
       text: '“六百万？小意思！”你嘴上装得风轻云淡，手心却已经冒汗。送走伯爵后，交易所的钟声恰好敲响——既然要称霸巴黎金融界，今天便先在公债市场上演一场漂亮的多空博弈！',
@@ -237,7 +315,7 @@ export const dan_ch2: ChapterData = {
     d2_06: {
       id: 'd2_06',
       type: 'dialogue',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'tense',
       text: '三轮博弈落幕，交易所钟声刺耳地回荡在穹顶之下。你擦去额头冷汗，忽然感到一阵莫名的寒意——那位刚开完无限信用证的基督山伯爵，为何偏偏在这个节骨眼出现在巴黎？',
@@ -260,6 +338,7 @@ export const dan_ch3: ChapterData = {
   roman: 'D · III',
   title: '丹格拉尔 · 第三幕：西班牙假电报与挤兑风暴',
   datePlace: '1838 年夏 · 丹格拉尔银行金库大厅',
+  locationLabel: '巴黎 · 丹格拉尔银行挤兑大厅',
   summary: '假电报辟谣与伯爵的巨额现款提现接踵而至，银行现金流瞬间拉响红灯！是及时止损急流抽身，还是卷款奔向罗马？',
   defaultScene: 'sc_paris_chamber',
   defaultIdentity: 'danglars',
@@ -289,7 +368,7 @@ export const dan_ch3: ChapterData = {
     d3_02: {
       id: 'd3_02',
       type: 'dialogue',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'shock',
       effect: 'shake',
@@ -302,6 +381,8 @@ export const dan_ch3: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
       text: '基督山伯爵优雅地步入大厅，递上一张亲笔签名的巨额提款单：“男爵阁下，实在不巧，我在巴黎购置了几处房产，今天想按无限信用证先提现五百万法郎——您该不会告诉我，堂堂丹格拉尔银行拿不出这笔现款吧？”',
       next: 'd3_04'
     },
@@ -340,14 +421,36 @@ export const dan_ch3: ChapterData = {
         successLine: '“前天去蒙莱里山丘散步……好啊，原来那座信号塔、那张无限信用证、还有这半年的连环厄运，全是你基督山伯爵一手导演的局！”'
       },
       delta: { truth: 1, mercy: 8 },
-      next: 'd3_05'
+      next: 'd3_04_present'
+    },
+    d3_04_present: {
+      id: 'd3_04_present',
+      type: 'present_evidence',
+      scene: 'sc_paris_chamber',
+      locationLabel: '巴黎 · 丹格拉尔银行挤兑大厅',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'tense',
+      statement: '“男爵何出此言？交易所涨跌皆是天意，贵行亏损岂能归咎于在下的一纸提款单？”',
+      prompt: '翻开商行密账，拍出直指蒙莱里信号塔遭人为篡改做空的铁证！',
+      hint: '找出一份记载蒙莱里信号塔操作员失踪与假电报辟谣的官方急报抄件。',
+      expectedClueIds: ['D03'],
+      wrongFeedback: '这份文件无法直接揭穿昨日西班牙公债闪崩的人为黑幕，换一份证物！',
+      onSuccessDelta: { mercy: 8, truth: 1 },
+      onSuccessFlag: 'dan_exposed_telegraph_plot',
+      successNext: 'd3_05',
+      failBadEndId: 'bad_dan_bank_run'
     },
     d3_05: {
       id: 'd3_05',
       type: 'choice',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'tense',
+      secondaryCharacter: 'count',
+      secondaryMood: 'cold',
       prompt: '大厅外已经挤满闻风而来的储户，银行金库里只剩下最后五百万法郎的慈善信托存款！生死一线间，你决定如何出牌？',
       timedSeconds: 26,
       defaultOptionIndex: 0,
@@ -378,7 +481,7 @@ export const dan_ch3: ChapterData = {
     d3_06a: {
       id: 'd3_06a',
       type: 'dialogue',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'cold',
       text: '你把装满五百万法郎可兑票据的皮箱死死抱在怀里，趁夜色钻进南下的邮车：“只要这笔钱还在手里，到了罗马我丹格拉尔照样能当大银行家！”——却不知前方等待着你的，是一座没有出口的地下石窟。',
@@ -387,7 +490,7 @@ export const dan_ch3: ChapterData = {
     d3_06b: {
       id: 'd3_06b',
       type: 'dialogue',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'sorrow',
       effect: 'gold-flash',
@@ -418,6 +521,7 @@ export const dan_ch4: ChapterData = {
   roman: 'D · IV',
   title: '丹格拉尔 · 第四幕：罗马地窟与十万法郎的烤鸡',
   datePlace: '1838 年秋 · 罗马圣塞巴斯蒂安地下石窟',
+  locationLabel: '罗马郊外 · 圣塞巴斯蒂安地窟',
   summary: '携款逃抵罗马的你被强盗路易吉·万帕软禁地窟：不杀你，却按“十万法郎一只烤鸡”收费。当最后一枚金币耗尽，旧日的幽灵缓缓走来。',
   defaultScene: 'sc_roman_catacomb',
   defaultIdentity: 'danglars',
@@ -434,7 +538,7 @@ export const dan_ch4: ChapterData = {
     d4_02: {
       id: 'd4_02',
       type: 'dialogue',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'shock',
       text: '整整三天滴水未进，你的胃像着了火一样绞痛！你抓着铁栏嘶吼：“你们到底要多少赎金？给我一口面包和水，我给你们一千法郎！”',
@@ -477,6 +581,8 @@ export const dan_ch4: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
       sfx: 'chord',
       text: '一身黑衣的基督山伯爵从拱门阴影中缓缓步出，居高临下俯视着蜷缩在干草堆里的你：“饥饿的滋味如何，男爵阁下？二十三年前，马赛阁楼里有一位可怜的老人，也是这样在绝望与饥饿中咽下最后一口气。”',
       next: 'd4_06'
@@ -487,6 +593,8 @@ export const dan_ch4: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'tense',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
       effect: 'flash',
       text: '“你曾问我是谁——现在记起来了吗？我就是你在拉雷塞尔酒馆里用左手毁掉一生的大副，爱德蒙·唐泰斯！”',
       next: 'd4_07'
@@ -494,9 +602,11 @@ export const dan_ch4: ChapterData = {
     d4_07: {
       id: 'd4_07',
       type: 'choice',
-      speaker: '丹格拉尔（腾格拉尔）',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'shock',
+      secondaryCharacter: 'count',
+      secondaryMood: 'cold',
       prompt: '“爱德蒙·唐泰斯”五个字像惊雷劈进你的灵魂！五百万法郎已化作泡影，生死只在他一念之间。跪在冰冷石板上的你，说出了人生最后一句真话：',
       timedSeconds: 26,
       defaultOptionIndex: 0,

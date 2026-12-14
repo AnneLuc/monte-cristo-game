@@ -145,6 +145,22 @@ export const ENDINGS: Record<EndingId, EndingMeta> = {
     signature: '巴黎旧梦中的影 · 莫尔塞夫夫人',
     unlockHint: '梅塞苔丝线：始终以克制与维护体面为先，回避正面拆穿真相与放弃家产。'
   },
+  bad_mer_duel_dawn: {
+    id: 'bad_mer_duel_dawn',
+    routeId: 'mercedes',
+    code: '梅塞苔丝 BAD END',
+    title: '万塞讷枪声',
+    subtitle: '未能击破伯爵心防，黎明的林间终究响起宿命枪声',
+    isBadEnd: true,
+    scene: 'sc_mercedes_night',
+    quote: '二十三年的冰壁若没有铁证叩开，便只能目送悲剧重演。',
+    letterBody: [
+      '接连出示了错误的旧物，伯爵眼底最后一丝温度彻底熄灭。他冷冷合上枪盒：“既然莫尔塞夫夫人无话可说，明早八点万塞讷林见吧。”',
+      '次日清晨薄雾中响起的清脆枪声，撕碎了你最后守望的希望……',
+      '【提示】点击下方“回溯至抉择前”即可清空失误，出示那张记录你十八个月苦等的马赛港务回执！'
+    ],
+    unlockHint: '梅塞苔丝线第 4 幕深夜对峙指证环节连续失误达到 3 次。'
+  },
 
   /* ================= 维尔福视角（3 结局） ================= */
   end_vil_confession: {
@@ -200,6 +216,22 @@ export const ENDINGS: Record<EndingId, EndingMeta> = {
     ],
     signature: '异乡匿名客 · G·V',
     unlockHint: '维尔福线：高权术且提前洞察伯爵身份威胁，在法庭开庭前夜选择弃位秘密出逃。'
+  },
+  bad_vil_silent_scandal: {
+    id: 'bad_vil_silent_scandal',
+    routeId: 'villefort',
+    code: '维尔福 BAD END',
+    title: '暗流失控',
+    subtitle: '未能锁定宅邸隐患根源，内外风暴瞬间合围',
+    isBadEnd: true,
+    scene: 'sc_villefort_office',
+    quote: '在最该清醒的深夜拿出错误的卷宗，便错失了挽救家人的最后窗口。',
+    letterBody: [
+      '你在书房里一再误判线索，未能及时拿出直指遗产暗潮的铁证。家庭医生失望地摇头离去，府内流言一夜传遍巴黎政界。',
+      '还没等到重罪法庭开庭，司法部紧急停职令便已拍在你的案头……',
+      '【提示】点击下方“回溯至抉择前”即可重新出示正确密卷，直指宅邸遗产变更公证！'
+    ],
+    unlockHint: '维尔福线第 3 幕书房追查指证环节连续失误达到 3 次。'
   },
 
   /* ================= 丹格拉尔视角（3 结局） ================= */
@@ -257,6 +289,22 @@ export const ENDINGS: Record<EndingId, EndingMeta> = {
     signature: '辞去男爵头衔的旅商 · 丹格拉尔',
     unlockHint: '丹格拉尔线：在交易所保持克制与高警觉值、识破西班牙假电报破绽并选择及时清算止损。'
   },
+  bad_dan_bank_run: {
+    id: 'bad_dan_bank_run',
+    routeId: 'danglars',
+    code: '丹格拉尔 BAD END',
+    title: '黎明挤兑',
+    subtitle: '未能当场拿出做空铁证，银行在众目睽睽下被储户冲垮',
+    isBadEnd: true,
+    scene: 'sc_paris_chamber',
+    quote: '拿不出击中对手要害的凭据，男爵的威严在一刻钟内便碎成齑粉。',
+    letterBody: [
+      '面对基督山伯爵从容递来的巨额兑付单，你接连拿出的无关凭据引来大厅储户一片哄笑与恐慌。',
+      '不到半小时，愤怒的债主撞开铜门涌入大厅，丹格拉尔银行的招牌被当场掀翻……',
+      '【提示】点击下方“回溯至抉择前”即可重新出示蒙莱里信号塔抄报，当面撕开假电报黑幕！'
+    ],
+    unlockHint: '丹格拉尔线第 3 幕挤兑大厅指证环节连续失误达到 3 次。'
+  },
 
   /* ================= 命运交汇终章（1 终极真结局） ================= */
   end_convergence_symphony: {
@@ -289,11 +337,14 @@ export const ENDING_ORDER: EndingId[] = [
   'end_mer_marseille_lantern',
   'end_mer_dawn_reconcile',
   'end_mer_gilded_cage',
+  'bad_mer_duel_dawn',
   'end_vil_confession',
   'end_vil_court_collapse',
   'end_vil_cold_escape',
+  'bad_vil_silent_scandal',
   'end_dan_catacomb_epiphany',
   'end_dan_golden_ruin',
   'end_dan_early_retreat',
+  'bad_dan_bank_run',
   'end_convergence_symphony'
 ];

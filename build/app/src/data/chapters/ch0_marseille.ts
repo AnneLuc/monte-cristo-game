@@ -32,19 +32,19 @@ export const ch0_marseille: ChapterData = {
     c0_03: {
       id: 'c0_03',
       type: 'dialogue',
-      speaker: '腾格拉尔',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'cold',
-      text: '（船上会计腾格拉尔挤上前来，皮笑肉不笑地打断）莫雷尔先生，提拔年轻人自然是好事。不过……唐泰斯擅自在厄尔巴岛停泊了一整天，此事是不是该先向您交代清楚？',
+      text: '（船上会计丹格拉尔挤上前来，皮笑肉不笑地打断）莫雷尔先生，提拔年轻人自然是好事。不过……唐泰斯擅自在厄尔巴岛停泊了一整天，此事是不是该先向您交代清楚？',
       next: 'c0_choice_danglars'
     },
     c0_choice_danglars: {
       id: 'c0_choice_danglars',
       type: 'choice',
-      speaker: '腾格拉尔',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'tense',
-      prompt: '腾格拉尔当众借“厄尔巴岛停泊”发难，甲板上水手们纷纷侧目。你打算如何应对？',
+      prompt: '丹格拉尔当众借“厄尔巴岛停泊”发难，甲板上水手们纷纷侧目。你打算如何应对？',
       options: [
         {
           id: 'c0_d_honest',
@@ -55,7 +55,7 @@ export const ch0_marseille: ChapterData = {
         },
         {
           id: 'c0_d_sharp',
-          label: '当众反问：“腾格拉尔先生，您记了一路账簿，难道漏记了老船长亲签的停靠令？”',
+          label: '当众反问：“丹格拉尔先生，您记了一路账簿，难道漏记了老船长亲签的停靠令？”',
           sublabel: '针锋相对',
           delta: { iron: 6, truth: 1 },
           next: 'c0_04_b'
@@ -69,7 +69,7 @@ export const ch0_marseille: ChapterData = {
         },
         {
           id: 'c0_d_peace',
-          label: '温和圆场：“腾格拉尔先生也是为商行操心，回头我请您去酒馆喝一杯细说。”',
+          label: '温和圆场：“丹格拉尔先生也是为商行操心，回头我请您去酒馆喝一杯细说。”',
           sublabel: '以柔克刚',
           delta: { mercy: 6 },
           next: 'c0_04_b'
@@ -82,13 +82,13 @@ export const ch0_marseille: ChapterData = {
       speaker: '皮埃尔·莫雷尔',
       character: 'morrel',
       mood: 'warm',
-      text: '（拍拍你的肩，又转向腾格拉尔）好了腾格拉尔，遵守老船长遗命是忠义之举，账目和货物也分毫不差。船长一职不必再议！',
+      text: '（拍拍你的肩，又转向丹格拉尔）好了丹格拉尔，遵守老船长遗命是忠义之举，账目和货物也分毫不差。船长一职不必再议！',
       next: 'c0_05'
     },
     c0_04_b: {
       id: 'c0_04_b',
       type: 'dialogue',
-      speaker: '腾格拉尔',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'cold',
       text: '（压低帽檐，皮笑肉不笑地退后半步）唐泰斯船长真是好气度……不过大海风浪多，咱们慢慢瞧。',
@@ -98,7 +98,7 @@ export const ch0_marseille: ChapterData = {
       id: 'c0_05',
       type: 'dialogue',
       narration: true,
-      text: '你没有把腾格拉尔眼底的阴翳放在心上，兴冲冲跑回老屋看望年迈的父亲——却见桌上只有半块干硬面包。原来老父为了替你偿还欠邻居裁缝卡德鲁斯的债，自己竟几乎断了炊。',
+      text: '你没有把丹格拉尔眼底的阴翳放在心上，兴冲冲跑回老屋看望年迈的父亲——却见桌上只有半块干硬面包。原来老父为了替你偿还欠邻居裁缝卡德鲁斯的债，自己竟几乎断了炊。',
       next: 'c0_06'
     },
     c0_06: {
@@ -134,7 +134,7 @@ export const ch0_marseille: ChapterData = {
         },
         {
           id: 'c0_f_observe',
-          label: '当场替父亲结清余账，顺口打听他最近为何总和腾格拉尔混在酒馆',
+          label: '当场替父亲结清余账，顺口打听他最近为何总和丹格拉尔混在酒馆',
           sublabel: '留心察言',
           delta: { truth: 1, iron: 3 },
           next: 'c0_07'
@@ -170,13 +170,13 @@ export const ch0_marseille: ChapterData = {
       id: 'c0_10',
       type: 'dialogue',
       narration: true,
-      text: '梅塞苔丝笑着扑进你的怀里。一旁的费尔南脸色惨白，手指死死攥进掌心，转身冲进了海风呼啸的街巷——正好撞见在拉雷塞尔酒馆里冷笑斟酒的腾格拉尔与醉醺醺的卡德鲁斯。',
+      text: '梅塞苔丝笑着扑进你的怀里。一旁的费尔南脸色惨白，手指死死攥进掌心，转身冲进了海风呼啸的街巷——正好撞见在拉雷塞尔酒馆里冷笑斟酒的丹格拉尔与醉醺醺的卡德鲁斯。',
       next: 'c0_11'
     },
     c0_11: {
       id: 'c0_11',
       type: 'dialogue',
-      speaker: '腾格拉尔',
+      speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'cold',
       text: '（酒馆暗角，压低嗓音对失魂落魄的费尔南耳语）别动刀子，蠢货。想让唐泰斯消失，只需要一张纸、一管墨水，和他在厄尔巴岛带回的那封信……卡德鲁斯喝醉了，不会多嘴的。',
@@ -229,7 +229,7 @@ export const ch0_marseille: ChapterData = {
       id: 'c0_14',
       type: 'dialogue',
       narration: true,
-      text: '话音未落，酒馆大门轰然被撞开！一队荷枪实弹的宪兵冲进订婚宴席，当着梅塞苔丝与老父的面将你戴上镣铐。席间，费尔南别过脸去，腾格拉尔则假惺惺地摇头叹息。',
+      text: '话音未落，酒馆大门轰然被撞开！一队荷枪实弹的宪兵冲进订婚宴席，当着梅塞苔丝与老父的面将你戴上镣铐。席间，费尔南别过脸去，丹格拉尔则假惺惺地摇头叹息。',
       effect: 'shake',
       sfx: 'thunder',
       next: 'c0_15'
