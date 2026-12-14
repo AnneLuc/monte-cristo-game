@@ -14,13 +14,16 @@ export type IdentityId =
 
 export type SceneId =
   | 'sc_marseille_harbor'
+  | 'sc_catalan_village'
   | 'sc_villefort_office'
+  | 'sc_villefort_mansion'
   | 'sc_chateau_if'
   | 'sc_stormy_sea'
   | 'sc_monte_cristo_cave'
   | 'sc_morrel_study'
   | 'sc_auteuil_garden'
   | 'sc_paris_chamber'
+  | 'sc_paris_bourse'
   | 'sc_mercedes_night'
   | 'sc_roman_catacomb'
   | 'sc_sunrise_sea';

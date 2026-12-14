@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ENDINGS } from '../data/endings';
 import { CONVERGENCE_REQUIRED_ROUTES, ROUTES } from '../data/routes';
 import { EndingId, GameState } from '../types/game';
+import { EndingPosterModal } from './EndingPosterModal';
 import { SceneBackdrop } from './SceneBackdrop';
 
 interface Props {
@@ -23,6 +24,7 @@ export const EndingScreen: React.FC<Props> = ({
   onStartConvergence,
   onReturnTitle
 }) => {
+  const [posterOpen, setPosterOpen] = useState(false);
   const ending = ENDINGS[endingId];
   const routeMeta = ROUTES[ending.routeId];
   const routeClueTotal = routeMeta.clueIds.length;
@@ -177,7 +179,13 @@ export const EndingScreen: React.FC<Props> = ({
               ✦ 开启《命运交汇》终极隐藏终章 →
             </button>
           )}
-          <button className={ending.isBadEnd || canLaunchConvergence ? 'secondary-btn' : 'primary-btn'} onClick={onOpenGallery}>
+          <button
+            className={!ending.isBadEnd && !canLaunchConvergence ? 'primary-btn' : 'secondary-btn'}
+            onClick={() => setPosterOpen(true)}
+          >
+            🖼 生成 9:16 命运手札纪念海报（可保存分享）
+          </button>
+          <button className="secondary-btn" onClick={onOpenGallery}>
             查看全视角结局图鉴与解锁线索
           </button>
           <button className="secondary-btn" onClick={onReturnTitle}>
@@ -185,6 +193,14 @@ export const EndingScreen: React.FC<Props> = ({
           </button>
         </div>
       </div>
+
+      {posterOpen && (
+        <EndingPosterModal
+          endingId={endingId}
+          state={state}
+          onClose={() => setPosterOpen(false)}
+        />
+      )}
     </div>
   );
 };

@@ -131,14 +131,14 @@ export const dan_ch2: ChapterData = {
   datePlace: '1838 年春 · 巴黎肖塞当坦街丹格拉尔银行',
   locationLabel: '巴黎 · 丹格拉尔银行与交易所',
   summary: '二十三年后，你已是坐拥六百万法郎、头戴男爵冠冕的巴黎金融巨头。神秘的基督山伯爵携“无限额信用证”登门，一场豪赌就此开盘！',
-  defaultScene: 'sc_paris_chamber',
+  defaultScene: 'sc_paris_bourse',
   defaultIdentity: 'danglars',
   startNodeId: 'd2_01',
   nodes: {
     d2_01: {
       id: 'd2_01',
       type: 'dialogue',
-      scene: 'sc_paris_chamber',
+      scene: 'sc_paris_bourse',
       narration: true,
       text: '1838 年春，巴黎肖塞当坦街的丹格拉尔银行大门车水马龙。凭着西班牙军需生意与公债投机，昔日的商船会计摇身一变成了受封男爵的顶级银行家，账面坐拥六百万法郎。',
       delta: { francs: 5988000 },
@@ -158,7 +158,7 @@ export const dan_ch2: ChapterData = {
     d2_03: {
       id: 'd2_03',
       type: 'prop',
-      scene: 'sc_paris_chamber',
+      scene: 'sc_paris_bourse',
       prop: {
         id: 'prop_d02_credit',
         kind: 'ledger',
@@ -258,7 +258,7 @@ export const dan_ch2: ChapterData = {
     d2_05: {
       id: 'd2_05',
       type: 'minigame',
-      scene: 'sc_paris_chamber',
+      scene: 'sc_paris_bourse',
       config: {
         kind: 'market_trade',
         title: '巴黎交易所 · 三轮公债杠杆博弈',
@@ -340,14 +340,14 @@ export const dan_ch3: ChapterData = {
   datePlace: '1838 年夏 · 丹格拉尔银行金库大厅',
   locationLabel: '巴黎 · 丹格拉尔银行挤兑大厅',
   summary: '假电报辟谣与伯爵的巨额现款提现接踵而至，银行现金流瞬间拉响红灯！是及时止损急流抽身，还是卷款奔向罗马？',
-  defaultScene: 'sc_paris_chamber',
+  defaultScene: 'sc_paris_bourse',
   defaultIdentity: 'danglars',
   startNodeId: 'd3_01',
   nodes: {
     d3_01: {
       id: 'd3_01',
       type: 'prop',
-      scene: 'sc_paris_chamber',
+      scene: 'sc_paris_bourse',
       prop: {
         id: 'prop_d03_telegraph',
         kind: 'telegraph',
@@ -389,7 +389,7 @@ export const dan_ch3: ChapterData = {
     d3_04: {
       id: 'd3_04',
       type: 'minigame',
-      scene: 'sc_paris_chamber',
+      scene: 'sc_paris_bourse',
       config: {
         kind: 'spot_contradiction',
         title: '挤兑危机 · 识破连环做空幕后黑手',
@@ -426,7 +426,7 @@ export const dan_ch3: ChapterData = {
     d3_04_present: {
       id: 'd3_04_present',
       type: 'present_evidence',
-      scene: 'sc_paris_chamber',
+      scene: 'sc_paris_bourse',
       locationLabel: '巴黎 · 丹格拉尔银行挤兑大厅',
       speaker: '基督山伯爵',
       character: 'count',

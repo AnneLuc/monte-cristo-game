@@ -33,7 +33,7 @@ export const conv_ch1: ChapterData = {
     cv_03: {
       id: 'cv_03',
       type: 'dialogue',
-      scene: 'sc_marseille_harbor',
+      scene: 'sc_catalan_village',
       locationLabel: '马赛 · 加泰罗尼亚高崖',
       speaker: '梅塞苔丝',
       character: 'mercedes',
@@ -44,7 +44,7 @@ export const conv_ch1: ChapterData = {
     cv_04: {
       id: 'cv_04',
       type: 'dialogue',
-      scene: 'sc_villefort_office',
+      scene: 'sc_villefort_mansion',
       locationLabel: '巴黎 · 晨雾中的长窗',
       speaker: '热拉尔·德·维尔福',
       character: 'villefort',

@@ -9,14 +9,14 @@ export const mer_ch1: ChapterData = {
   datePlace: '1815 年 2 月 — 1816 年秋 · 马赛加泰罗尼亚渔村',
   locationLabel: '马赛 · 加泰罗尼亚渔村',
   summary: '订婚钟声骤然中断，你在港务局与海崖间苦等十八个月，却等来一纸冰冷回执与费尔南步步紧逼的求婚。',
-  defaultScene: 'sc_marseille_harbor',
+  defaultScene: 'sc_catalan_village',
   defaultIdentity: 'mercedes',
   startNodeId: 'm1_01',
   nodes: {
     m1_01: {
       id: 'm1_01',
       type: 'dialogue',
-      scene: 'sc_marseille_harbor',
+      scene: 'sc_catalan_village',
       narration: true,
       text: '1815 年 2 月 28 日的夕阳曾像融金一般洒在加泰罗尼亚渔村的石阶上。你的指尖还留着订婚花环的柑橘香，下一刻，四名佩刀宪兵便带走了爱德蒙·唐泰斯。',
       next: 'm1_02'
@@ -42,7 +42,7 @@ export const mer_ch1: ChapterData = {
     m1_04: {
       id: 'm1_04',
       type: 'prop',
-      scene: 'sc_marseille_harbor',
+      scene: 'sc_catalan_village',
       prop: {
         id: 'prop_m01_receipt',
         kind: 'letter',
@@ -667,7 +667,7 @@ export const mer_ch4: ChapterData = {
     m4_07: {
       id: 'm4_07',
       type: 'dialogue',
-      scene: 'sc_marseille_harbor',
+      scene: 'sc_catalan_village',
       locationLabel: '巴黎万塞讷林外 · 晨雾',
       speaker: '阿尔贝·德·莫尔塞夫',
       character: 'albert',

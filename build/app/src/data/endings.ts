@@ -98,7 +98,7 @@ export const ENDINGS: Record<EndingId, EndingMeta> = {
     title: '马赛孤灯',
     subtitle: '拂去伯爵夫人冠冕，携清白重返加泰罗尼亚海风',
     isBadEnd: false,
-    scene: 'sc_marseille_harbor',
+    scene: 'sc_catalan_village',
     quote: '宁可身无长物地守着马赛的灯火，也不愿再戴一刻蘸着泪水的冠冕。',
     letterTitle: '马赛小院日记 · 1838 年深秋',
     letterBody: [
@@ -170,7 +170,7 @@ export const ENDINGS: Record<EndingId, EndingMeta> = {
     title: '卸袍自白',
     subtitle: '在万众崩塌前亲手摘下法袍，为女儿换回一生清白',
     isBadEnd: false,
-    scene: 'sc_villefort_office',
+    scene: 'sc_villefort_mansion',
     quote: '我用二十三年替法律戴上面具，今日终于以一个父亲的身份面对真相。',
     letterTitle: '致巴黎检察院的辞呈与自白书 · 1838 年秋',
     letterBody: [
@@ -224,7 +224,7 @@ export const ENDINGS: Record<EndingId, EndingMeta> = {
     title: '暗流失控',
     subtitle: '未能锁定宅邸隐患根源，内外风暴瞬间合围',
     isBadEnd: true,
-    scene: 'sc_villefort_office',
+    scene: 'sc_villefort_mansion',
     quote: '在最该清醒的深夜拿出错误的卷宗，便错失了挽救家人的最后窗口。',
     letterBody: [
       '你在书房里一再误判线索，未能及时拿出直指遗产暗潮的铁证。家庭医生失望地摇头离去，府内流言一夜传遍巴黎政界。',
@@ -260,7 +260,7 @@ export const ENDINGS: Record<EndingId, EndingMeta> = {
     title: '黄金废墟',
     subtitle: '死抱账本不肯撒手，终被杠杆与执念吞噬',
     isBadEnd: false,
-    scene: 'sc_paris_chamber',
+    scene: 'sc_paris_bourse',
     quote: '你把人生写成了一张借贷资产表，却算漏了贪婪本身的利息。',
     letterTitle: '巴黎商事法庭破产公告 · 1838 年秋',
     letterBody: [
@@ -296,7 +296,7 @@ export const ENDINGS: Record<EndingId, EndingMeta> = {
     title: '黎明挤兑',
     subtitle: '未能当场拿出做空铁证，银行在众目睽睽下被储户冲垮',
     isBadEnd: true,
-    scene: 'sc_paris_chamber',
+    scene: 'sc_paris_bourse',
     quote: '拿不出击中对手要害的凭据，男爵的威严在一刻钟内便碎成齑粉。',
     letterBody: [
       '面对基督山伯爵从容递来的巨额兑付单，你接连拿出的无关凭据引来大厅储户一片哄笑与恐慌。',

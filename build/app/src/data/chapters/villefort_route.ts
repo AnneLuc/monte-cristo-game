@@ -362,14 +362,14 @@ export const vil_ch3: ChapterData = {
   datePlace: '1838 年夏 · 巴黎圣奥诺雷街维尔福公馆',
   locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
   summary: '外患未平，内忧骤起。老父诺瓦蒂埃突然改立遗嘱，女儿瓦朗蒂娜深陷遗产风波，而司法卷宗里又冒出一个令你心惊的名字。',
-  defaultScene: 'sc_villefort_office',
+  defaultScene: 'sc_villefort_mansion',
   defaultIdentity: 'villefort',
   startNodeId: 'v3_01',
   nodes: {
     v3_01: {
       id: 'v3_01',
       type: 'dialogue',
-      scene: 'sc_villefort_office',
+      scene: 'sc_villefort_mansion',
       speaker: '瓦朗蒂娜',
       character: 'valentine',
       mood: 'sorrow',
@@ -379,7 +379,7 @@ export const vil_ch3: ChapterData = {
     v3_02: {
       id: 'v3_02',
       type: 'prop',
-      scene: 'sc_villefort_office',
+      scene: 'sc_villefort_mansion',
       prop: {
         id: 'prop_v03_will',
         kind: 'ledger',
@@ -409,7 +409,7 @@ export const vil_ch3: ChapterData = {
     v3_04: {
       id: 'v3_04',
       type: 'minigame',
-      scene: 'sc_villefort_office',
+      scene: 'sc_villefort_mansion',
       config: {
         kind: 'clue_board',
         title: '首席检察官 · 危局暗档梳理板',
@@ -455,7 +455,7 @@ export const vil_ch3: ChapterData = {
     v3_04_present: {
       id: 'v3_04_present',
       type: 'present_evidence',
-      scene: 'sc_villefort_office',
+      scene: 'sc_villefort_mansion',
       locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
       speaker: '瓦朗蒂娜',
       character: 'valentine',

@@ -27,12 +27,26 @@ const SCENE_STYLES: Record<
     overlayType: 'sun',
     particle: 'sea'
   },
+  sc_catalan_village: {
+    bg: 'linear-gradient(180deg, #1f3352 0%, #5e4c49 48%, #8e6746 76%, #141722 100%)',
+    label: '马赛 · 加泰罗尼亚海崖渔村',
+    accent: '#f3be78',
+    overlayType: 'sun',
+    particle: 'sea'
+  },
   sc_villefort_office: {
     bg: 'linear-gradient(180deg, #0d1626 0%, #1a2740 50%, #2b1d1c 100%)',
     label: '马赛司法署 · 审讯室',
     accent: '#8ca6cc',
     overlayType: 'moon',
     particle: 'dust'
+  },
+  sc_villefort_mansion: {
+    bg: 'linear-gradient(180deg, #0b1120 0%, #1f1722 52%, #150e12 100%)',
+    label: '巴黎 · 圣奥诺雷街维尔福公馆',
+    accent: '#9fb4d4',
+    overlayType: 'moon',
+    particle: 'rain'
   },
   sc_chateau_if: {
     bg: 'linear-gradient(180deg, #070a10 0%, #141a24 55%, #0a0d12 100%)',
@@ -73,6 +87,13 @@ const SCENE_STYLES: Record<
     bg: 'linear-gradient(180deg, #0b101d 0%, #211d2b 48%, #0d0f18 100%)',
     label: '巴黎 · 贵族院与重罪法庭',
     accent: '#d4af6a',
+    overlayType: 'spotlight',
+    particle: 'dust'
+  },
+  sc_paris_bourse: {
+    bg: 'linear-gradient(180deg, #18130d 0%, #332518 48%, #100e14 100%)',
+    label: '巴黎 · 丹格拉尔银行与交易所',
+    accent: '#e2b96c',
     overlayType: 'spotlight',
     particle: 'dust'
   },

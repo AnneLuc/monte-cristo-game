@@ -36,7 +36,7 @@ export const ROUTES: Record<RouteId, RouteMeta> = {
     tagline: '一眼认出故人，一念守护吾子',
     description: '从加泰罗尼亚渔村的漫长等待，到巴黎沙龙凭“面包与盐”认出伯爵真身，在昔日挚爱与亲生儿子之间走上命运钢丝。',
     portrait: 'mercedes',
-    backdrop: 'sc_mercedes_night',
+    backdrop: 'sc_catalan_village',
     accentColor: '#D98E9A',
     badgeText: '视角 · 4 幕',
     statLabels: {
@@ -62,7 +62,7 @@ export const ROUTES: Record<RouteId, RouteMeta> = {
     tagline: '法袍之下，人人皆有隐秘',
     description: '以国王首席检察官的“反派罗生门”视角亲历马赛焚信、欧特伊晚宴惊魂与重罪法庭崩塌——在权术求生与卸袍赎罪之间抉择。',
     portrait: 'villefort',
-    backdrop: 'sc_villefort_office',
+    backdrop: 'sc_villefort_mansion',
     accentColor: '#8B9CB8',
     badgeText: '视角 · 4 幕',
     statLabels: {
@@ -88,7 +88,7 @@ export const ROUTES: Record<RouteId, RouteMeta> = {
     tagline: '六百万法郎的盛宴，一只烤鸡的终局',
     description: '从马赛船行左手写信起步，化身巴黎金融巨鳄操盘杠杆公债，亲身迎战无限信用证与西班牙假电报的挤兑风暴。',
     portrait: 'danglars',
-    backdrop: 'sc_paris_chamber',
+    backdrop: 'sc_paris_bourse',
     accentColor: '#C9974A',
     badgeText: '视角 · 4 幕',
     statLabels: {
