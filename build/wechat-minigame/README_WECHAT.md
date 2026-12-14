@@ -24,3 +24,12 @@
 ```bash
 npm run sync:wx --prefix /Users/wdh/.gemini/antigravity/scratch/monte-cristo-game/build/app
 ```
+
+## 微信流量主激励视频变现配置（无需版号，累计 1000 UV 即可开通）
+
+本工程已在 `src/ads.js` 中预埋 3 个零打扰主动触发的激励视频位：
+1. `unlock_route`：新角色视角（梅塞苔丝 / 维尔福 / 丹格拉尔）第 1 幕免费试玩后，看 1 次激励视频永久解锁全 4 幕；
+2. `faria_hint`：证物指证、点词破谎、侦探连线板、信号塔谜题中的「🕯 法利亚神父锦囊」；
+3. `coffee_tip`：结局页底部「☕ 请作者喝杯马赛咖啡（随心赞赏）」自愿支持位（纯自愿，不锁任何内容）。
+
+开通微信公众平台「流量主」并创建激励视频广告位后，打开 `build/wechat-minigame/src/ads.js`，将顶部的 `AD_UNIT_IDS` 替换成你自己的 `adunit-xxxxxxxxxxxxxxxx` 即可自动切换为官方真实广告结算收益；未填写前自动走 1.6 秒内测演示过渡，绝不卡关。

@@ -57,6 +57,9 @@
 - **工程目录**：`build/wechat-minigame/`（整包仅 **2.3 MB**，远低于微信小游戏 4 MB 主包红线，零服务器、零 DOM 依赖，可直接导入微信开发者工具测试号或个人/企业 AppID 真机预览）。
 - **单源自动同步脚本**：`build/app/scripts/sync-wechat-minigame.mjs`（`npm run sync:wx`），一键将 H5 的 21 幕 295 节点、18 结局、22 密档、罗生门时间轴与全部 30 张高清油画打包同步至 `build/wechat-minigame/`。
 - **原生特性完整适配**：自动避让微信右上角胶囊按钮、微信好友转发与朋友圈分享、微信原生 `wx.createWebAudioContext()` 古典配乐与音效、60fps 粒子、双人同框油画立绘、全部 6 种纯 Canvas 触控小游戏 + 巴黎棋局沙盘 + 四大可滚动抽屉弹窗，并附详尽 `README_WECHAT.md` 3 步导入指南。
+- **轻商业化预埋（零打扰、不锁正篇）**：
+  - 微信小游戏 `src/ads.js` 预埋 3 个 `wx.createRewardedVideoAd` 激励视频位（`unlock_route` 新视角全 4 幕解锁、`faria_hint` 法利亚神父锦囊、`coffee_tip` 结局自愿咖啡支持，未填 `adUnitId` 前走优雅 1.6s 内测演示）；
+  - 双端结局页最底部均新增极克制的「☕ 请作者喝杯马赛咖啡（随心赞赏）」按钮与典雅致谢弹窗（纯自愿，绝不锁任何内容；H5 预留 `assets/tip_qr.jpg` 赞赏码开关 `HAS_TIP_QR`）。
 
 ## 后续扩展建议
 - 继续新增海黛（流亡与证人线）或瓦朗蒂娜（豪门惊魂线）视角；

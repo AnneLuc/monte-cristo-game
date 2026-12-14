@@ -4,6 +4,7 @@ import { CONVERGENCE_REQUIRED_ROUTES, ROUTES } from '../data/routes';
 import { EndingId, GameState } from '../types/game';
 import { EndingPosterModal } from './EndingPosterModal';
 import { SceneBackdrop } from './SceneBackdrop';
+import { TipModal } from './TipModal';
 
 interface Props {
   endingId: EndingId;
@@ -25,6 +26,7 @@ export const EndingScreen: React.FC<Props> = ({
   onReturnTitle
 }) => {
   const [posterOpen, setPosterOpen] = useState(false);
+  const [tipOpen, setTipOpen] = useState(false);
   const ending = ENDINGS[endingId];
   const routeMeta = ROUTES[ending.routeId];
   const routeClueTotal = routeMeta.clueIds.length;
@@ -191,6 +193,23 @@ export const EndingScreen: React.FC<Props> = ({
           <button className="secondary-btn" onClick={onReturnTitle}>
             返回命运书架 · 切换其他视角
           </button>
+          <button
+            type="button"
+            onClick={() => setTipOpen(true)}
+            style={{
+              marginTop: 2,
+              padding: '8px 12px',
+              borderRadius: 999,
+              background: 'rgba(15, 20, 32, 0.56)',
+              border: '1px solid rgba(212, 175, 106, 0.28)',
+              color: '#d9c59d',
+              fontSize: 11.5,
+              cursor: 'pointer',
+              letterSpacing: '0.04em'
+            }}
+          >
+            ☕ 请作者喝杯马赛咖啡（随心赞赏）
+          </button>
         </div>
       </div>
 
@@ -199,6 +218,13 @@ export const EndingScreen: React.FC<Props> = ({
           endingId={endingId}
           state={state}
           onClose={() => setPosterOpen(false)}
+        />
+      )}
+
+      {tipOpen && (
+        <TipModal
+          endingTitle={ending.title}
+          onClose={() => setTipOpen(false)}
         />
       )}
     </div>

@@ -38,3 +38,6 @@ export const INSTALLED_SCENES = new Set<SceneId>([
   'sc_villefort_mansion',
   'sc_villefort_office'
 ]);
+
+/** 若已放入微信赞赏码 public/assets/tip_qr.jpg，将此开关改为 true 即可在赞赏弹窗内自动展示 */
+export const HAS_TIP_QR = false;

@@ -31,11 +31,13 @@
     var flashEffect = null; // { kind, expiresAt }
 
     // Sub-modals & interactive overlays
-    var modal = null; // null | 'clues' | 'chapters' | 'endings' | 'rashomon'
+    var modal = null; // null | 'clues' | 'chapters' | 'endings' | 'rashomon' | 'coffee' | 'hint'
     var modalRouteTab = 'dantes';
     var modalRashomonIdx = 0;
     var modalSelectedClue = null;
     var modalScrollY = 0;
+    var fariaHintText = '';
+    var coffeeSupportedCount = 0;
 
     // Typewriter state
     var typedChars = 0;
@@ -63,6 +65,7 @@
         unlockedChapters: unlockedChapters,
         unlockedEndings: saved.unlockedEndings || [],
         completedRoutes: saved.completedRoutes || [],
+        unlockedRoutes: saved.unlockedRoutes && saved.unlockedRoutes.length ? saved.unlockedRoutes : ['dantes'],
         achievements: saved.achievements || []
       };
     }
@@ -361,6 +364,57 @@
       persistCurrentRun();
     }
 
+    function isRouteFullUnlocked(routeId) {
+      if (routeId === 'dantes' || routeId === 'convergence') return true;
+      return (meta.unlockedRoutes || []).indexOf(routeId) !== -1;
+    }
+
+    function unlockFullRoute(routeId) {
+      if (!meta.unlockedRoutes) meta.unlockedRoutes = ['dantes'];
+      if (meta.unlockedRoutes.indexOf(routeId) === -1) {
+        meta.unlockedRoutes.push(routeId);
+        saveMeta(meta);
+      }
+      var r = ROUTES[routeId];
+      showBannerToast('ach', (r ? r.shortName : '') + '全 4 幕已永久解锁', '✦ 典藏视角礼遇开启');
+    }
+
+    function getFariaHintForCurrentNode() {
+      var node = getCurrentNode();
+      if (node.type === 'present_evidence') {
+        var names = [];
+        for (var k = 0; k < (node.expectedClueIds || []).length; k++) {
+          var cl = CLUES[node.expectedClueIds[k]];
+          if (cl) names.push('【' + cl.name + '】');
+        }
+        return '法利亚神父低声指点：“不要被表象迷惑，直接翻开密档手札出示 ' + (names.join(' 或 ') || '关键旧证') + '，便能一击击穿对方防线！”';
+      }
+      if (node.type === 'minigame' && node.config) {
+        if (node.config.kind === 'spot_contradiction') {
+          var lieSeg = null;
+          for (var s = 0; s < node.config.segments.length; s++) {
+            if (node.config.segments[s].isLie) lieSeg = node.config.segments[s];
+          }
+          return '法利亚神父低声指点：“仔细看对方说到——『' + (lieSeg ? lieSeg.text.slice(0, 26) + '…' : '前后矛盾之处') + '』那一段，正是致命破绽！”';
+        }
+        if (node.config.kind === 'telegraph_puzzle') {
+          return '法利亚神父低声指点：“三组信号臂杆的正确角度依次为：' + node.config.codeHints.join(' → ') + '。”';
+        }
+        if (node.config.kind === 'clue_board') {
+          var firstUnmatched = null;
+          for (var p = 0; p < node.config.pairs.length; p++) {
+            if (!mgState || mgState.matched.indexOf(node.config.pairs[p].leftId) === -1) {
+              firstUnmatched = node.config.pairs[p];
+              break;
+            }
+          }
+          if (firstUnmatched) {
+            return '法利亚神父低声指点：“先将【' + firstUnmatched.leftLabel + '】与【' + firstUnmatched.rightLabel.slice(0, 18) + '…】连上线吧！”';
+          }
+        }
+      }
+      return '法利亚神父微笑道：“保持冷静与耐心——等待与希望，答案就在你方才读过的线索之中。”';
+    }
     function resolveFinalEnding() {
       var rid = state.routeId;
       var mercy = state.mercy;
@@ -703,6 +757,19 @@
       addModalScrollY: function (dy, maxScroll) {
         modalScrollY = Math.max(0, Math.min(maxScroll || 0, modalScrollY + dy));
       },
+      isRouteFullUnlocked: isRouteFullUnlocked,
+      unlockFullRoute: unlockFullRoute,
+      openFariaHint: function () {
+        fariaHintText = getFariaHintForCurrentNode();
+        modal = 'hint';
+        modalScrollY = 0;
+      },
+      getFariaHintText: function () { return fariaHintText; },
+      recordCoffeeSupport: function () {
+        coffeeSupportedCount += 1;
+        showBannerToast('ach', '感谢请喝马赛咖啡！', '☕ 你的心意已收到');
+      },
+      getCoffeeSupportedCount: function () { return coffeeSupportedCount; },
       isPropOpened: function () { return propOpened; },
       setPropOpened: function (v) { propOpened = v; },
       getMgState: function () { return mgState; },

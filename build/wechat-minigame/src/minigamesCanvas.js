@@ -1,6 +1,6 @@
 // Canvas 2D interactive overlays: PropModal, IdentityOverlay, all 6 Minigames & ParisBoard
 (function (root) {
-  function createOverlayRenderer(UI, DATA, runtime, audio) {
+  function createOverlayRenderer(UI, DATA, runtime, audio, ads) {
     function renderIdentitySwitch(ctx, W, H, node, hits, engine) {
       var idMeta = DATA.IDENTITIES[node.identity] || DATA.IDENTITIES.dantes;
       ctx.fillStyle = 'rgba(7, 10, 18, 0.9)';
@@ -436,6 +436,12 @@
           UI.drawButton(ctx, cardX + 20, cardY + cardH - 56, cardW - 40, 44, '真相全貌已连线！继续推进 →', 'primary', hits, function () {
             engine.completeMinigame({ perfect: mg.mistakes === 0, achievementId: cCfg.achievementId });
           });
+        } else if (ads) {
+          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, '🕯 法利亚神父锦囊（激励提示）', 'secondary', hits, function () {
+            ads.showRewardedAd('faria_hint', '法利亚神父锦囊', function () {
+              engine.openFariaHint();
+            });
+          }, { fontSize: 11.5 });
         }
         return;
       }
@@ -511,6 +517,12 @@
           UI.drawButton(ctx, cardX + 20, cardY + cardH - 56, cardW - 40, 44, '拆穿谎言，乘胜追击 →', 'primary', hits, function () {
             engine.completeMinigame({ perfect: mg.mistakes === 0, achievementId: sCfg.achievementId });
           });
+        } else if (ads) {
+          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, '🕯 法利亚神父锦囊（看激励获取破绽提示）', 'secondary', hits, function () {
+            ads.showRewardedAd('faria_hint', '法利亚神父锦囊', function () {
+              engine.openFariaHint();
+            });
+          }, { fontSize: 11.5 });
         }
         return;
       }
@@ -587,6 +599,12 @@
             audio.playSfx('present_ok');
             engine.completeMinigame({ perfect: true, achievementId: tCfg.achievementId });
           });
+        } else if (ads) {
+          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, '🕯 法利亚神父锦囊（获取信号臂角度）', 'secondary', hits, function () {
+            ads.showRewardedAd('faria_hint', '法利亚神父锦囊', function () {
+              engine.openFariaHint();
+            });
+          }, { fontSize: 11.5 });
         }
         return;
       }

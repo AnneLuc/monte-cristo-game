@@ -27,7 +27,7 @@
     triumph: '锋芒'
   };
 
-  function createRenderer(runtime, UI, OVERLAYS, DATA, engine, audio) {
+  function createRenderer(runtime, UI, OVERLAYS, DATA, engine, audio, ads) {
     var W = runtime.width;
     var H = runtime.height;
     var ctx = runtime.ctx;
@@ -337,8 +337,9 @@
         }
       });
 
-      // Primary Start / Continue CTA
+      // Primary Start / Continue CTA (with Rewarded Ad Full-Route Unlock for new perspectives)
       var ctaY = convY + 55;
+      var fullUnlocked = engine.isRouteFullUnlocked(selectedRoute);
       if (saves[selectedRoute]) {
         var leftW = (W - 40) * 0.58;
         var rightW = W - 40 - leftW;
@@ -348,6 +349,18 @@
         UI.drawButton(ctx, 24 + leftW, ctaY, rightW, 42, '重开本视角', 'secondary', hits, function () {
           engine.startRoute(selectedRoute);
         });
+      } else if (!fullUnlocked && ads) {
+        var trialW = (W - 40) * 0.46;
+        var unlockW = W - 40 - trialW;
+        UI.drawButton(ctx, 16, ctaY, trialW, 42, '免费试玩第 1 幕', 'secondary', hits, function () {
+          engine.startRoute(selectedRoute);
+        }, { fontSize: 12 });
+        UI.drawButton(ctx, 24 + trialW, ctaY, unlockW, 42, '🎬 激励解锁全 4 幕', 'primary', hits, function () {
+          ads.showRewardedAd('unlock_route', '永久解锁【' + route.shortName + '】全 4 幕', function () {
+            engine.unlockFullRoute(selectedRoute);
+            engine.startRoute(selectedRoute);
+          });
+        }, { fontSize: 12 });
       } else {
         UI.drawButton(ctx, 16, ctaY, W - 32, 42, '开启【' + route.shortName + '】视角 · ' + route.title, 'primary', hits, function () {
           engine.startRoute(selectedRoute);
@@ -618,6 +631,27 @@
         ctx.font = '700 11.5px "PingFang SC", sans-serif';
         ctx.fillText('⚖ 证物指证时刻', 28, pbY + 14);
 
+        if (ads) {
+          UI.drawButton(
+            ctx,
+            W - 122,
+            pbY + 10,
+            96,
+            24,
+            '🕯 神父锦囊',
+            'secondary',
+            hits,
+            function () {
+              ads.showRewardedAd('faria_hint', '法利亚神父锦囊', function () {
+                engine.openFariaHint();
+              });
+            },
+            { radius: 12, fontSize: 10.5 }
+          );
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+        }
+
         ctx.fillStyle = '#fff3dc';
         ctx.font = '600 13px "Songti SC", "PingFang SC", serif';
         var stLines = UI.wrapText(ctx, node.speaker + '：' + node.statement, W - 56);
@@ -657,9 +691,34 @@
           ctx.fillText(epLines[el], W / 2, H * 0.47 + el * 22);
         }
 
-        UI.drawButton(ctx, 56, H * 0.62, W - 112, 46, node.resolveFinalEnding ? '揭晓命运终局 →' : '进入下一幕 →', 'primary', hits, function () {
-          engine.advanceChapterEnd();
-        });
+        var needUnlockNext =
+          !node.resolveFinalEnding &&
+          node.nextChapterId &&
+          !engine.isRouteFullUnlocked(st.routeId);
+        UI.drawButton(
+          ctx,
+          44,
+          H * 0.62,
+          W - 88,
+          46,
+          node.resolveFinalEnding
+            ? '揭晓命运终局 →'
+            : needUnlockNext
+            ? '🎬 激励解锁全 4 幕并继续 →'
+            : '进入下一幕 →',
+          'primary',
+          hits,
+          function () {
+            if (needUnlockNext && ads) {
+              ads.showRewardedAd('unlock_route', '永久解锁【' + routeMeta.shortName + '】全 4 幕', function () {
+                engine.unlockFullRoute(st.routeId);
+                engine.advanceChapterEnd();
+              });
+            } else {
+              engine.advanceChapterEnd();
+            }
+          }
+        );
       } else if (node.type === 'identity_switch') {
         OVERLAYS.renderIdentitySwitch(ctx, W, H, node, hits, engine);
       } else if (node.type === 'prop') {
@@ -729,10 +788,10 @@
       ctx.fillText(end.subtitle, W / 2, y);
       y += 26;
 
-      // Parchment Letter
+      // Parchment Letter (reserve extra 36px at bottom for subtle Marseilles Coffee button)
       var cardX = 16;
       var cardW = W - 32;
-      var cardH = Math.max(220, H - y - runtime.safeBottom - (canConv || end.isBadEnd ? 216 : 168));
+      var cardH = Math.max(190, H - y - runtime.safeBottom - (canConv || end.isBadEnd ? 250 : 204));
       UI.drawRoundRect(ctx, cardX, y, cardW, cardH, 14);
       ctx.fillStyle = '#f2e6cd';
       ctx.fill();
@@ -821,6 +880,31 @@
       UI.drawButton(ctx, 24 + half, btnY, half, 38, '返回命运书架', 'secondary', hits, function () {
         engine.returnToTitle();
       }, { fontSize: 12 });
+      btnY += 44;
+
+      // Subtle, completely voluntary Marseilles Coffee support button at the very bottom
+      UI.drawButton(
+        ctx,
+        32,
+        btnY,
+        W - 64,
+        30,
+        '☕ 请作者喝杯马赛咖啡（随心赞赏）',
+        'secondary',
+        hits,
+        function () {
+          audio.playSfx('tap');
+          engine.openModal('coffee');
+        },
+        {
+          radius: 15,
+          fontSize: 11,
+          bold: false,
+          bg: 'rgba(18, 22, 34, 0.52)',
+          borderColor: 'rgba(212, 175, 106, 0.28)',
+          textColor: '#d9c59d'
+        }
+      );
     }
 
     /* ==================== DRAWER MODALS (Clues / Chapters / Endings / Rashomon) ==================== */
@@ -845,7 +929,9 @@
         clues: '📜 密档手札',
         chapters: '📚 多视角章节回溯（21 幕）',
         endings: '🏆 结局图鉴（18 大命运）',
-        rashomon: '⏳ 1815–1838 罗生门时间轴'
+        rashomon: '⏳ 1815–1838 罗生门时间轴',
+        coffee: '☕ 马赛咖啡馆 · 随心赞赏',
+        hint: '🕯 法利亚神父锦囊'
       };
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
@@ -1138,6 +1224,91 @@
             cursorY += boxH + 10;
           })(ev.entries[re]);
         }
+      } else if (kind === 'hint') {
+        var fImg = runtime.getImage('assets/portraits/faria.jpg');
+        ctx.save();
+        UI.drawArchPath(ctx, W / 2 - 48, bodyTop + 14, 96, 122, 16);
+        ctx.clip();
+        if (fImg) UI.drawCoverImage(ctx, fImg, W / 2 - 48, bodyTop + 14, 96, 122, true);
+        ctx.restore();
+        UI.drawArchPath(ctx, W / 2 - 48, bodyTop + 14, 96, 122, 16);
+        ctx.strokeStyle = '#d4af6a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        var hintText = engine.getFariaHintText();
+        UI.drawRoundRect(ctx, 20, bodyTop + 152, W - 40, 150, 14);
+        ctx.fillStyle = '#f2e6cd';
+        ctx.fill();
+        ctx.strokeStyle = '#a88346';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#2d2013';
+        ctx.font = '600 13.5px "Songti SC", "PingFang SC", serif';
+        var hLines = UI.wrapText(ctx, hintText, W - 76);
+        for (var hi = 0; hi < hLines.length; hi++) {
+          ctx.fillText(hLines[hi], 38, bodyTop + 172 + hi * 22);
+        }
+
+        UI.drawButton(ctx, 36, bodyTop + 324, W - 72, 44, '多谢恩师指点，返回破局 →', 'primary', hits, function () {
+          audio.playSfx('tap');
+          engine.closeModal();
+        });
+      } else if (kind === 'coffee') {
+        UI.drawRoundRect(ctx, 18, bodyTop + 12, W - 36, 218, 14);
+        ctx.fillStyle = '#f2e6cd';
+        ctx.fill();
+        ctx.strokeStyle = '#a88346';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#6c4920';
+        ctx.font = '700 15px "Songti SC", serif';
+        ctx.fillText('致穿过马赛风暴的旅人', W / 2, bodyTop + 28);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#2d2013';
+        ctx.font = '500 12.5px "Songti SC", "PingFang SC", serif';
+        var note =
+          '感谢你读完这本《基督山：归来手札》！本作由独立创作者基于大仲马公版名著原创改编，全篇绝不锁主线结局，也不设任何体力或强制弹窗。\n\n如果你喜欢这 30 幅古典油画与四重罗生门故事，欢迎用零花钱之外最温柔的方式请作者喝一杯虚拟马赛咖啡：';
+        var cLines = UI.wrapText(ctx, note, W - 68);
+        for (var ci = 0; ci < cLines.length; ci++) {
+          ctx.fillText(cLines[ci], 34, bodyTop + 56 + ci * 20);
+        }
+
+        UI.drawButton(ctx, 24, bodyTop + 250, W - 48, 44, '🎬 看 1 次支持广告 · 请喝马赛咖啡', 'primary', hits, function () {
+          if (ads) {
+            ads.showRewardedAd('coffee_tip', '支持作者一杯马赛咖啡', function () {
+              engine.recordCoffeeSupport();
+              engine.closeModal();
+            });
+          } else {
+            engine.recordCoffeeSupport();
+            engine.closeModal();
+          }
+        }, { fontSize: 12.5 });
+
+        UI.drawButton(ctx, 24, bodyTop + 306, W - 48, 42, '📨 分享给 1 位微信好友（免费助力）', 'secondary', hits, function () {
+          audio.playSfx('seal');
+          var ok = runtime.shareToFriend('刚打通了《基督山：归来手札》！4 视角古典油画互动剧太绝了，强烈推荐！');
+          if (!ok) runtime.showToast('感谢分享心意！真机可直接发送给好友');
+          engine.closeModal();
+        }, { fontSize: 12 });
+
+        var count = engine.getCoffeeSupportedCount();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#9aa4b8';
+        ctx.font = '500 11px "PingFang SC", sans-serif';
+        ctx.fillText(
+          count > 0 ? '✦ 本次已请作者喝了 ' + count + ' 杯马赛咖啡，万分感激！' : '纯自愿支持，不解锁也不限制任何游戏内容',
+          W / 2,
+          bodyTop + 368
+        );
       }
 
       ctx.restore();
@@ -1207,6 +1378,39 @@
       else if (scr === 'ending') renderEnding();
 
       if (engine.getModal()) renderModal();
+
+      // Rewarded Ad preview overlay when adUnitId is not yet configured (dev/internal test)
+      var adPrev = ads && ads.getPreviewOverlay();
+      if (adPrev) {
+        hits.length = 0;
+        ctx.fillStyle = 'rgba(5, 8, 15, 0.92)';
+        ctx.fillRect(0, 0, W, H);
+        UI.drawRoundRect(ctx, 28, H * 0.36, W - 56, 168, 16);
+        ctx.fillStyle = 'rgba(18, 24, 38, 0.98)';
+        ctx.fill();
+        ctx.strokeStyle = '#e2be76';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f0d9a8';
+        ctx.font = '700 15px "Songti SC", serif';
+        ctx.fillText('🎬 ' + adPrev.label, W / 2, H * 0.36 + 42);
+
+        ctx.fillStyle = '#aeb8cc';
+        ctx.font = '500 11.5px "PingFang SC", sans-serif';
+        ctx.fillText('微信流量主激励视频预埋位（开通后将播放官方广告）', W / 2, H * 0.36 + 76);
+
+        var pRatio = Math.min(1, (Date.now() - adPrev.startedAt) / adPrev.durationMs);
+        UI.drawRoundRect(ctx, 56, H * 0.36 + 112, W - 112, 10, 5);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fill();
+        UI.drawRoundRect(ctx, 56, H * 0.36 + 112, Math.max(10, (W - 112) * pRatio), 10, 5);
+        ctx.fillStyle = '#e8c882';
+        ctx.fill();
+      }
+
       renderToastAndFx();
     }
 
