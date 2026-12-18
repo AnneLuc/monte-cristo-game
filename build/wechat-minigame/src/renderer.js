@@ -78,15 +78,37 @@
         activePressHit.onUp(pt);
       }
       activePressHit = null;
-      if (downPt && movedDist < 12) {
+      var tapThreshold = activeScrollMax > 0 ? 18 : 28;
+      if (downPt && movedDist < tapThreshold) {
+        var matched = false;
         for (var i = hits.length - 1; i >= 0; i--) {
           var h = hits[i];
           if (pt.x >= h.x && pt.x <= h.x + h.w && pt.y >= h.y && pt.y <= h.y + h.h) {
             if (h.onTap) h.onTap(pt);
+            matched = true;
             break;
           }
         }
+        // Fallback to touch-down coordinate if finger drifted slightly on release (HarmonyOS high-Hz touch)
+        if (!matched) {
+          for (var j = hits.length - 1; j >= 0; j--) {
+            var h2 = hits[j];
+            if (downPt.x >= h2.x && downPt.x <= h2.x + h2.w && downPt.y >= h2.y && downPt.y <= h2.y + h2.h) {
+              if (h2.onTap) h2.onTap(downPt);
+              break;
+            }
+          }
+        }
       }
+      downPt = null;
+      lastPt = null;
+    });
+
+    runtime.onPointer('cancel', function () {
+      if (activePressHit && activePressHit.onUp) {
+        activePressHit.onUp({ x: 0, y: 0 });
+      }
+      activePressHit = null;
       downPt = null;
       lastPt = null;
     });
@@ -276,8 +298,9 @@
         { radius: 14, fontSize: 11 }
       );
 
-      // Header
-      var titleY = topY + 38;
+      // Header (compact gracefully on shorter screens such as 16:9 / split-screen HarmonyOS)
+      var compactScreen = H < 740;
+      var titleY = topY + (compactScreen ? 32 : 38);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillStyle = '#e7cf9d';
@@ -285,14 +308,14 @@
       ctx.fillText('LE COMTE DE MONTE-CRISTO · 微信小游戏版', W / 2, titleY);
 
       ctx.fillStyle = '#fff5e0';
-      ctx.font = '700 24px "Songti SC", "PingFang SC", serif';
-      ctx.fillText('基督山：归来手札', W / 2, titleY + 16);
+      ctx.font = '700 ' + (compactScreen ? 22 : 24) + 'px "Songti SC", "HarmonyOS Sans", "PingFang SC", serif';
+      ctx.fillText('基督山：归来手札', W / 2, titleY + 15);
 
       // Showcase Card
       var cardX = 16;
-      var cardY = titleY + 52;
+      var cardY = titleY + (compactScreen ? 46 : 52);
       var cardW = W - 32;
-      var cardH = 114;
+      var cardH = compactScreen ? 104 : 114;
       UI.drawRoundRect(ctx, cardX, cardY, cardW, cardH, 14);
       ctx.fillStyle = 'rgba(11, 16, 28, 0.82)';
       ctx.fill();
@@ -1659,6 +1682,10 @@
     }
 
     function renderFrame() {
+      // Lock virtual coordinate transform every frame & sync live W/H (critical for HarmonyOS & foldables)
+      if (runtime.beginFrame) runtime.beginFrame();
+      W = runtime.width;
+      H = runtime.height;
       hits.length = 0;
       activeScrollMax = 0;
 
