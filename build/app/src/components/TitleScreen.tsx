@@ -119,13 +119,13 @@ export const TitleScreen: React.FC<Props> = ({
           style={{
             margin: '0 0 8px',
             fontFamily: 'var(--font-serif)',
-            fontSize: 23,
-            letterSpacing: '0.1em',
+            fontSize: 25,
+            letterSpacing: '0.2em',
             color: '#fff4df',
             textShadow: '0 4px 18px rgba(0, 0, 0, 0.8)'
           }}
         >
-          基督山：归来手札
+          孤岛归帆
         </h1>
 
         {/* Selected Route Showcase Card */}

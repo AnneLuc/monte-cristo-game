@@ -263,12 +263,12 @@
 
     // WeChat Share (Friend + Timeline) & Favorite (onAddToFavorites + Launch Scene Detection)
     var sharePayload = {
-      title: '《基督山：归来手札》四视角古典油画互动推理剧，等你来破局！',
+      title: '《孤岛归帆》四视角古典油画互动推理剧，等你来破局！',
       imageUrl: 'assets/scenes/sc_sunrise_sea.jpg',
       query: 'route=dantes&from=share'
     };
     var favoritePayload = {
-      title: '《基督山：归来手札》· 多视角罗生门',
+      title: '《孤岛归帆》· 多视角罗生门',
       imageUrl: 'assets/scenes/sc_sunrise_sea.jpg',
       query: 'route=dantes&from=favorite'
     };

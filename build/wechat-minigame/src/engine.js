@@ -183,16 +183,16 @@
       if (screen === 'ending' && activeEnding && DATA.ENDINGS[activeEnding.endingId]) {
         var end = DATA.ENDINGS[activeEnding.endingId];
         runtime.setShareAndFavoriteContext({
-          title: '我在《基督山：归来手札》打出了【' + end.title + '】结局，你敢来挑战吗？',
-          favTitle: '《基督山：归来手札》· ' + end.title,
+          title: '我在《孤岛归帆》打出了【' + end.title + '】结局，你敢来挑战吗？',
+          favTitle: '《孤岛归帆》· ' + end.title,
           imageUrl: 'assets/scenes/' + end.scene + '.jpg',
           query: 'route=' + end.routeId + '&from=share',
           favQuery: 'route=' + end.routeId + '&from=favorite'
         });
       } else {
         runtime.setShareAndFavoriteContext({
-          title: '《基督山：归来手札》· 以【' + r.shortName + '】视角重走 1815 命运罗生门！',
-          favTitle: '《基督山：归来手札》· ' + r.shortName + '视角',
+          title: '《孤岛归帆》· 以【' + r.shortName + '】视角重走 1815 命运罗生门！',
+          favTitle: '《孤岛归帆》· ' + r.shortName + '视角',
           imageUrl: 'assets/scenes/' + (screen === 'play' ? state.scene : r.backdrop) + '.jpg',
           query: 'route=' + rid + '&from=share',
           favQuery: 'route=' + rid + '&from=favorite'

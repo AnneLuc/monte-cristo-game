@@ -61,7 +61,7 @@ if (totalPages <= 60) {
   }
 }
 
-const headerTitle = '基督山归来手札互动叙事小游戏软件 V1.0';
+const headerTitle = '孤岛归帆互动叙事小游戏软件 V1.0';
 const formatted = selectedPages
   .map(
     (pg) =>
@@ -73,11 +73,11 @@ const formatted = selectedPages
 const codePath = path.join(outDir, '01_源程序鉴别材料_V1.0.txt');
 fs.writeFileSync(codePath, formatted, 'utf8');
 
-const manual = `# 《基督山归来手札互动叙事小游戏软件 V1.0》软件设计及使用说明书
+const manual = `# 《孤岛归帆互动叙事小游戏软件 V1.0》软件设计及使用说明书
 
 ## 1. 软件基本信息
-- **软件全称**：基督山归来手札互动叙事小游戏软件
-- **软件简称**：基督山归来手札
+- **软件全称**：孤岛归帆互动叙事小游戏软件
+- **软件简称**：孤岛归帆
 - **版本号**：V1.0
 - **软件分类**：应用软件 / 互动叙事与文化益智类移动小游戏软件
 - **开发语言与技术栈**：JavaScript (ES6+)、TypeScript、HTML5 Canvas 2D、Web Audio API

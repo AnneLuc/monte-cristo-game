@@ -110,7 +110,7 @@ export const conv_ch1: ChapterData = {
       speaker: '命运见证者',
       character: 'faria',
       mood: 'warm',
-      prompt: '走过重重罗生门，在合上这本《基督山：归来手札》的最后一页前，你想在扉页留下怎样的终极题记？',
+      prompt: '走过重重罗生门，在合上这部《孤岛归帆》的最后一页前，你想在扉页留下怎样的终极题记？',
       timedSeconds: 28,
       defaultOptionIndex: 0,
       options: [

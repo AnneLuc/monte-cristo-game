@@ -15,7 +15,7 @@ export const TipModal: React.FC<Props> = ({ endingTitle, onClose }) => {
 
   const handleCopyShare = () => {
     SoundEngine.play('seal');
-    const text = `我刚在《基督山：归来手札》打出了【${endingTitle}】结局！四视角古典油画互动推理剧，免费在线试玩：${SHARE_URL}`;
+    const text = `我刚在《孤岛归帆》打出了【${endingTitle}】结局！四视角古典油画互动推理剧，免费在线试玩：${SHARE_URL}`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).catch(() => {});
     }
@@ -55,7 +55,7 @@ export const TipModal: React.FC<Props> = ({ endingTitle, onClose }) => {
               致穿过 1815 马赛风暴的旅人
             </div>
             <p className="prop-paragraph" style={{ fontSize: 12.5, marginBottom: 8 }}>
-              感谢你读完这本《基督山：归来手札》！本作由独立创作者基于大仲马公版名著原创改编，30 幅古典油画、4 大视角与 18 重结局均开放畅玩，绝无强制弹窗与氪金门槛。
+              感谢你读完这部《孤岛归帆》！本作由独立创作者基于大仲马公版名著原创改编，30 幅古典油画、4 大视角与 18 重结局均开放畅玩，绝无强制弹窗与氪金门槛。
             </p>
             <p className="prop-paragraph" style={{ fontSize: 12.5, marginBottom: 0 }}>
               如果这段穿越二十三载风雪的旅程曾触动过你，欢迎请作者喝一杯虚拟的马赛咖啡，或把链接分享给同样热爱名著与推理的朋友！

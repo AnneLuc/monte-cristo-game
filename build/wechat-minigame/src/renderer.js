@@ -187,8 +187,8 @@
       ctx.fillText('LE COMTE DE MONTE-CRISTO', W / 2, H * 0.28);
 
       ctx.fillStyle = '#fff4df';
-      ctx.font = '700 28px "Songti SC", "PingFang SC", serif';
-      ctx.fillText('基督山：归来手札', W / 2, H * 0.34);
+      ctx.font = '700 30px "Songti SC", "HarmonyOS Sans", "PingFang SC", serif';
+      ctx.fillText('孤岛归帆', W / 2, H * 0.34);
 
       ctx.fillStyle = '#bfb49f';
       ctx.font = '500 12px "PingFang SC", sans-serif';
@@ -289,7 +289,7 @@
           audio.playSfx('seal');
           engine.recordShareAction();
           var ok = runtime.shareToFriend(
-            '《基督山：归来手札》· 以【' + route.shortName + '】视角重走 1815 命运罗生门！',
+            '《孤岛归帆》· 以【' + route.shortName + '】视角重走 1815 命运罗生门！',
             'assets/scenes/' + route.backdrop + '.jpg',
             'route=' + selectedRoute + '&from=share'
           );
@@ -308,8 +308,8 @@
       ctx.fillText('LE COMTE DE MONTE-CRISTO · 微信小游戏版', W / 2, titleY);
 
       ctx.fillStyle = '#fff5e0';
-      ctx.font = '700 ' + (compactScreen ? 22 : 24) + 'px "Songti SC", "HarmonyOS Sans", "PingFang SC", serif';
-      ctx.fillText('基督山：归来手札', W / 2, titleY + 15);
+      ctx.font = '700 ' + (compactScreen ? 24 : 26) + 'px "Songti SC", "HarmonyOS Sans", "PingFang SC", serif';
+      ctx.fillText('孤岛归帆', W / 2, titleY + 15);
 
       // Showcase Card
       var cardX = 16;
@@ -541,7 +541,7 @@
         audio.playSfx('seal');
         engine.recordShareAction();
         var ok = runtime.shareToFriend(
-          '我正在玩《基督山：归来手札》【' + route.shortName + '】视角，快来看看你能打出哪个结局！',
+          '我正在玩《孤岛归帆》【' + route.shortName + '】视角，快来看看你能打出哪个结局！',
           'assets/scenes/' + route.backdrop + '.jpg',
           'route=' + selectedRoute + '&from=share'
         );
@@ -1027,7 +1027,7 @@
         audio.playSfx('seal');
         engine.recordShareAction();
         var ok = runtime.shareToFriend(
-          '我在《基督山：归来手札》打出了【' + end.title + '】结局！你也来挑战吧',
+          '我在《孤岛归帆》打出了【' + end.title + '】结局！你也来挑战吧',
           'assets/scenes/' + end.scene + '.jpg',
           'route=' + end.routeId + '&from=share'
         );
@@ -1442,7 +1442,7 @@
         ctx.fillStyle = '#2d2013';
         ctx.font = '500 12.5px "Songti SC", "PingFang SC", serif';
         var note =
-          '感谢你读完这本《基督山：归来手札》！本作由独立创作者基于大仲马公版名著原创改编，全篇绝不锁主线结局，也不设任何体力或强制弹窗。\n\n如果你喜欢这 30 幅古典油画与四重罗生门故事，欢迎用零花钱之外最温柔的方式请作者喝一杯虚拟马赛咖啡：';
+          '感谢你读完这部《孤岛归帆》！本作由独立创作者基于大仲马公版名著原创改编，全篇绝不锁主线结局，也不设任何体力或强制弹窗。\n\n如果你喜欢这 30 幅古典油画与四重罗生门故事，欢迎用零花钱之外最温柔的方式请作者喝一杯虚拟马赛咖啡：';
         var cLines = UI.wrapText(ctx, note, W - 68);
         for (var ci = 0; ci < cLines.length; ci++) {
           ctx.fillText(cLines[ci], 34, bodyTop + 56 + ci * 20);
@@ -1474,7 +1474,7 @@
 
         UI.drawButton(ctx, 24, bodyTop + 306, W - 48, 42, '📨 分享给 1 位微信好友（免费助力）', 'secondary', hits, function () {
           audio.playSfx('seal');
-          var ok = runtime.shareToFriend('刚打通了《基督山：归来手札》！4 视角古典油画互动剧太绝了，强烈推荐！');
+          var ok = runtime.shareToFriend('刚打通了《孤岛归帆》！4 视角古典油画互动剧太绝了，强烈推荐！');
           if (!ok) runtime.showToast('感谢分享心意！真机可直接发送给好友');
           engine.closeModal();
         }, { fontSize: 12 });
@@ -1500,7 +1500,7 @@
         ctx.textBaseline = 'top';
         ctx.fillStyle = '#6c4920';
         ctx.font = '700 15.5px "Songti SC", serif';
-        ctx.fillText('两步收藏《基督山：归来手札》', W / 2, bodyTop + 28);
+        ctx.fillText('两步收藏《孤岛归帆》', W / 2, bodyTop + 28);
 
         ctx.textAlign = 'left';
         ctx.fillStyle = '#2d2013';
@@ -1599,7 +1599,7 @@
         ctx.font = '500 12.5px "PingFang SC", "Songti SC", sans-serif';
         var pvLines = UI.wrapText(
           ctx,
-          '欢迎来到《基督山：归来手札》！我们高度重视您的个人信息与隐私保护：\n\n1、本小游戏为纯本地离线互动剧，不会收集、上传或共享您的手机号、微信号、通讯录、相册、麦克风或地理位置等任何敏感个人信息。\n\n2、本小游戏仅使用微信本地存储（Storage）保存您的章节进度、密档与结局解锁记录；您可随时删除小游戏清除本地存档。\n\n3、点击“同意并翻开手札”即表示您已阅读并知晓本隐私保护指引。',
+          '欢迎来到《孤岛归帆》！我们高度重视您的个人信息与隐私保护：\n\n1、本小游戏为纯本地离线互动剧，不会收集、上传或共享您的手机号、微信号、通讯录、相册、麦克风或地理位置等任何敏感个人信息。\n\n2、本小游戏仅使用微信本地存储（Storage）保存您的章节进度、密档与结局解锁记录；您可随时删除小游戏清除本地存档。\n\n3、点击“同意并翻开手札”即表示您已阅读并知晓本隐私保护指引。',
           W - 68
         );
         for (var pl = 0; pl < pvLines.length; pl++) {

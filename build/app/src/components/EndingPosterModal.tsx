@@ -184,7 +184,7 @@ export const EndingPosterModal: React.FC<Props> = ({ endingId, state, onClose })
 
       ctx.fillStyle = '#fff5e2';
       ctx.font = '700 32px "Songti SC", "Noto Serif SC", Georgia, serif';
-      ctx.fillText('《基督山：归来手札》', W / 2, 140);
+      ctx.fillText('《孤岛归帆》', W / 2, 140);
 
       // Ending code badge pill
       const badgeText = ending.code;
@@ -391,7 +391,7 @@ export const EndingPosterModal: React.FC<Props> = ({ endingId, state, onClose })
     SoundEngine.play('seal');
     const a = document.createElement('a');
     a.href = dataUrl;
-    a.download = `基督山归来手札_${ending.title}.png`;
+    a.download = `孤岛归帆_${ending.title}.png`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -438,7 +438,7 @@ export const EndingPosterModal: React.FC<Props> = ({ endingId, state, onClose })
             <>
               <img
                 src={dataUrl}
-                alt={`《基督山：归来手札》${ending.title}纪念海报`}
+                alt={`《孤岛归帆》${ending.title}纪念海报`}
                 style={{
                   width: '100%',
                   maxWidth: 296,
