@@ -74,15 +74,9 @@
         return;
       }
 
-      // 2. 内测/未开通流量主预埋演示模式（1.6 秒优雅过渡后发放奖励，零卡关）
-      audio.playSfx('seal');
-      previewOverlay = {
-        slot: slot,
-        label: label || '流量主激励视频预埋位',
-        startedAt: Date.now(),
-        durationMs: 1600,
-        onReward: onReward
-      };
+      // 2. 首发纯净过审模式（未填写真实 adUnitId 时，不展示任何广告/预埋字样，直接发放礼遇）
+      audio.playSfx('present_ok');
+      if (onReward) onReward();
     }
 
     function tick() {
@@ -98,6 +92,9 @@
     return {
       AD_UNIT_IDS: AD_UNIT_IDS,
       isConfigured: function (slot) {
+        return Boolean(getUnitId(slot));
+      },
+      isLiveAd: function (slot) {
         return Boolean(getUnitId(slot));
       },
       showRewardedAd: showRewardedAd,

@@ -489,9 +489,10 @@
         }
       });
 
-      // Primary Start / Continue CTA (with Rewarded Ad Full-Route Unlock for new perspectives)
+      // Primary Start / Continue CTA (automatically switches between Launch Clean Mode & Live Ad Mode)
       var ctaY = convY + 55;
-      var fullUnlocked = engine.isRouteFullUnlocked(selectedRoute);
+      var hasLiveRouteAd = Boolean(ads && ads.isLiveAd && ads.isLiveAd('unlock_route'));
+      var fullUnlocked = !hasLiveRouteAd || engine.isRouteFullUnlocked(selectedRoute);
       if (saves[selectedRoute]) {
         var leftW = (W - 40) * 0.58;
         var rightW = W - 40 - leftW;
@@ -848,7 +849,9 @@
           ctx.fillText(epLines[el], W / 2, H * 0.47 + el * 22);
         }
 
+        var hasLiveNextAd = Boolean(ads && ads.isLiveAd && ads.isLiveAd('unlock_route'));
         var needUnlockNext =
+          hasLiveNextAd &&
           !node.resolveFinalEnding &&
           node.nextChapterId &&
           !engine.isRouteFullUnlocked(st.routeId);
@@ -1445,17 +1448,29 @@
           ctx.fillText(cLines[ci], 34, bodyTop + 56 + ci * 20);
         }
 
-        UI.drawButton(ctx, 24, bodyTop + 250, W - 48, 44, '🎬 看 1 次支持广告 · 请喝马赛咖啡', 'primary', hits, function () {
-          if (ads) {
-            ads.showRewardedAd('coffee_tip', '支持作者一杯马赛咖啡', function () {
+        var liveCoffeeAd = Boolean(ads && ads.isLiveAd && ads.isLiveAd('coffee_tip'));
+        UI.drawButton(
+          ctx,
+          24,
+          bodyTop + 250,
+          W - 48,
+          44,
+          liveCoffeeAd ? '🎬 看 1 次支持广告 · 请喝马赛咖啡' : '☕ 敬上一杯马赛咖啡（为作者喝彩）',
+          'primary',
+          hits,
+          function () {
+            if (ads && liveCoffeeAd) {
+              ads.showRewardedAd('coffee_tip', '支持作者一杯马赛咖啡', function () {
+                engine.recordCoffeeSupport();
+                engine.closeModal();
+              });
+            } else {
               engine.recordCoffeeSupport();
               engine.closeModal();
-            });
-          } else {
-            engine.recordCoffeeSupport();
-            engine.closeModal();
-          }
-        }, { fontSize: 12.5 });
+            }
+          },
+          { fontSize: 12.5 }
+        );
 
         UI.drawButton(ctx, 24, bodyTop + 306, W - 48, 42, '📨 分享给 1 位微信好友（免费助力）', 'secondary', hits, function () {
           audio.playSfx('seal');

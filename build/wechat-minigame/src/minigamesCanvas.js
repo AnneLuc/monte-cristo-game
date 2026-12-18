@@ -437,7 +437,8 @@
             engine.completeMinigame({ perfect: mg.mistakes === 0, achievementId: cCfg.achievementId });
           });
         } else if (ads) {
-          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, '🕯 法利亚神父锦囊（激励提示）', 'secondary', hits, function () {
+          var liveHintC = ads.isLiveAd && ads.isLiveAd('faria_hint');
+          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, liveHintC ? '🕯 法利亚神父锦囊（激励提示）' : '🕯 请教法利亚神父线索', 'secondary', hits, function () {
             ads.showRewardedAd('faria_hint', '法利亚神父锦囊', function () {
               engine.openFariaHint();
             });
@@ -518,7 +519,8 @@
             engine.completeMinigame({ perfect: mg.mistakes === 0, achievementId: sCfg.achievementId });
           });
         } else if (ads) {
-          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, '🕯 法利亚神父锦囊（看激励获取破绽提示）', 'secondary', hits, function () {
+          var liveHintS = ads.isLiveAd && ads.isLiveAd('faria_hint');
+          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, liveHintS ? '🕯 法利亚神父锦囊（看激励获取破绽提示）' : '🕯 请教法利亚神父（获取破绽提示）', 'secondary', hits, function () {
             ads.showRewardedAd('faria_hint', '法利亚神父锦囊', function () {
               engine.openFariaHint();
             });
@@ -600,7 +602,8 @@
             engine.completeMinigame({ perfect: true, achievementId: tCfg.achievementId });
           });
         } else if (ads) {
-          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, '🕯 法利亚神父锦囊（获取信号臂角度）', 'secondary', hits, function () {
+          var liveHintT = ads.isLiveAd && ads.isLiveAd('faria_hint');
+          UI.drawButton(ctx, cardX + 20, cardY + cardH - 50, cardW - 40, 36, liveHintT ? '🕯 法利亚神父锦囊（获取信号臂角度）' : '🕯 请教法利亚神父（获取信号臂角度）', 'secondary', hits, function () {
             ads.showRewardedAd('faria_hint', '法利亚神父锦囊', function () {
               engine.openFariaHint();
             });
