@@ -34,6 +34,7 @@
     // Sub-modals & interactive overlays
     var modal = null; // null | 'clues' | 'chapters' | 'endings' | 'rashomon' | 'coffee' | 'hint' | 'favorite' | 'age' | 'privacy'
     var modalRouteTab = 'dantes';
+    var modalClueSubTab = 'clues'; // 'clues' | 'people'
     var modalRashomonIdx = 0;
     var modalSelectedClue = null;
     var modalScrollY = 0;
@@ -834,6 +835,7 @@
         modalScrollY = 0;
         if (defaultTab) modalRouteTab = defaultTab;
         if (kind === 'clues') {
+          modalClueSubTab = 'clues';
           var pool = (ROUTES[state.routeId] || ROUTES.dantes).clueIds || [];
           var owned = pool.filter(function (id) { return state.clues.indexOf(id) !== -1; });
           modalSelectedClue = owned[owned.length - 1] || null;
@@ -842,6 +844,8 @@
       closeModal: function () { modal = null; modalScrollY = 0; },
       getModalRouteTab: function () { return modalRouteTab; },
       setModalRouteTab: function (t) { modalRouteTab = t; modalScrollY = 0; },
+      getModalClueSubTab: function () { return modalClueSubTab; },
+      setModalClueSubTab: function (t) { modalClueSubTab = t; modalScrollY = 0; },
       getModalRashomonIdx: function () { return modalRashomonIdx; },
       setModalRashomonIdx: function (idx) { modalRashomonIdx = idx; modalScrollY = 0; },
       getModalSelectedClue: function () { return modalSelectedClue; },

@@ -16,8 +16,16 @@ export const ch5_peers: ChapterData = {
       type: 'dialogue',
       scene: 'sc_paris_chamber',
       narration: true,
-      text: '二十三年前，费尔南靠一封告密信夺走了你的未婚妻；此后又在希腊雅尼纳靠背叛恩主阿里帕夏换来爵位与巨富。如今，你决定让巴黎看清这位“英雄中将”的真面目。',
+      text: '欧特伊晚宴后，巴黎暗局正式收网，第一个直面清算的便是莫尔塞夫伯爵——昔日的渔夫费尔南。二十三年前他靠投递告密信夺走了梅塞苔丝；后来又于 1823 年在希腊雅尼纳受雇于总督阿里帕夏时暗中献城通敌、窃取故主巨富，靠这份不义之财才换来法国中将与伯爵头衔。',
       sfx: 'chord',
+      next: 'c5_01_intro'
+    },
+    c5_01_intro: {
+      id: 'c5_01_intro',
+      type: 'dialogue',
+      scene: 'sc_paris_chamber',
+      narration: true,
+      text: '前夜在巴黎歌剧院，当年被你从东方赎回的阿里帕夏之女海黛，一眼从包厢认出了正接受众人奉承的费尔南。她取出珍藏多年的希腊官方印信，决意当着全巴黎的面揭穿这位“战争英雄”的假面。',
       next: 'c5_choice_strategy'
     },
     c5_choice_strategy: {
@@ -161,7 +169,7 @@ export const ch5_peers: ChapterData = {
       id: 'c5_05',
       type: 'dialogue',
       narration: true,
-      text: '全票裁定罪名成立。莫尔塞夫二十年的虚伪荣光在一夜之间化为齑粉。然而，蒙在鼓里的年轻人阿尔贝以为是你恶意陷害他父亲，愤然在歌剧院公开向你扔下决斗手套！',
+      text: '全票裁定罪名成立。莫尔塞夫二十年的虚伪荣光在一夜之间化为齑粉。然而自幼把父亲视为英雄、对 1815 年旧案一无所知的阿尔贝，误以为是你刻意指使海黛与报界恶意构陷其父，盛怒之下在歌剧院公开向你扔下了决斗手套！',
       next: 'c5_05_albert'
     },
     c5_05_albert: {

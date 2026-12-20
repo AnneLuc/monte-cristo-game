@@ -16,8 +16,16 @@ export const ch7_finale: ChapterData = {
       type: 'dialogue',
       scene: 'sc_roman_catacomb',
       narration: true,
-      text: '罗马郊外的古老地下石室，火把摇曳。携慈善公款潜逃的丹格拉尔落入了你的意大利旧交手中，被困石室多日，已被饥饿折磨得形销骨立。',
+      text: '破产潜逃的丹格拉尔卷走五百万慈善公款逃往罗马，却在城外正好落入早年曾受你恩惠的意大利绿林旧交路易吉·万帕手中，被软禁在这座火把摇曳的古老地下石室。',
       sfx: 'chord',
+      next: 'c7_01b'
+    },
+    c7_01b: {
+      id: 'c7_01b',
+      type: 'dialogue',
+      scene: 'sc_roman_catacomb',
+      narration: true,
+      text: '万帕谨遵你的密嘱：既不伤他分毫，也不施舍一粒免费粮食——每要一口烤鸡或清水，都必须从他卷逃的五百万法郎里按天价签字扣款。你要让这个视财如命的人，亲口尝一尝当年老唐泰斯活活挨饿的绝望滋味。',
       next: 'c7_02'
     },
     c7_02: {
@@ -139,8 +147,16 @@ export const ch7_finale: ChapterData = {
       type: 'dialogue',
       scene: 'sc_sunrise_sea',
       narration: true,
-      text: '1838 年 10 月 5 日，地中海基督山岛。潮声拍打着当年寻获宝藏的岩岸，海平线泛起粉金微光。海黛静静立在白帆船头回望于你。',
+      text: '1838 年 10 月 5 日，地中海基督山岛。这正是你当初与老恩人之子马克西米利安约定的日子——清晨的潮声拍打着当年寻获宝藏的岩岸，海平线泛起粉金微光。',
       sfx: 'chord',
+      next: 'c7_06b'
+    },
+    c7_06b: {
+      id: 'c7_06b',
+      type: 'dialogue',
+      scene: 'sc_sunrise_sea',
+      narration: true,
+      text: '你在岩洞石案上留下一封寄给年轻一代的亲笔信，末尾写着跨越二十三年风雨才悟透的两个词——“等待，与希望”。码头边，海黛静静立在白帆船头回望于你。',
       next: 'c7_07_haydee'
     },
     c7_07_haydee: {

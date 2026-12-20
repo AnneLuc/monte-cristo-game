@@ -21,8 +21,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#5DA3BD',
     cloakColor: '#1B3347',
     faction: '主角与化身',
-    relationNote: '本尊 · 1815 年十九岁的赤诚水手',
+    relationNote: '主角本尊 · 梅塞苔丝未婚夫 / 莫雷尔爱将',
+    pastIdentity: '1815 马赛“法老号”年轻大副',
+    presentIdentity: '历经十四年孤堡磨难后化名“基督山伯爵”归来',
+    earlyBio: '十九岁的“法老号”年轻大副，孝顺正直、刚获船主莫雷尔提拔为新船长，却在订婚前夕遭人构陷。',
     bio: '原“法老号”年轻大副，孝顺正直、前途无量，却在订婚之日遭嫉妒与政治私欲合围，蒙冤囚于伊夫堡十四载。',
+    unlockChapters: ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1', 'conv_ch1'],
     silhouetteType: 'sailor'
   },
   count: {
@@ -33,8 +37,11 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#D4AF6A',
     cloakColor: '#141724',
     faction: '主角与化身',
-    relationNote: '终极化身 · 掌控巴黎暗局的神秘贵族',
+    relationNote: '唐泰斯终极化身 · 掌控巴黎暗局的神秘贵族',
+    pastIdentity: '脱胎于孤岛宝藏与十四年苦读的归来者',
+    presentIdentity: '1838 巴黎神秘亿万富豪 · 基督山伯爵',
     bio: '手握斯帕达百年宝藏与渊博学识的亿万贵族，优雅深沉、洞察人性，以精准智谋揭穿旧敌假面，并在终局直面“等待与希望”的叩问。',
+    unlockChapters: ['ch4', 'mer_ch2', 'vil_ch2', 'dan_ch2', 'conv_ch1'],
     silhouetteType: 'noble'
   },
   busoni: {
@@ -45,8 +52,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#A996C7',
     cloakColor: '#251E33',
     faction: '主角与化身',
-    relationNote: '第一重化身 · 擅长攻心套话与暗中施救',
+    relationNote: '唐泰斯化身之一 · 擅长攻心套话与暗中施救',
+    pastIdentity: '唐泰斯重返南法时的神职伪装',
+    presentIdentity: '游走巴黎暗影的神秘神父（唐泰斯化身）',
+    earlyBio: '唐泰斯逃离伊夫堡后在南法使用的神职化名，借告解威严从旧邻卡德鲁斯口中套出十四年旧闻。',
     bio: '唐泰斯在南法与巴黎暗影中最常披挂的伪装身份，借神职威严卸下卡德鲁斯的防备，也在危急时刻暗中守护清白者瓦朗蒂娜。',
+    unlockChapters: ['ch2', 'ch6', 'vil_ch3', 'conv_ch1'],
     silhouetteType: 'priest'
   },
   sinbad: {
@@ -57,8 +68,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#E0A85C',
     cloakColor: '#2E2318',
     faction: '主角与化身',
-    relationNote: '第二重化身 · 报恩与地中海幕后推手',
+    relationNote: '唐泰斯化身之一 · 匿名报恩与地中海幕后推手',
+    pastIdentity: '1829 马赛匿名拯救莫雷尔商行的幕后恩人',
+    presentIdentity: '活跃地中海与巴黎商界的神秘英籍贵族（唐泰斯化身）',
+    earlyBio: '唐泰斯暗中买断莫雷尔商行全部债务、于九月五日正午匿名挽救恩人全家时所使用的化名。',
     bio: '活跃于地中海与马赛商界的神秘英籍贵族与海上侠客，于九月五日正午挽救莫雷尔商行，亦在巴黎暗中牵制银行家。',
+    unlockChapters: ['ch2', 'ch3', 'conv_ch1'],
     silhouetteType: 'noble'
   },
   mercedes: {
@@ -69,8 +84,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#D98E9A',
     cloakColor: '#361E29',
     faction: '恩义与挚友',
-    relationNote: '昔日挚爱 · 唯一一眼认出伯爵真身之人',
+    relationNote: '爱德蒙昔日未婚妻 · 阿尔贝之母 / 费尔南之妻',
+    pastIdentity: '1815 加泰罗尼亚渔村少女 · 爱德蒙未婚妻',
+    presentIdentity: '1838 巴黎莫尔塞夫伯爵夫人（唯一一眼认出伯爵真身）',
+    earlyBio: '马赛加泰罗尼亚渔村的明珠，与爱德蒙订婚却在婚礼前夕骤逢变故，苦等十八个月仍杳无音讯。',
     bio: '加泰罗尼亚渔村的明珠，苦等爱德蒙十八个月却误信死讯才嫁予费尔南。巴黎重逢时以“面包与盐”试探，决斗前夜泣求震撼伯爵灵魂。',
+    unlockChapters: ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1', 'conv_ch1'],
     silhouetteType: 'lady'
   },
   faria: {
@@ -81,8 +100,11 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#C9B182',
     cloakColor: '#2A251D',
     faction: '恩义与挚友',
-    relationNote: '精神恩师 · 授予真相、学识与斯帕达宝藏',
-    bio: '博学睿智的意大利神父，挖通石壁点亮唐泰斯的余生，不仅助他推演出陷害全貌，更叮嘱他莫让仇恨吞噬良知。',
+    relationNote: '爱德蒙的精神恩师 · 斯帕达宝藏传授者',
+    pastIdentity: '伊夫堡邻室老神父（27 号囚室）',
+    presentIdentity: '指引爱德蒙破译冤案与寻获孤岛宝藏的恩师',
+    bio: '博学睿智的意大利神父，挖通石壁点亮唐泰斯的余生，不仅助他推演出陷害全貌，更叮嘱他莫让执念吞噬良知。',
+    unlockChapters: ['ch1', 'conv_ch1'],
     silhouetteType: 'elder'
   },
   morrel: {
@@ -93,8 +115,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#6AA898',
     cloakColor: '#1B2E2B',
     faction: '恩义与挚友',
-    relationNote: '至善恩人 · 唯一替老唐泰斯送终的旧主',
-    bio: '重情重义的马赛船东，在唐泰斯蒙冤后倾力营救并照料其父。其家族是主角“有恩必报”的信念锚点。',
+    relationNote: '至善旧主 · 其子马克西米利安深爱瓦朗蒂娜',
+    pastIdentity: '1815 “法老号”船主 · 赏识唐泰斯的恩人',
+    presentIdentity: '获“水手辛巴达”匿名相救的马赛老船东（子马克西米利安、女朱莉）',
+    earlyBio: '重情重义的马赛船东，力排众议提拔爱德蒙为“法老号”船长，亦是唐泰斯入狱后唯一奔走营救并照料老唐泰斯的善人。',
+    bio: '重情重义的马赛船东，在唐泰斯蒙冤后倾力营救并照料其父。其子马克西米利安是正直的骑兵军官，也是全篇“有恩必报”的信念锚点。',
+    unlockChapters: ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1', 'conv_ch1'],
     silhouetteType: 'elder'
   },
   haydee: {
@@ -105,8 +131,11 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#76B5C5',
     cloakColor: '#1A2D3B',
     faction: '恩义与挚友',
-    relationNote: '灵魂伴侣与核心证人 · 贵族院一击制胜',
-    bio: '希腊阿里帕夏之女，惨遭费尔南出卖后被伯爵赎回守护。贵族院上以铁证指认叛徒，终局陪伯爵走出执念驶向晨光。',
+    relationNote: '希腊阿里帕夏之女 · 指证费尔南的核心证人',
+    pastIdentity: '1823 希腊雅尼纳总督阿里帕夏之女（遭费尔南出卖）',
+    presentIdentity: '被伯爵重金赎回护佑的伴侣与贵族院关键证人',
+    bio: '希腊阿里帕夏之女，父亲遭费尔南在雅尼纳背叛后母女沦落异乡，被伯爵赎回守护。贵族院上以铁证指认叛徒，终局陪伯爵驶向晨光。',
+    unlockChapters: ['ch4', 'ch5', 'conv_ch1'],
     silhouetteType: 'lady'
   },
   valentine: {
@@ -117,8 +146,11 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#B5C8A8',
     cloakColor: '#232F25',
     faction: '恩义与挚友',
-    relationNote: '马克西米利安挚爱 · 检验仁心底线的无辜少女',
-    bio: '生于维尔福家却纯善清白的少女，与老莫雷尔之子马克西米利安深情相爱，在家族遗产暗潮中成为考验伯爵底线的关键试炼。',
+    relationNote: '维尔福之女 / 诺瓦蒂埃孙女 · 莫雷尔之子马克西米利安挚爱',
+    pastIdentity: '首席检察官维尔福之女（祖父为 1815 密信收件人诺瓦蒂埃）',
+    presentIdentity: '与恩人之子马克西米利安相爱的无辜少女，卷入宅邸遗产暗潮',
+    bio: '生于维尔福家却纯善清白的少女，与老莫雷尔之子马克西米利安深情相爱，因继承瘫痪祖父诺瓦蒂埃遗产而陷入险境。',
+    unlockChapters: ['ch6', 'vil_ch3', 'vil_ch4', 'conv_ch1'],
     silhouetteType: 'lady'
   },
   villefort: {
@@ -129,8 +161,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#8B9CB8',
     cloakColor: '#1D2434',
     faction: '旧案当事者',
-    relationNote: '司法伪君子 · 为保仕途将无辜者打入死牢',
-    bio: '为掩盖波拿巴派亲父诺瓦蒂埃的书信牵连，私自将唐泰斯投入伊夫堡；更在欧特伊花园藏着活埋私生子的惊天秘辛。',
+    relationNote: '瓦朗蒂娜之父 · 其父诺瓦蒂埃正是 1815 厄尔巴岛密信收件人',
+    pastIdentity: '1815 马赛代理检察官（为遮掩亲父诺瓦蒂埃政见私押唐泰斯）',
+    presentIdentity: '1838 巴黎国王首席检察官 · 欧特伊老宅铁匣秘辛当事者',
+    earlyBio: '野心勃勃的马赛代理检察官，出身波拿巴派家族却急于向王室表忠；因发现厄尔巴岛密信寄给亲父诺瓦蒂埃，决意将知情人灭口。',
+    bio: '为掩盖波拿巴派亲父诺瓦蒂埃的书信牵连，私自将唐泰斯投入伊夫堡；更在欧特伊花园藏着掩埋私生子贝尼代托的惊天秘辛。',
+    unlockChapters: ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1', 'conv_ch1'],
     silhouetteType: 'magistrate'
   },
   fernand: {
@@ -141,8 +177,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#C45B5B',
     cloakColor: '#31191D',
     faction: '旧案当事者',
-    relationNote: '投信情敌 · 靠雅尼纳叛主换取荣耀假面',
+    relationNote: '投信情敌 · 梅塞苔丝表兄及后来之夫 / 阿尔贝之父',
+    pastIdentity: '1815 加泰罗尼亚渔夫（嫉妒唐泰斯，趁夜投递告密信）',
+    presentIdentity: '1838 莫尔塞夫伯爵中将（靠 1823 希腊雅尼纳背叛故主暴富封爵）',
+    earlyBio: '加泰罗尼亚渔夫、梅塞苔丝的表兄，痴恋梅塞苔丝而对爱德蒙心怀怨怼，在酒馆拾起丹格拉尔的匿名信并亲手投寄。',
     bio: '昔日嫉妒成狂的渔夫，亲手投递告密信夺走梅塞苔丝；后在希腊出卖阿里帕夏窃取爵位财富，最终在贵族院身败名裂。',
+    unlockChapters: ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1', 'conv_ch1'],
     silhouetteType: 'general'
   },
   danglars: {
@@ -153,8 +193,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#C9974A',
     cloakColor: '#2D2417',
     faction: '旧案当事者',
-    relationNote: '告密信执笔人 · 唯利是图的投机巨富',
+    relationNote: '告密信执笔人 · 其妻（丹格拉尔夫人）曾与维尔福有欧特伊旧秘',
+    pastIdentity: '1815 “法老号”商船会计（嫉妒升船长，左手起草告密信）',
+    presentIdentity: '1838 巴黎大银行家男爵（重仓西班牙公债、签下无限额信用证）',
+    earlyBio: '“法老号”商船会计，老练势利，因嫉恨年轻的唐泰斯获任船长，在拉雷塞尔酒馆借酒用左手写下匿名举报信。',
     bio: '昔日嫉妒唐泰斯升船长的商船会计，用左手起草匿名告密信；发迹后沉迷金融杠杆，终在假电报与无限信用证的连环局中倾覆。',
+    unlockChapters: ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1', 'conv_ch1'],
     silhouetteType: 'banker'
   },
   caderousse: {
@@ -165,8 +209,12 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#998772',
     cloakColor: '#2A231E',
     faction: '旧案当事者',
-    relationNote: '怯懦见证者 · 揭开十四年变故的突破口',
-    bio: '马赛旧邻裁缝，目睹酒馆密谋却因贪杯懦弱保持沉默，成为唐泰斯归来后套取真相的第一枚试金石。',
+    relationNote: '马赛旧邻 · 1815 酒馆密谋的怯懦目击者',
+    pastIdentity: '1815 马赛裁缝（爱德蒙邻居，醉酒目睹写信却未阻拦）',
+    presentIdentity: '1829 加尔桥乡间客栈老板（向归来的主角吐露十四年变故）',
+    earlyBio: '唐泰斯家隔壁的裁缝邻居，贪杯好利又胆小怕事，在拉雷塞尔酒馆亲眼看见丹格拉尔与费尔南炮制告密信却选择沉默。',
+    bio: '马赛旧邻裁缝，目睹酒馆密谋却因贪杯懦弱保持沉默，成为唐泰斯归来后套取十四年各方下落的突破口。',
+    unlockChapters: ['ch0', 'mer_ch1', 'vil_ch1', 'dan_ch1', 'conv_ch1'],
     silhouetteType: 'rogue'
   },
   benedetto: {
@@ -177,8 +225,11 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#D47B5B',
     cloakColor: '#311F1B',
     faction: '巴黎众生',
-    relationNote: '维尔福私生子 · 法庭引爆旧案的锋利棋子',
-    bio: '二十多年前在欧特伊花园被贝尔图乔救活的弃婴，桀骜不羁，最终在巴黎重罪法庭亲手扯下首席检察官的最后假面。',
+    relationNote: '维尔福与丹格拉尔夫人的私生子 · 被贝尔图乔救活的弃婴',
+    pastIdentity: '二十多年前欧特伊花园铁匣中险遭掩埋的新生男婴',
+    presentIdentity: '化名意大利贵公子“安德烈”入局巴黎、最终在法庭撕碎维尔福假面',
+    bio: '二十多年前在欧特伊花园被贝尔图乔救活的弃婴，桀骜不羁，被伯爵引荐化名“安德烈”步入巴黎，最终在重罪法庭当众揭穿亲父维尔福。',
+    unlockChapters: ['ch4', 'ch6', 'vil_ch2', 'vil_ch3', 'vil_ch4', 'conv_ch1'],
     silhouetteType: 'rogue'
   },
   bertuccio: {
@@ -189,8 +240,11 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#9C8D79',
     cloakColor: '#242220',
     faction: '巴黎众生',
-    relationNote: '忠实心腹 · 欧特伊铁匣旧案的亲历见证人',
-    bio: '沉稳干练的科西嘉管家，曾亲历维尔福在欧特伊花园掩埋铁匣的一幕并救活弃婴，为伯爵提供决定性线索。',
+    relationNote: '伯爵心腹管家 · 欧特伊铁匣旧案的亲历见证人与救婴人',
+    pastIdentity: '因兄长冤案与维尔福结怨、夜探欧特伊花园的科西嘉人',
+    presentIdentity: '1838 基督山伯爵府管家（掌握维尔福致命旧案铁证）',
+    bio: '沉稳干练的科西嘉管家，曾亲历维尔福在欧特伊花园掩埋铁匣的一幕并救活弃婴贝尼代托，为伯爵提供决定性线索。',
+    unlockChapters: ['ch4', 'vil_ch2', 'conv_ch1'],
     silhouetteType: 'elder'
   },
   albert: {
@@ -201,11 +255,31 @@ export const CHARACTERS: Record<CharacterId, CharacterMeta> = {
     accentColor: '#91A8C9',
     cloakColor: '#1E2736',
     faction: '巴黎众生',
-    relationNote: '梅塞苔丝与费尔南之子 · 无辜的荣誉青年',
-    bio: '热情正直的巴黎年轻贵族，在罗马与伯爵结识；当家族丑闻爆发时毅然维护母亲尊严，成为伯爵面对旧情的最大考验。',
+    relationNote: '梅塞苔丝与费尔南之子 · 将伯爵引荐入巴黎上流社会的青年',
+    pastIdentity: '罗马狂欢节被伯爵出手相救的巴黎年轻子爵',
+    presentIdentity: '对 1815 旧案一无所知的荣誉青年，决斗风波中牵动梅塞苔丝的心',
+    bio: '热情正直的巴黎年轻贵族，在罗马承蒙伯爵搭救后将其引荐至莫尔塞夫公馆；当家族丑闻爆发时毅然维护荣誉，成为伯爵面对旧情的最大考验。',
+    unlockChapters: ['ch4', 'mer_ch2', 'conv_ch1'],
     silhouetteType: 'noble'
   }
 };
+
+export const PARIS_CHAPTER_IDS: string[] = [
+  'ch4',
+  'ch5',
+  'ch6',
+  'ch7',
+  'mer_ch2',
+  'mer_ch3',
+  'mer_ch4',
+  'vil_ch2',
+  'vil_ch3',
+  'vil_ch4',
+  'dan_ch2',
+  'dan_ch3',
+  'dan_ch4',
+  'conv_ch1'
+];
 
 export const CHARACTER_ORDER: CharacterId[] = [
   'dantes',

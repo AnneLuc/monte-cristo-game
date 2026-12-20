@@ -26,7 +26,7 @@ const built = esbuild.buildSync({
   stdin: {
     contents: `
       export { CHAPTERS, CHAPTER_ORDER } from './src/data/chapters/index';
-      export { CHARACTERS, CHARACTER_ORDER } from './src/data/characters';
+      export { CHARACTERS, CHARACTER_ORDER, PARIS_CHAPTER_IDS } from './src/data/characters';
       export { CLUES, CLUE_ORDER } from './src/data/clues';
       export { ENDINGS, ENDING_ORDER } from './src/data/endings';
       export { IDENTITIES } from './src/data/identities';
@@ -52,6 +52,7 @@ const payload = {
   CHAPTER_ORDER: mod.exports.CHAPTER_ORDER,
   CHARACTERS: mod.exports.CHARACTERS,
   CHARACTER_ORDER: mod.exports.CHARACTER_ORDER,
+  PARIS_CHAPTER_IDS: mod.exports.PARIS_CHAPTER_IDS,
   CLUES: mod.exports.CLUES,
   CLUE_ORDER: mod.exports.CLUE_ORDER,
   ENDINGS: mod.exports.ENDINGS,

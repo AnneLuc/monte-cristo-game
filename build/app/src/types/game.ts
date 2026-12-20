@@ -443,6 +443,10 @@ export interface CharacterMeta {
   faction: '主角与化身' | '恩义与挚友' | '旧案当事者' | '巴黎众生';
   relationNote: string;
   bio: string;
+  pastIdentity?: string;
+  presentIdentity?: string;
+  earlyBio?: string;
+  unlockChapters?: string[];
   silhouetteType: 'noble' | 'sailor' | 'priest' | 'lady' | 'magistrate' | 'general' | 'banker' | 'elder' | 'rogue';
 }
 

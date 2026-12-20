@@ -374,6 +374,8 @@ export default function App() {
         {drawerCluesOpen && (
           <EvidenceDrawer
             routeId={engine.state.routeId}
+            currentChapterId={engine.state.chapterId}
+            unlockedChapters={engine.meta.unlockedChapters}
             ownedClues={engine.state.clues}
             presentMode={isPresentNode}
             presentHint={isPresentNode ? node.hint : undefined}

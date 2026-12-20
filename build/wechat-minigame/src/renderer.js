@@ -1136,6 +1136,57 @@
 
       var bodyTop = sheetY + 54;
 
+      var isPresentClueModal = kind === 'clues' && engine.getCurrentNode && engine.getCurrentNode() && engine.getCurrentNode().type === 'present_evidence';
+      var clueSubTab = isPresentClueModal ? 'clues' : (engine.getModalClueSubTab ? engine.getModalClueSubTab() : 'clues');
+
+      // Clues vs Character Profiles Sub-tabs (hidden during present_evidence so player focuses on evidence)
+      if (kind === 'clues' && !isPresentClueModal) {
+        var stTab = engine.getState();
+        var poolTab = (DATA.ROUTES[stTab.routeId] || DATA.ROUTES.dantes).clueIds || [];
+        var ownedCount = poolTab.filter(function (id) { return stTab.clues.indexOf(id) !== -1; }).length;
+        var seenChsTab = (engine.getMeta().unlockedChapters || []).concat([stTab.chapterId]);
+        var metCount = (DATA.CHARACTER_ORDER || []).filter(function (cid) {
+          var u = DATA.CHARACTERS[cid] && DATA.CHARACTERS[cid].unlockChapters;
+          if (!u || !u.length) return true;
+          for (var ui = 0; ui < u.length; ui++) {
+            if (seenChsTab.indexOf(u[ui]) !== -1) return true;
+          }
+          return false;
+        }).length;
+        var subW = (W - 36) / 2;
+        UI.drawButton(
+          ctx,
+          14,
+          bodyTop,
+          subW,
+          30,
+          '📜 密档证物 (' + ownedCount + '/' + poolTab.length + ')',
+          clueSubTab === 'clues' ? 'selected' : 'secondary',
+          hits,
+          function () {
+            audio.playSfx('tap');
+            engine.setModalClueSubTab('clues');
+          },
+          { radius: 8, fontSize: 11 }
+        );
+        UI.drawButton(
+          ctx,
+          22 + subW,
+          bodyTop,
+          subW,
+          30,
+          '👤 人物关系志 (' + metCount + '/' + (DATA.CHARACTER_ORDER || []).length + ')',
+          clueSubTab === 'people' ? 'selected' : 'secondary',
+          hits,
+          function () {
+            audio.playSfx('tap');
+            engine.setModalClueSubTab('people');
+          },
+          { radius: 8, fontSize: 11 }
+        );
+        bodyTop += 40;
+      }
+
       // Route Filter Tabs for chapters & endings
       if (kind === 'chapters' || kind === 'endings') {
         var tabW = (W - 24 - 20) / 5;
@@ -1200,7 +1251,93 @@
       ctx.rect(0, bodyTop, W, bodyH);
       ctx.clip();
 
-      if (kind === 'clues') {
+      if (kind === 'clues' && clueSubTab === 'people') {
+        var stP = engine.getState();
+        var seenChs = (engine.getMeta().unlockedChapters || []).concat([stP.chapterId]);
+        var parisList = DATA.PARIS_CHAPTER_IDS || [];
+        var inParis = false;
+        for (var pi = 0; pi < parisList.length; pi++) {
+          if (seenChs.indexOf(parisList[pi]) !== -1) {
+            inParis = true;
+            break;
+          }
+        }
+        var metChars = (DATA.CHARACTER_ORDER || []).filter(function (cid) {
+          var u = DATA.CHARACTERS[cid] && DATA.CHARACTERS[cid].unlockChapters;
+          if (!u || !u.length) return true;
+          for (var ui = 0; ui < u.length; ui++) {
+            if (seenChs.indexOf(u[ui]) !== -1) return true;
+          }
+          return false;
+        });
+
+        for (var mi = 0; mi < metChars.length; mi++) {
+          var pcid = metChars[mi];
+          var person = DATA.CHARACTERS[pcid];
+          if (!person) continue;
+          var textX = 82;
+          var textMaxW = W - textX - 24;
+          var idStr = inParis && person.pastIdentity && person.presentIdentity
+            ? '今昔：' + person.pastIdentity + ' → ' + person.presentIdentity
+            : '身份：' + ((inParis ? person.presentIdentity : person.pastIdentity) || person.role);
+          var relStr = '关系：' + person.relationNote;
+          var bioStr = !inParis && person.earlyBio ? person.earlyBio : person.bio;
+
+          ctx.font = '600 10.5px "PingFang SC", sans-serif';
+          var idLines = UI.wrapText(ctx, idStr, textMaxW);
+          ctx.font = '500 10.5px "PingFang SC", sans-serif';
+          var relLines = UI.wrapText(ctx, relStr, textMaxW);
+          ctx.font = '500 11px "PingFang SC", sans-serif';
+          var bioLines = UI.wrapText(ctx, bioStr, textMaxW);
+
+          var contentH = 26 + idLines.length * 14 + 4 + relLines.length * 14 + 5 + bioLines.length * 15 + 10;
+          var pItemH = Math.max(88, contentH);
+
+          UI.drawRoundRect(ctx, 14, cursorY, W - 28, pItemH, 12);
+          ctx.fillStyle = 'rgba(18, 24, 38, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = person.accentColor || 'rgba(212, 175, 106, 0.35)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          drawPortraitArch(pcid, 'neutral', 24, cursorY + 12, 48, 64, false, true);
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#fff2d8';
+          ctx.font = '700 13.5px "Songti SC", "PingFang SC", serif';
+          ctx.fillText(person.name, textX, cursorY + 10);
+
+          ctx.textAlign = 'right';
+          ctx.fillStyle = person.accentColor || '#d4af6a';
+          ctx.font = '600 10px "PingFang SC", sans-serif';
+          ctx.fillText(person.faction, W - 24, cursorY + 12);
+
+          ctx.textAlign = 'left';
+          var py = cursorY + 30;
+          ctx.fillStyle = '#e8c786';
+          ctx.font = '600 10.5px "PingFang SC", sans-serif';
+          for (var il = 0; il < idLines.length; il++) {
+            ctx.fillText(idLines[il], textX, py);
+            py += 14;
+          }
+          py += 3;
+          ctx.fillStyle = '#9ab6cf';
+          ctx.font = '500 10.5px "PingFang SC", sans-serif';
+          for (var rl = 0; rl < relLines.length; rl++) {
+            ctx.fillText(relLines[rl], textX, py);
+            py += 14;
+          }
+          py += 4;
+          ctx.fillStyle = '#d7d0c4';
+          ctx.font = '500 11px "PingFang SC", sans-serif';
+          for (var bl = 0; bl < bioLines.length; bl++) {
+            ctx.fillText(bioLines[bl], textX, py);
+            py += 15;
+          }
+          cursorY += pItemH + 10;
+        }
+      } else if (kind === 'clues') {
         var st = engine.getState();
         var pool = (DATA.ROUTES[st.routeId] || DATA.ROUTES.dantes).clueIds || [];
         var owned = pool.filter(function (id) { return st.clues.indexOf(id) !== -1; });
