@@ -262,6 +262,8 @@
     }
 
     // WeChat Share (Friend + Timeline) & Favorite (onAddToFavorites + Launch Scene Detection)
+    // 分享总开关：未开通分享权限阶段保持 false（隐藏所有主动分享按钮且不调用分享接口）；后续获权后改为 true 即可一键恢复
+    var ENABLE_SHARE = false;
     var sharePayload = {
       title: '《孤岛归帆》四视角古典油画互动推理剧，等你来破局！',
       imageUrl: 'assets/scenes/sc_sunrise_sea.jpg',
@@ -296,29 +298,31 @@
 
     if (isWx) {
       try {
-        if (typeof wx.showShareMenu === 'function') {
-          wx.showShareMenu({
-            withShareTicket: true,
-            menus: ['shareAppMessage', 'shareTimeline']
-          });
-        }
-        if (typeof wx.onShareAppMessage === 'function') {
-          wx.onShareAppMessage(function () {
-            return {
-              title: sharePayload.title,
-              imageUrl: sharePayload.imageUrl,
-              query: sharePayload.query
-            };
-          });
-        }
-        if (typeof wx.onShareTimeline === 'function') {
-          wx.onShareTimeline(function () {
-            return {
-              title: sharePayload.title,
-              imageUrl: sharePayload.imageUrl,
-              query: sharePayload.query
-            };
-          });
+        if (ENABLE_SHARE) {
+          if (typeof wx.showShareMenu === 'function') {
+            wx.showShareMenu({
+              withShareTicket: true,
+              menus: ['shareAppMessage', 'shareTimeline']
+            });
+          }
+          if (typeof wx.onShareAppMessage === 'function') {
+            wx.onShareAppMessage(function () {
+              return {
+                title: sharePayload.title,
+                imageUrl: sharePayload.imageUrl,
+                query: sharePayload.query
+              };
+            });
+          }
+          if (typeof wx.onShareTimeline === 'function') {
+            wx.onShareTimeline(function () {
+              return {
+                title: sharePayload.title,
+                imageUrl: sharePayload.imageUrl,
+                query: sharePayload.query
+              };
+            });
+          }
         }
         if (typeof wx.onAddToFavorites === 'function') {
           wx.onAddToFavorites(function () {
@@ -362,6 +366,7 @@
     }
 
     function shareToFriend(customTitle, customImage, customQuery) {
+      if (!ENABLE_SHARE) return false;
       var title = customTitle || sharePayload.title;
       var img = customImage || sharePayload.imageUrl;
       var query = customQuery || sharePayload.query;
@@ -519,6 +524,7 @@
       getStorage: getStorage,
       setStorage: setStorage,
       vibrate: vibrate,
+      isShareEnabled: function () { return ENABLE_SHARE; },
       setShareAndFavoriteContext: setShareAndFavoriteContext,
       shareToFriend: shareToFriend,
       onAppShow: onAppShow,

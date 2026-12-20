@@ -276,27 +276,29 @@
         },
         { radius: 14, fontSize: 11 }
       );
-      UI.drawButton(
-        ctx,
-        meta.isFavorited ? 170 : 158,
-        topY,
-        66,
-        28,
-        '↗ 分享',
-        'secondary',
-        hits,
-        function () {
-          audio.playSfx('seal');
-          engine.recordShareAction();
-          var ok = runtime.shareToFriend(
-            '《孤岛归帆》· 以【' + route.shortName + '】视角重走 1815 命运罗生门！',
-            'assets/scenes/' + route.backdrop + '.jpg',
-            'route=' + selectedRoute + '&from=share'
-          );
-          if (!ok) runtime.showToast('已触发微信好友转发卡片（真机可直接发给好友）');
-        },
-        { radius: 14, fontSize: 11 }
-      );
+      if (runtime.isShareEnabled && runtime.isShareEnabled()) {
+        UI.drawButton(
+          ctx,
+          meta.isFavorited ? 170 : 158,
+          topY,
+          66,
+          28,
+          '↗ 分享',
+          'secondary',
+          hits,
+          function () {
+            audio.playSfx('seal');
+            engine.recordShareAction();
+            var ok = runtime.shareToFriend(
+              '《孤岛归帆》· 以【' + route.shortName + '】视角重走 1815 命运罗生门！',
+              'assets/scenes/' + route.backdrop + '.jpg',
+              'route=' + selectedRoute + '&from=share'
+            );
+            if (!ok) runtime.showToast('已触发微信好友转发卡片（真机可直接发给好友）');
+          },
+          { radius: 14, fontSize: 11 }
+        );
+      }
 
       // Header (compact gracefully on shorter screens such as 16:9 / split-screen HarmonyOS)
       var compactScreen = H < 740;
@@ -533,20 +535,27 @@
       }, { fontSize: 11.5 });
 
       var b2Y = b1Y + 45;
-      UI.drawButton(ctx, 16, b2Y, halfW, 38, '⏳ 罗生门时间轴', 'secondary', hits, function () {
-        audio.playSfx('tap');
-        engine.openModal('rashomon');
-      }, { fontSize: 11.5 });
-      UI.drawButton(ctx, 24 + halfW, b2Y, halfW, 38, '📨 邀微信好友试玩', 'secondary', hits, function () {
-        audio.playSfx('seal');
-        engine.recordShareAction();
-        var ok = runtime.shareToFriend(
-          '我正在玩《孤岛归帆》【' + route.shortName + '】视角，快来看看你能打出哪个结局！',
-          'assets/scenes/' + route.backdrop + '.jpg',
-          'route=' + selectedRoute + '&from=share'
-        );
-        if (!ok) runtime.showToast('已触发微信转发卡片（真机可直接发给好友）');
-      }, { fontSize: 11.5 });
+      if (runtime.isShareEnabled && runtime.isShareEnabled()) {
+        UI.drawButton(ctx, 16, b2Y, halfW, 38, '⏳ 罗生门时间轴', 'secondary', hits, function () {
+          audio.playSfx('tap');
+          engine.openModal('rashomon');
+        }, { fontSize: 11.5 });
+        UI.drawButton(ctx, 24 + halfW, b2Y, halfW, 38, '📨 邀微信好友试玩', 'secondary', hits, function () {
+          audio.playSfx('seal');
+          engine.recordShareAction();
+          var ok = runtime.shareToFriend(
+            '我正在玩《孤岛归帆》【' + route.shortName + '】视角，快来看看你能打出哪个结局！',
+            'assets/scenes/' + route.backdrop + '.jpg',
+            'route=' + selectedRoute + '&from=share'
+          );
+          if (!ok) runtime.showToast('已触发微信转发卡片（真机可直接发给好友）');
+        }, { fontSize: 11.5 });
+      } else {
+        UI.drawButton(ctx, 16, b2Y, W - 32, 38, '⏳ 1815–1838 罗生门交叉时间轴', 'secondary', hits, function () {
+          audio.playSfx('tap');
+          engine.openModal('rashomon');
+        }, { fontSize: 11.5 });
+      }
     }
 
     /* ==================== PLAY SCREEN ==================== */
@@ -948,10 +957,20 @@
       ctx.fillText(end.subtitle, W / 2, y);
       y += 26;
 
-      // Parchment Letter (reserve extra 36px at bottom for subtle Marseilles Coffee button)
+      // Parchment Letter (reserve exact bottom space based on visible action buttons)
+      var showShare = Boolean(runtime.isShareEnabled && runtime.isShareEnabled());
+      var showCoffee = Boolean(ads && ads.isLiveAd && ads.isLiveAd('coffee_tip'));
+      var reservedBottom =
+        46 + // stats strip
+        10 + // gap
+        (canConv || end.isBadEnd ? 48 : 0) +
+        (showShare ? 46 : 0) +
+        46 + // endings + return buttons
+        (showCoffee ? 36 : 0) +
+        18;
       var cardX = 16;
       var cardW = W - 32;
-      var cardH = Math.max(190, H - y - runtime.safeBottom - (canConv || end.isBadEnd ? 250 : 204));
+      var cardH = Math.max(190, H - y - runtime.safeBottom - reservedBottom);
       UI.drawRoundRect(ctx, cardX, y, cardW, cardH, 14);
       ctx.fillStyle = '#f2e6cd';
       ctx.fill();
@@ -1023,17 +1042,19 @@
         btnY += 48;
       }
 
-      UI.drawButton(ctx, 16, btnY, W - 32, 40, '📨 转发【' + end.title + '】结局给微信好友', 'secondary', hits, function () {
-        audio.playSfx('seal');
-        engine.recordShareAction();
-        var ok = runtime.shareToFriend(
-          '我在《孤岛归帆》打出了【' + end.title + '】结局！你也来挑战吧',
-          'assets/scenes/' + end.scene + '.jpg',
-          'route=' + end.routeId + '&from=share'
-        );
-        if (!ok) runtime.showToast('已准备微信转发卡片（真机可直接发送给好友）');
-      }, { fontSize: 12 });
-      btnY += 46;
+      if (showShare) {
+        UI.drawButton(ctx, 16, btnY, W - 32, 40, '📨 转发【' + end.title + '】结局给微信好友', 'secondary', hits, function () {
+          audio.playSfx('seal');
+          engine.recordShareAction();
+          var ok = runtime.shareToFriend(
+            '我在《孤岛归帆》打出了【' + end.title + '】结局！你也来挑战吧',
+            'assets/scenes/' + end.scene + '.jpg',
+            'route=' + end.routeId + '&from=share'
+          );
+          if (!ok) runtime.showToast('已准备微信转发卡片（真机可直接发送给好友）');
+        }, { fontSize: 12 });
+        btnY += 46;
+      }
 
       var half = (W - 40) / 2;
       UI.drawButton(ctx, 16, btnY, half, 38, '结局图鉴', 'secondary', hits, function () {
@@ -1044,29 +1065,31 @@
       }, { fontSize: 12 });
       btnY += 44;
 
-      // Subtle, completely voluntary Marseilles Coffee support button at the very bottom
-      UI.drawButton(
-        ctx,
-        32,
-        btnY,
-        W - 64,
-        30,
-        '☕ 请作者喝杯马赛咖啡（随心赞赏）',
-        'secondary',
-        hits,
-        function () {
-          audio.playSfx('tap');
-          engine.openModal('coffee');
-        },
-        {
-          radius: 15,
-          fontSize: 11,
-          bold: false,
-          bg: 'rgba(18, 22, 34, 0.52)',
-          borderColor: 'rgba(212, 175, 106, 0.28)',
-          textColor: '#d9c59d'
-        }
-      );
+      // Subtle, completely voluntary Marseilles Coffee support button (only shown once live rewarded ad unit is configured)
+      if (showCoffee) {
+        UI.drawButton(
+          ctx,
+          32,
+          btnY,
+          W - 64,
+          30,
+          '☕ 请作者喝杯马赛咖啡（随心赞赏）',
+          'secondary',
+          hits,
+          function () {
+            audio.playSfx('tap');
+            engine.openModal('coffee');
+          },
+          {
+            radius: 15,
+            fontSize: 11,
+            bold: false,
+            bg: 'rgba(18, 22, 34, 0.52)',
+            borderColor: 'rgba(212, 175, 106, 0.28)',
+            textColor: '#d9c59d'
+          }
+        );
+      }
     }
 
     /* ==================== DRAWER MODALS (Clues / Chapters / Endings / Rashomon) ==================== */
@@ -1472,12 +1495,14 @@
           { fontSize: 12.5 }
         );
 
-        UI.drawButton(ctx, 24, bodyTop + 306, W - 48, 42, '📨 分享给 1 位微信好友（免费助力）', 'secondary', hits, function () {
-          audio.playSfx('seal');
-          var ok = runtime.shareToFriend('刚打通了《孤岛归帆》！4 视角古典油画互动剧太绝了，强烈推荐！');
-          if (!ok) runtime.showToast('感谢分享心意！真机可直接发送给好友');
-          engine.closeModal();
-        }, { fontSize: 12 });
+        if (runtime.isShareEnabled && runtime.isShareEnabled()) {
+          UI.drawButton(ctx, 24, bodyTop + 306, W - 48, 42, '📨 分享给 1 位微信好友（免费助力）', 'secondary', hits, function () {
+            audio.playSfx('seal');
+            var ok = runtime.shareToFriend('刚打通了《孤岛归帆》！4 视角古典油画互动剧太绝了，强烈推荐！');
+            if (!ok) runtime.showToast('感谢分享心意！真机可直接发送给好友');
+            engine.closeModal();
+          }, { fontSize: 12 });
+        }
 
         var count = engine.getCoffeeSupportedCount();
         ctx.textAlign = 'center';
@@ -1537,24 +1562,26 @@
           { fontSize: 12.5 }
         );
 
-        UI.drawButton(
-          ctx,
-          24,
-          bodyTop + 322,
-          W - 48,
-          42,
-          '↗ 顺手转发给微信好友一起破局',
-          'secondary',
-          hits,
-          function () {
-            audio.playSfx('seal');
-            engine.recordShareAction();
-            var ok = runtime.shareToFriend();
-            if (!ok) runtime.showToast('已准备微信转发卡片（真机可直接发送给好友）');
-            engine.closeModal();
-          },
-          { fontSize: 12 }
-        );
+        if (runtime.isShareEnabled && runtime.isShareEnabled()) {
+          UI.drawButton(
+            ctx,
+            24,
+            bodyTop + 322,
+            W - 48,
+            42,
+            '↗ 顺手转发给微信好友一起破局',
+            'secondary',
+            hits,
+            function () {
+              audio.playSfx('seal');
+              engine.recordShareAction();
+              var ok = runtime.shareToFriend();
+              if (!ok) runtime.showToast('已准备微信转发卡片（真机可直接发送给好友）');
+              engine.closeModal();
+            },
+            { fontSize: 12 }
+          );
+        }
       } else if (kind === 'age') {
         UI.drawRoundRect(ctx, 18, bodyTop + 12, W - 36, 290, 14);
         ctx.fillStyle = '#f2e6cd';

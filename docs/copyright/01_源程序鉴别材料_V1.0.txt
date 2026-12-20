@@ -293,6 +293,8 @@
       } catch (e) {}
     }
     // WeChat Share (Friend + Timeline) & Favorite (onAddToFavorites + Launch Scene Detection)
+    // 分享总开关：未开通分享权限阶段保持 false（隐藏所有主动分享按钮且不调用分享接口）；后续获权后改为 true 即可一键恢复
+    var ENABLE_SHARE = false;
     var sharePayload = {
       title: '《孤岛归帆》四视角古典油画互动推理剧，等你来破局！',
       imageUrl: 'assets/scenes/sc_sunrise_sea.jpg',
@@ -307,10 +309,10 @@
     function isFavoriteScene(scene) {
       return scene === 1104 || scene === 1089 || scene === 1003 || scene === 1103 || scene === 1023;
     }
-    function readLaunchContext(rawOpts) {
-      var opts = rawOpts || {};
 
 ==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 7 页 / 共 60 页 ====================
+    function readLaunchContext(rawOpts) {
+      var opts = rawOpts || {};
       var query = opts.query || {};
       var scene = Number(opts.scene || 0);
       return {
@@ -325,29 +327,31 @@
     );
     if (isWx) {
       try {
-        if (typeof wx.showShareMenu === 'function') {
-          wx.showShareMenu({
-            withShareTicket: true,
-            menus: ['shareAppMessage', 'shareTimeline']
-          });
-        }
-        if (typeof wx.onShareAppMessage === 'function') {
-          wx.onShareAppMessage(function () {
-            return {
-              title: sharePayload.title,
-              imageUrl: sharePayload.imageUrl,
-              query: sharePayload.query
-            };
-          });
-        }
-        if (typeof wx.onShareTimeline === 'function') {
-          wx.onShareTimeline(function () {
-            return {
-              title: sharePayload.title,
-              imageUrl: sharePayload.imageUrl,
-              query: sharePayload.query
-            };
-          });
+        if (ENABLE_SHARE) {
+          if (typeof wx.showShareMenu === 'function') {
+            wx.showShareMenu({
+              withShareTicket: true,
+              menus: ['shareAppMessage', 'shareTimeline']
+            });
+          }
+          if (typeof wx.onShareAppMessage === 'function') {
+            wx.onShareAppMessage(function () {
+              return {
+                title: sharePayload.title,
+                imageUrl: sharePayload.imageUrl,
+                query: sharePayload.query
+              };
+            });
+          }
+          if (typeof wx.onShareTimeline === 'function') {
+            wx.onShareTimeline(function () {
+              return {
+                title: sharePayload.title,
+                imageUrl: sharePayload.imageUrl,
+                query: sharePayload.query
+              };
+            });
+          }
         }
         if (typeof wx.onAddToFavorites === 'function') {
           wx.onAddToFavorites(function () {
@@ -357,12 +361,12 @@
               query: favoritePayload.query
             };
           });
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 8 页 / 共 60 页 ====================
         }
         if (typeof wx.onWindowResize === 'function') {
           wx.onWindowResize(function (res) {
             recalcViewport(res);
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 8 页 / 共 60 页 ====================
           });
         }
         if (typeof wx.onShow === 'function') {
@@ -391,6 +395,7 @@
       if (ctxInfo.favQuery) favoritePayload.query = ctxInfo.favQuery;
     }
     function shareToFriend(customTitle, customImage, customQuery) {
+      if (!ENABLE_SHARE) return false;
       var title = customTitle || sharePayload.title;
       var img = customImage || sharePayload.imageUrl;
       var query = customQuery || sharePayload.query;
@@ -408,13 +413,13 @@
         } catch (e) {}
       }
       return false;
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 9 页 / 共 60 页 ====================
     }
     function onAppShow(cb) {
       if (typeof cb === 'function') onShowListeners.push(cb);
     }
     function showToast(title) {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 9 页 / 共 60 页 ====================
       if (isWx && typeof wx.showToast === 'function') {
         try {
           wx.showToast({ title: title, icon: 'none', duration: 2000 });
@@ -460,13 +465,13 @@
       });
       wx.onTouchEnd(function (e) {
         var t = (e.changedTouches && e.changedTouches[0]) || (e.touches && e.touches[0]);
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 10 页 / 共 60 页 ====================
         if (!t) {
           emit('cancel', { x: 0, y: 0 });
           return;
         }
         emit('up', mapWxTouchToStage(t));
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 10 页 / 共 60 页 ====================
       });
       if (typeof wx.onTouchCancel === 'function') {
         wx.onTouchCancel(function () {
@@ -512,13 +517,13 @@
         { passive: false }
       );
     }
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 11 页 / 共 60 页 ====================
     function onPointer(kind, fn) {
       if (listeners[kind]) listeners[kind].push(fn);
     }
     function raf(fn) {
       if (typeof requestAnimationFrame === 'function') {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 11 页 / 共 60 页 ====================
         return requestAnimationFrame(fn);
       }
       return setTimeout(fn, 16);
@@ -542,6 +547,7 @@
       getStorage: getStorage,
       setStorage: setStorage,
       vibrate: vibrate,
+      isShareEnabled: function () { return ENABLE_SHARE; },
       setShareAndFavoriteContext: setShareAndFavoriteContext,
       shareToFriend: shareToFriend,
       onAppShow: onAppShow,
@@ -563,14 +569,14 @@
 (function (root) {
   function createAudioEngine() {
     var ctx = null;
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 12 页 / 共 60 页 ====================
     var masterGain = null;
     var bgmOn = true;
     var sfxOn = true;
     var currentTheme = 'marseille';
     var timer = null;
     var step = 0;
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 12 页 / 共 60 页 ====================
     function ensureContext() {
       if (ctx) return ctx;
       try {
@@ -615,14 +621,14 @@
         lp.type = 'lowpass';
         lp.frequency.setValueAtTime(2200, now);
         lp.frequency.exponentialRampToValueAtTime(520, now + dur);
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 13 页 / 共 60 页 ====================
         g.gain.setValueAtTime(0.0001, now);
         g.gain.linearRampToValueAtTime(vol, now + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
         osc.connect(lp);
         lp.connect(g);
         g.connect(masterGain);
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 13 页 / 共 60 页 ====================
         osc.start(now);
         osc.stop(now + dur + 0.04);
       } catch (e) {}
@@ -667,14 +673,14 @@
     function startLoop() {
       if (timer) clearInterval(timer);
       if (!bgmOn) return;
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 14 页 / 共 60 页 ====================
       var cfg = THEMES[currentTheme] || THEMES.marseille;
       timer = setInterval(function () {
         if (!bgmOn) return;
         var tCfg = THEMES[currentTheme] || THEMES.marseille;
         var note = tCfg.notes[step % tCfg.notes.length];
         if (note > 0) {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 14 页 / 共 60 页 ====================
           playTone(note, 1.4, 0.16, 'triangle', 0);
           playTone(note * 2, 0.9, 0.04, 'sine', 0);
         }
@@ -719,14 +725,14 @@
       }
       return bgmOn;
     }
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 15 页 / 共 60 页 ====================
     function playSfx(kind) {
       if (!sfxOn) return;
       unlock();
       if (kind === 'tap') playTone(520, 0.08, 0.16, 'sine', 0);
       else if (kind === 'paper' || kind === 'seal') {
         playTone(392, 0.18, 0.18, 'triangle', 0);
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 15 页 / 共 60 页 ====================
         playTone(587.33, 0.25, 0.16, 'triangle', 0.06);
       } else if (kind === 'clue' || kind === 'present_ok') {
         playTone(440, 0.22, 0.2, 'triangle', 0);
@@ -771,14 +777,14 @@
     coffee_tip: ''    // 激励位 3：结局页自愿「看 1 次支持广告请作者喝马赛咖啡」
   };
   // ==================================================================
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 16 页 / 共 60 页 ====================
   function createAdManager(runtime, audio) {
     var adInstances = {};
     var previewOverlay = null; // { slot, label, startedAt, durationMs, onReward }
     function getUnitId(slot) {
       return (AD_UNIT_IDS && AD_UNIT_IDS[slot]) || '';
     }
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 16 页 / 共 60 页 ====================
     function ensureWxAd(slot, unitId) {
       if (adInstances[slot]) return adInstances[slot];
       if (typeof wx !== 'undefined' && typeof wx.createRewardedVideoAd === 'function' && unitId) {
@@ -823,14 +829,14 @@
               // 若广告拉取失败，不卡死玩家体验，直接回退发放奖励并轻提示
               if (!handled) {
                 handled = true;
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 17 页 / 共 60 页 ====================
                 try {
                   if (typeof ad.offClose === 'function') ad.offClose(closeHandler);
                 } catch (e) {}
                 runtime.showToast('暂无可播广告，已为您直接开启礼遇');
                 if (onReward) onReward();
               }
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 17 页 / 共 60 页 ====================
             });
         });
         return;
@@ -875,14 +881,14 @@
 (function (root) {
   var SAVE_PREFIX = 'mc_wx_save_v1_';
   var META_KEY = 'mc_wx_meta_v1';
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 18 页 / 共 60 页 ====================
   function getRouteForChapter(chapterId) {
     if (chapterId.indexOf('mer_') === 0) return 'mercedes';
     if (chapterId.indexOf('vil_') === 0) return 'villefort';
     if (chapterId.indexOf('dan_') === 0) return 'danglars';
     if (chapterId.indexOf('conv_') === 0) return 'convergence';
     return 'dantes';
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 18 页 / 共 60 页 ====================
   }
   function createEngine(DATA, runtime, audio) {
     var CHAPTERS = DATA.CHAPTERS;
@@ -927,14 +933,14 @@
       for (var k = 0; k < list.length; k++) {
         if (!chSet[list[k]] && CHAPTERS[list[k]]) {
           chSet[list[k]] = true;
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 19 页 / 共 60 页 ====================
           unlockedChapters.push(list[k]);
         }
       }
       return {
         unlockedChapters: unlockedChapters,
         unlockedEndings: saved.unlockedEndings || [],
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 19 页 / 共 60 页 ====================
         completedRoutes: saved.completedRoutes || [],
         unlockedRoutes: saved.unlockedRoutes && saved.unlockedRoutes.length ? saved.unlockedRoutes : ['dantes'],
         isFavorited: Boolean(saved.isFavorited),
@@ -979,14 +985,14 @@
         vil_ch4: ['V01', 'V02', 'V03'],
         dan_ch1: [],
         dan_ch2: ['D01'],
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 20 页 / 共 60 页 ====================
         dan_ch3: ['D01', 'D02'],
         dan_ch4: ['D01', 'D02', 'D03'],
         conv_ch1: []
       };
       var seeded = (seedCluesMap[chapterId] || []).slice();
       var startingFrancs = 0;
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 20 页 / 共 60 页 ====================
       if (routeId === 'dantes') {
         startingFrancs =
           chapterId === 'ch0' || chapterId === 'ch1' || chapterId === 'ch2'
@@ -1031,14 +1037,14 @@
         flags: flags,
         lastSafeCheckpoint: {
           chapterId: chapterId,
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 21 页 / 共 60 页 ====================
           nodeId: ch.startNodeId,
           scene: ch.defaultScene,
           identity: ch.defaultIdentity
         }
       };
     }
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 21 页 / 共 60 页 ====================
     var state = createInitialState('ch0');
     function syncWeChatShareContext() {
       if (!runtime.setShareAndFavoriteContext) return;
@@ -1083,14 +1089,14 @@
         showBannerToast('ach', '欢迎从我的小程序 / 收藏夹归来', '★ 已为你留存全部手札进度');
       }
       syncWeChatShareContext();
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 22 页 / 共 60 页 ====================
     }
     applyLaunchInfo(runtime.initialLaunch);
     if (runtime.onAppShow) {
       runtime.onAppShow(applyLaunchInfo);
     }
     function getCurrentChapter() {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 22 页 / 共 60 页 ====================
       return CHAPTERS[state.chapterId] || CHAPTERS.ch0;
     }
     function getCurrentNode() {
@@ -1135,14 +1141,14 @@
         state.truth = Math.max(0, state.truth + (delta.truth || 0));
         state.exposure = Math.max(0, state.exposure + (delta.exposure || 0));
         state.francs = Math.max(0, state.francs + (delta.francs || 0));
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 23 页 / 共 60 页 ====================
       }
     }
     function initMinigameForNode(node) {
       if (node.type === 'paris_board') {
         mgState = {
           kind: 'paris_board',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 23 页 / 共 60 页 ====================
           turn: 1,
           maxTurns: node.turns || 4,
           francs: state.francs || 4700000,
@@ -1187,14 +1193,14 @@
         };
       } else if (cfg.kind === 'telegraph_puzzle') {
         mgState = {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 24 页 / 共 60 页 ====================
           kind: 'telegraph_puzzle',
           arms: [0, 0, 0],
           solved: false
         };
       } else if (cfg.kind === 'treasure_hunt') {
         mgState = {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 24 页 / 共 60 页 ====================
           kind: 'treasure_hunt',
           phase: 'torch', // 'torch' -> 'lock' -> 'open'
           foundMarks: [],
@@ -1239,14 +1245,14 @@
       if (node.type === 'dialogue') {
         if (node.effect) {
           flashEffect = { kind: node.effect, expiresAt: Date.now() + 550 };
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 25 页 / 共 60 页 ====================
           if (node.effect === 'shake') runtime.vibrate('heavy');
         }
         if (node.sfx) audio.playSfx(node.sfx);
         applyDelta(node.delta, node.grantClue, node.setFlag);
         if (node.unlockAchievement) unlockAchievement(node.unlockAchievement);
       } else if (node.type === 'identity_switch') {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 25 页 / 共 60 页 ====================
         state.identity = node.identity;
         audio.playSfx('identity');
       } else if (node.type === 'choice' || node.type === 'present_evidence') {
@@ -1291,14 +1297,14 @@
       showBannerToast('ach', (r ? r.shortName : '') + '全 4 幕已永久解锁', '✦ 典藏视角礼遇开启');
     }
     function getFariaHintForCurrentNode() {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 26 页 / 共 60 页 ====================
       var node = getCurrentNode();
       if (node.type === 'present_evidence') {
         var names = [];
         for (var k = 0; k < (node.expectedClueIds || []).length; k++) {
           var cl = CLUES[node.expectedClueIds[k]];
           if (cl) names.push('【' + cl.name + '】');
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 26 页 / 共 60 页 ====================
         }
         return '法利亚神父低声指点：“不要被表象迷惑，直接翻开密档手札出示 ' + (names.join(' 或 ') || '关键旧证') + '，便能一击击穿对方防线！”';
       }
@@ -1343,14 +1349,14 @@
         if (flags.vil_chose_confess && mercy >= 25) return 'end_vil_confession';
         if (flags.vil_chose_escape) return 'end_vil_cold_escape';
         return 'end_vil_court_collapse';
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 27 页 / 共 60 页 ====================
       }
       if (rid === 'danglars') {
         if (flags.dan_chose_retreat && mercy >= 25) return 'end_dan_early_retreat';
         if (flags.dan_refused_repent || (iron > mercy + 20 && !flags.dan_repented)) return 'end_dan_golden_ruin';
         return 'end_dan_catacomb_epiphany';
       }
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 27 页 / 共 60 页 ====================
       if (rid === 'convergence') return 'end_convergence_symphony';
       if (flags.mercedes_dream_flag && flags.saved_valentine && mercy >= 55) return 'end_marseille_dream';
       if (mercy >= 50 && flags.spared_albert && flags.saved_valentine && flags.pardoned_danglars && truth >= 6) {
@@ -1395,14 +1401,14 @@
     function dismissChapterIntro() {
       audio.unlock();
       audio.playSfx('tap');
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 28 页 / 共 60 页 ====================
       showChapterIntro = false;
       enterCurrentNode();
     }
     function advanceDialogue() {
       audio.unlock();
       var node = getCurrentNode();
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 28 页 / 共 60 页 ====================
       if (node.type === 'dialogue') {
         if (typedChars < node.text.length) {
           typedChars = node.text.length;
@@ -1447,14 +1453,14 @@
         flashEffect = { kind: 'gold-flash', expiresAt: Date.now() + 550 };
         presentWrongFeedback = null;
         applyDelta(node.onSuccessDelta, null, node.onSuccessFlag);
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 29 页 / 共 60 页 ====================
         state.nodeId = node.successNext;
         enterCurrentNode();
         return true;
       }
       audio.playSfx('present_fail');
       runtime.vibrate('heavy');
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 29 页 / 共 60 页 ====================
       flashEffect = { kind: 'shake', expiresAt: Date.now() + 550 };
       state.exposure += 1;
       if (node.failBadEndId && state.exposure >= 3) {
@@ -1499,14 +1505,14 @@
       var node = getCurrentNode();
       if (node.type !== 'chapter_end') return;
       if (node.resolveFinalEnding) {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 30 页 / 共 60 页 ====================
         var endingId = resolveFinalEnding();
         if (endingId === 'end_wait_and_hope') unlockAchievement('ach_wait_and_hope');
         if (endingId === 'end_convergence_symphony') unlockAchievement('ach_rashomon_master');
         audio.playSfx('chord');
         if (meta.unlockedEndings.indexOf(endingId) === -1) {
           meta.unlockedEndings.push(endingId);
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 30 页 / 共 60 页 ====================
         }
         if (state.routeId !== 'convergence' && meta.completedRoutes.indexOf(state.routeId) === -1) {
           meta.completedRoutes.push(state.routeId);
@@ -1551,31 +1557,8 @@
       modal = null;
       screen = 'title';
       audio.setThemeForScene((ROUTES[selectedRoute] || ROUTES.dantes).backdrop);
-    }
-    function finishSplash() {
-      if (screen !== 'splash') return;
-      screen = 'title';
-      if (!meta.privacyAccepted) {
-        modal = 'privacy';
 
 ==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 31 页 / 共 60 页 ====================
-      id: 'm4_end',
-      type: 'chapter_end',
-      title: '梅塞苔丝篇 · 全剧终',
-      epigraph: '“守望不是困守过去，而是带着清白走向下一次日出。”',
-      resolveFinalEnding: true
-    }
-  }
-};
-/* ===== Module: build/app/src/data/chapters/villefort_route.ts ===== */
-import { ChapterData } from '../../types/game';
-export const vil_ch1: ChapterData = {
-  id: 'vil_ch1',
-  routeId: 'villefort',
-  order: 1,
-  roman: 'V · I',
-  title: '维尔福 · 第一幕：马赛审讯室的火漆',
-  datePlace: '1815 年 2 月 28 日深夜 · 马赛代理检察官署',
   locationLabel: '马赛 · 代理检察官署审讯室',
   summary: '【罗生门镜像】本以为只是一桩寻常的匿名举报案，直到你拆开厄尔巴岛来信，看见收件人竟写着自己亲生父亲的名字。',
   defaultScene: 'sc_villefort_office',
@@ -1609,8 +1592,6 @@ export const vil_ch1: ChapterData = {
       mood: 'neutral',
       text: '（多坦率、多无害的年轻人。那封匿名信显然出自嫉妒者之手，放他回去还能博个公正廉明的美名……让我先看一眼收件人地址吧。）',
       next: 'v1_04'
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 32 页 / 共 60 页 ====================
     },
     v1_04: {
       id: 'v1_04',
@@ -1628,6 +1609,8 @@ export const vil_ch1: ChapterData = {
           '潮汐将变，南风已在二月末起势。请联络巴黎旧部静候春雷，马赛港内线已备妥。',
           '——阅后即焚，切勿落入波旁王室鹰犬之手。'
         ],
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 32 页 / 共 60 页 ====================
         redStamp: '收件人：亲父诺瓦蒂埃'
       },
       grantClue: 'V01',
@@ -1661,8 +1644,6 @@ export const vil_ch1: ChapterData = {
           delta: { iron: 16 },
           setFlag: 'vil_ruthless_1815',
           next: 'v1_07a'
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 33 页 / 共 60 页 ====================
         },
         {
           id: 'v1_opt_hesitate',
@@ -1680,6 +1661,8 @@ export const vil_ch1: ChapterData = {
     },
     v1_07a: {
       id: 'v1_07a',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 33 页 / 共 60 页 ====================
       type: 'dialogue',
       speaker: '热拉尔·德·维尔福',
       character: 'villefort',
@@ -1713,8 +1696,6 @@ export const vil_ch2: ChapterData = {
   title: '维尔福 · 第二幕：欧特伊的暗夜铁匣与新客',
   datePlace: '1838 年春 · 巴黎郊外欧特伊花园',
   locationLabel: '巴黎郊外 · 欧特伊老宅花园',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 34 页 / 共 60 页 ====================
   summary: '二十三年后，你已高居巴黎首席检察官之位。偏偏一位神秘东方伯爵买下了你最想遗忘的欧特伊老宅，并邀你赴宴！',
   defaultScene: 'sc_auteuil_garden',
   defaultIdentity: 'villefort',
@@ -1732,6 +1713,8 @@ export const vil_ch2: ChapterData = {
       id: 'v2_02',
       type: 'prop',
       scene: 'sc_auteuil_garden',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 34 页 / 共 60 页 ====================
       prop: {
         id: 'prop_v02_deed',
         kind: 'parchment',
@@ -1765,8 +1748,6 @@ export const vil_ch2: ChapterData = {
       id: 'v2_04',
       type: 'dialogue',
       speaker: '贝尔图乔',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 35 页 / 共 60 页 ====================
       character: 'bertuccio',
       mood: 'shock',
       text: '一旁端着酒壶的科西嘉管家忽然脸色煞白、酒壶险些倾倒。他的眼神直勾勾钉在你身上——你猛然想起，当年雨夜里草丛中似乎曾闪过一道黑影！',
@@ -1784,6 +1765,8 @@ export const vil_ch2: ChapterData = {
         hint: '宾客满座，伯爵正用轻描淡写的语气设下语言陷阱！点出暴露他蓄意针对你设局的关键破绽。',
         segments: [
           {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 35 页 / 共 60 页 ====================
             id: 'vs1',
             text: '“诸位不必紧张，我买下这栋荒宅纯粹是偏爱郊外的清静，”',
             wrongReason: '这是他掩饰真实目的的表面说辞。'
@@ -1817,8 +1800,6 @@ export const vil_ch2: ChapterData = {
       character: 'villefort',
       mood: 'tense',
       prompt: '满座宾客的视线都聚在你脸上，丹格拉尔夫人已面露惊惶。作为首席检察官，你要如何稳住这场险象环生的晚宴？',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 36 页 / 共 60 页 ====================
       timedSeconds: 24,
       defaultOptionIndex: 0,
       options: [
@@ -1836,6 +1817,8 @@ export const vil_ch2: ChapterData = {
           setFlag: 'vil_investigated_count',
           next: 'v2_07'
         },
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 36 页 / 共 60 页 ====================
         {
           id: 'v2_opt_unease',
           label: '借口公署有急务提前告退，心中第一次涌起对女儿瓦朗蒂娜安危的隐忧',
@@ -1869,8 +1852,6 @@ export const vil_ch2: ChapterData = {
           delta: { truth: 1 },
           next: 'v2_rep_master'
         },
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 37 页 / 共 60 页 ====================
         {
           id: 'v2_q_child',
           label: '“二十年前那夜若真有铁匣……里面的东西后来去了何处？”',
@@ -1888,6 +1869,8 @@ export const vil_ch2: ChapterData = {
       ]
     },
     v2_rep_tree: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 37 页 / 共 60 页 ====================
       id: 'v2_rep_tree',
       type: 'dialogue',
       speaker: '贝尔图乔',
@@ -1921,8 +1904,6 @@ export const vil_ch2: ChapterData = {
       type: 'dialogue',
       narration: true,
       text: '返程马车碾过巴黎寂静的石板路。你第一次清楚地意识到：那个叫基督山伯爵的东方人，绝不是寻常豪客——他手里攥着一把足以剖开你半生体面的手术刀。',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 38 页 / 共 60 页 ====================
       next: 'v2_end'
     },
     v2_end: {
@@ -1940,6 +1921,8 @@ export const vil_ch3: ChapterData = {
   order: 3,
   roman: 'V · III',
   title: '维尔福 · 第三幕：宅邸暗潮与卡瓦尔坎蒂案',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 38 页 / 共 60 页 ====================
   datePlace: '1838 年夏 · 巴黎圣奥诺雷街维尔福公馆',
   locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
   summary: '外患未平，内忧骤起。老父诺瓦蒂埃突然改立遗嘱，女儿瓦朗蒂娜深陷遗产风波，而司法卷宗里又冒出一个令你心惊的名字。',
@@ -1973,8 +1956,6 @@ export const vil_ch3: ChapterData = {
           '3. 检察院同时移交新案：自称“安德烈·卡瓦尔坎蒂”的逃犯贝尼代托被捕，扬言要在公开法庭爆出惊天身世！'
         ],
         redStamp: '内外夹击'
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 39 页 / 共 60 页 ====================
       },
       grantClue: 'V03',
       delta: { truth: 1 },
@@ -1992,6 +1973,8 @@ export const vil_ch3: ChapterData = {
     v3_04: {
       id: 'v3_04',
       type: 'minigame',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 39 页 / 共 60 页 ====================
       scene: 'sc_villefort_mansion',
       config: {
         kind: 'clue_board',
@@ -2025,8 +2008,6 @@ export const vil_ch3: ChapterData = {
           {
             leftId: 'vil_p_valentine',
             leftLabel: '瓦朗蒂娜',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 40 页 / 共 60 页 ====================
             avatarId: 'valentine',
             leftMeta: '纯善无辜的亲生女儿',
             rightId: 'vil_r_valentine',
@@ -2044,6 +2025,8 @@ export const vil_ch3: ChapterData = {
       locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
       speaker: '瓦朗蒂娜',
       character: 'valentine',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 40 页 / 共 60 页 ====================
       mood: 'sorrow',
       secondaryCharacter: 'villefort',
       secondaryMood: 'tense',
@@ -2077,8 +2060,6 @@ export const vil_ch3: ChapterData = {
         {
           id: 'v3_opt_suppress',
           label: '官声大过天：先下令封锁阿夫里尼医生的口风，绝不许任何“家丑”泄出维尔福府大门',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 41 页 / 共 60 页 ====================
           delta: { iron: 16 },
           next: 'v3_06b'
         },
@@ -2096,6 +2077,8 @@ export const vil_ch3: ChapterData = {
       type: 'dialogue',
       speaker: '瓦朗蒂娜',
       character: 'valentine',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 41 页 / 共 60 页 ====================
       mood: 'warm',
       text: '瓦朗蒂娜眼眶微红，轻轻握住你冰凉的手：“父亲……您今天看起来不再像高不可攀的检察官，而像真正的父亲了。”那一刻，你封尘二十三年的心弦微微一震。',
       next: 'v3_end'
@@ -2129,8 +2112,6 @@ export const vil_ch4: ChapterData = {
   summary: '被告贝尼代托的审前密录送抵案头，欧特伊与 1815 年的双重旧案即将同时引爆。黎明之前，你要如何脱下或守住这身法袍？',
   defaultScene: 'sc_paris_chamber',
   defaultIdentity: 'villefort',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 42 页 / 共 60 页 ====================
   startNodeId: 'v4_01',
   nodes: {
     v4_01: {
@@ -2148,6 +2129,8 @@ export const vil_ch4: ChapterData = {
           '检察官大人：在押被告贝尼代托声称已有一位“神秘东方资助人”替他备齐全部证物。',
           '其宣称将于今日上午十点公开庭审中，当着全巴黎记者与贵族旁听席，出示欧特伊花园带纹章襁褓残片，并直接点名首席检察官为其生父！',
           '此外，不知何人今晨将一份 1815 年伊夫堡狱簿抄件悄悄塞进了您的公文包。'
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 42 页 / 共 60 页 ====================
         ],
         redStamp: '天亮即开庭'
       },
@@ -2181,8 +2164,6 @@ export const vil_ch4: ChapterData = {
       speaker: '热拉尔·德·维尔福',
       character: 'villefort',
       mood: 'tense',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 43 页 / 共 60 页 ====================
       prompt: '距离上午十点开庭只剩最后三小时。红黑法袍就挂在衣架上，这是你二十三年来最后一次握住自己命运的方向盘：',
       timedSeconds: 28,
       defaultOptionIndex: 0,
@@ -2200,6 +2181,8 @@ export const vil_ch4: ChapterData = {
           delta: { iron: 18 },
           setFlag: 'vil_chose_court',
           next: 'v4_05b'
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 43 页 / 共 60 页 ====================
         },
         {
           id: 'v4_opt_escape',
@@ -2233,8 +2216,6 @@ export const vil_ch4: ChapterData = {
       text: '十点整，重罪法庭鸦雀无声。当贝尼代托高举欧特伊襁褓残片、响亮地念出“热拉尔·德·维尔福”那一刻，整座大厅瞬间炸裂。你的声音卡在喉间，红黑法袍从颤抖的双肩滑落在地。',
       next: 'v4_end'
     },
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 44 页 / 共 60 页 ====================
     v4_05c: {
       id: 'v4_05c',
       type: 'dialogue',
@@ -2252,6 +2233,8 @@ export const vil_ch4: ChapterData = {
       resolveFinalEnding: true
     }
   }
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 44 页 / 共 60 页 ====================
 };
 /* ===== Module: build/app/src/data/chapters/danglars_route.ts ===== */
 import { ChapterData } from '../../types/game';
@@ -2285,8 +2268,6 @@ export const dan_ch1: ChapterData = {
       secondaryCharacter: 'fernand',
       secondaryMood: 'tense',
       text: '（老船长死了，莫雷尔竟然要把船长袖章交给一个十九岁的毛头小子！凭什么？就凭他会讨好人？而我管了五年账本，倒要听他差遣！）',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 45 页 / 共 60 页 ====================
       next: 'd1_03'
     },
     d1_03: {
@@ -2304,6 +2285,8 @@ export const dan_ch1: ChapterData = {
       speaker: '卡德鲁斯',
       character: 'caderousse',
       mood: 'neutral',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 45 页 / 共 60 页 ====================
       text: '一旁的裁缝卡德鲁斯早已喝得舌头打结，晃着酒瓶傻笑：“别胡说啦……唐泰斯是个好小伙儿……再给我满上一杯！”',
       next: 'd1_05'
     },
@@ -2337,8 +2320,6 @@ export const dan_ch1: ChapterData = {
       mood: 'cold',
       secondaryCharacter: 'fernand',
       secondaryMood: 'tense',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 46 页 / 共 60 页 ====================
       prompt: '信已写好，你绝不会愚蠢到亲自去投邮筒。看着眼前满眼嫉恨的费尔南和烂醉的卡德鲁斯，你打算如何收尾这场“零风险的买卖”？',
       timedSeconds: 24,
       defaultOptionIndex: 0,
@@ -2356,6 +2337,8 @@ export const dan_ch1: ChapterData = {
           delta: { iron: 8, mercy: 10 },
           next: 'd1_07'
         },
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 46 页 / 共 60 页 ====================
         {
           id: 'd1_opt_ledger',
           label: '转身翻开法老号账本，早已算好唐泰斯被捕后如何顺理成章跳槽去西班牙发战争财',
@@ -2389,8 +2372,6 @@ export const dan_ch2: ChapterData = {
   datePlace: '1838 年春 · 巴黎肖塞当坦街丹格拉尔银行',
   locationLabel: '巴黎 · 丹格拉尔银行与交易所',
   summary: '二十三年后，你已是坐拥六百万法郎、头戴男爵冠冕的巴黎金融巨头。神秘的基督山伯爵携“无限额信用证”登门，一场豪赌就此开盘！',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 47 页 / 共 60 页 ====================
   defaultScene: 'sc_paris_bourse',
   defaultIdentity: 'danglars',
   startNodeId: 'd2_01',
@@ -2408,6 +2389,8 @@ export const dan_ch2: ChapterData = {
       id: 'd2_02',
       type: 'dialogue',
       speaker: '基督山伯爵',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 47 页 / 共 60 页 ====================
       character: 'count',
       mood: 'cold',
       secondaryCharacter: 'danglars',
@@ -2441,8 +2424,6 @@ export const dan_ch2: ChapterData = {
       type: 'choice',
       speaker: '基督山伯爵',
       character: 'count',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 48 页 / 共 60 页 ====================
       mood: 'cold',
       secondaryCharacter: 'danglars',
       secondaryMood: 'tense',
@@ -2460,6 +2441,8 @@ export const dan_ch2: ChapterData = {
           id: 'd2_q_spain',
           label: '“不知伯爵对最近沸沸扬扬的西班牙国王公债有何高见？”',
           visitedFlag: 'd2_asked_spain',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 48 页 / 共 60 页 ====================
           delta: { iron: 6, truth: 1 },
           next: 'd2_rep_spain'
         },
@@ -2493,8 +2476,6 @@ export const dan_ch2: ChapterData = {
     d2_rep_spain: {
       id: 'd2_rep_spain',
       type: 'dialogue',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 49 页 / 共 60 页 ====================
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
@@ -2512,6 +2493,8 @@ export const dan_ch2: ChapterData = {
     },
     d2_04_go: {
       id: 'd2_04_go',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 49 页 / 共 60 页 ====================
       type: 'dialogue',
       speaker: '丹格拉尔',
       character: 'danglars',
@@ -2545,8 +2528,6 @@ export const dan_ch2: ChapterData = {
             }
           },
           {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 50 页 / 共 60 页 ====================
             headline: '第二轮 · 希腊铁路债券放量拉升',
             subhead: '传闻某位神秘东方伯爵正在大举扫货',
             rumorSource: '巴黎沙龙流言',
@@ -2564,6 +2545,8 @@ export const dan_ch2: ChapterData = {
             headline: '第三轮 · 蒙莱里信号塔传来紧急快报',
             subhead: '“唐·卡洛斯潜逃出境，西班牙公债恐将崩盘！”',
             rumorSource: '内政部光学电报转抄',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 50 页 / 共 60 页 ====================
             assetName: '西班牙国王公债',
             cautiousDelta: -200000,
             safeDelta: -600000,
@@ -2597,8 +2580,6 @@ export const dan_ch2: ChapterData = {
   }
 };
 export const dan_ch3: ChapterData = {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 51 页 / 共 60 页 ====================
   id: 'dan_ch3',
   routeId: 'danglars',
   order: 3,
@@ -2616,6 +2597,8 @@ export const dan_ch3: ChapterData = {
       type: 'prop',
       scene: 'sc_paris_bourse',
       prop: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 51 页 / 共 60 页 ====================
         id: 'prop_d03_telegraph',
         kind: 'telegraph',
         title: '内政部光学信号塔更正通告',
@@ -2649,8 +2632,6 @@ export const dan_ch3: ChapterData = {
       character: 'count',
       mood: 'cold',
       secondaryCharacter: 'danglars',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 52 页 / 共 60 页 ====================
       secondaryMood: 'shock',
       text: '基督山伯爵优雅地步入大厅，递上一张亲笔签名的巨额提款单：“男爵阁下，实在不巧，我在巴黎购置了几处房产，今天想按无限信用证先提现五百万法郎——您该不会告诉我，堂堂丹格拉尔银行拿不出这笔现款吧？”',
       next: 'd3_04'
@@ -2668,6 +2649,8 @@ export const dan_ch3: ChapterData = {
         segments: [
           {
             id: 'ds1',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 52 页 / 共 60 页 ====================
             text: '“男爵何必脸色如此难看？区区数百万法郎，对贵行不过九牛一毛。”',
             wrongReason: '这是伯爵惯用的反讽试探，还没露骨地暴露电报关联。'
           },
@@ -2701,8 +2684,6 @@ export const dan_ch3: ChapterData = {
       character: 'count',
       mood: 'cold',
       secondaryCharacter: 'danglars',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 53 页 / 共 60 页 ====================
       secondaryMood: 'tense',
       statement: '“男爵何出此言？交易所涨跌皆是天意，贵行亏损岂能归咎于在下的一纸提款单？”',
       prompt: '翻开商行密账，拍出直指蒙莱里信号塔遭人为篡改做空的铁证！',
@@ -2720,6 +2701,8 @@ export const dan_ch3: ChapterData = {
       speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'tense',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 53 页 / 共 60 页 ====================
       secondaryCharacter: 'count',
       secondaryMood: 'cold',
       prompt: '大厅外已经挤满闻风而来的储户，银行金库里只剩下最后五百万法郎的慈善信托存款！生死一线间，你决定如何出牌？',
@@ -2753,8 +2736,6 @@ export const dan_ch3: ChapterData = {
       id: 'd3_06a',
       type: 'dialogue',
       speaker: '丹格拉尔',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 54 页 / 共 60 页 ====================
       character: 'danglars',
       mood: 'cold',
       text: '你把装满五百万法郎可兑票据的皮箱死死抱在怀里，趁夜色钻进南下的邮车：“只要这笔钱还在手里，到了罗马我丹格拉尔照样能当大银行家！”——却不知前方等待着你的，是一座没有出口的地下石窟。',
@@ -2772,6 +2753,8 @@ export const dan_ch3: ChapterData = {
     },
     d3_end: {
       id: 'd3_end',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 54 页 / 共 60 页 ====================
       type: 'chapter_end',
       title: '第三幕 · 西班牙假电报与挤兑风暴 完',
       epigraph: '“抱着最后五百万法郎逃向罗马的旅人，并不知道价目表早已在石窟里写好。”',
@@ -2805,8 +2788,6 @@ export const dan_ch4: ChapterData = {
       scene: 'sc_roman_catacomb',
       narration: true,
       text: '罗马城外的圣塞巴斯蒂安地下石窟阴冷潮湿。刚在罗马银号兑出五百万法郎汇票的你，在官道上被强盗首领路易吉·万帕连人带箱请进了这座古墓深处。',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 55 页 / 共 60 页 ====================
       next: 'd4_02'
     },
     d4_02: {
@@ -2824,6 +2805,8 @@ export const dan_ch4: ChapterData = {
       scene: 'sc_roman_catacomb',
       prop: {
         id: 'prop_d04_menu',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 55 页 / 共 60 页 ====================
         kind: 'ledger',
         title: '圣塞巴斯蒂安石窟 · 贵宾餐单',
         subtitle: '路易吉·万帕亲签价目表',
@@ -2857,8 +2840,6 @@ export const dan_ch4: ChapterData = {
       mood: 'cold',
       secondaryCharacter: 'danglars',
       secondaryMood: 'shock',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 56 页 / 共 60 页 ====================
       sfx: 'chord',
       text: '一身黑衣的基督山伯爵从拱门阴影中缓缓步出，居高临下俯视着蜷缩在干草堆里的你：“饥饿的滋味如何，男爵阁下？二十三年前，马赛阁楼里有一位可怜的老人，也是这样在绝望与饥饿中咽下最后一口气。”',
       next: 'd4_06'
@@ -2876,6 +2857,8 @@ export const dan_ch4: ChapterData = {
       next: 'd4_07'
     },
     d4_07: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 56 页 / 共 60 页 ====================
       id: 'd4_07',
       type: 'choice',
       speaker: '丹格拉尔',
@@ -2909,8 +2892,6 @@ export const dan_ch4: ChapterData = {
           next: 'd4_08b'
         }
       ]
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 57 页 / 共 60 页 ====================
     },
     d4_08a: {
       id: 'd4_08a',
@@ -2928,6 +2909,8 @@ export const dan_ch4: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 57 页 / 共 60 页 ====================
       text: '伯爵眼底掠过一丝彻底的厌倦与悲凉：“直到只剩一把枯骨，你心里装的仍只有银币与账簿。罢了——让你带着这颗贪婪却一无所有的空壳灵魂活下去，便是命运对你最严厉的裁决。”',
       next: 'd4_end'
     },
@@ -2961,8 +2944,6 @@ export const conv_ch1: ChapterData = {
       narration: true,
       sfx: 'chord',
       text: '1838 年 10 月 5 日清晨六点。同一轮红日跃出地中海的海平线，金红色的光线穿过咸湿海风，同时照亮了四处遥隔千里的海岸与窗台。',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 58 页 / 共 60 页 ====================
       next: 'cv_02'
     },
     cv_02: {
@@ -2980,6 +2961,8 @@ export const conv_ch1: ChapterData = {
       scene: 'sc_catalan_village',
       locationLabel: '马赛 · 加泰罗尼亚高崖',
       speaker: '梅塞苔丝',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 58 页 / 共 60 页 ====================
       character: 'mercedes',
       mood: 'warm',
       text: '【马赛 · 加泰罗尼亚高崖】梅塞苔丝轻轻吹熄守望了二十三年的铜风灯。海风吹起她素雅的披肩，她望向东方海面上那点渐渐远去的白帆，唇边终于浮现少女时代般清朗的笑意：“一路顺风，爱德蒙。”',
@@ -3013,8 +2996,6 @@ export const conv_ch1: ChapterData = {
       scene: 'sc_sunrise_sea',
       locationLabel: '地中海 · 基督山号白帆',
       speaker: '基督山伯爵',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 59 页 / 共 60 页 ====================
       character: 'count',
       mood: 'warm',
       secondaryCharacter: 'haydee',
@@ -3032,6 +3013,8 @@ export const conv_ch1: ChapterData = {
     },
     cv_08_all: {
       id: 'cv_08_all',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 59 页 / 共 60 页 ====================
       type: 'dialogue',
       speaker: '海黛',
       character: 'haydee',
@@ -3065,8 +3048,6 @@ export const conv_ch1: ChapterData = {
           label: '“人类全部的智慧，都凝聚在这四个字里——等待与希望。”',
           delta: { mercy: 15, truth: 2 },
           next: 'cv_10'
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 60 页 / 共 60 页 ====================
         },
         {
           id: 'cv_opt_mercy',
@@ -3084,6 +3065,8 @@ export const conv_ch1: ChapterData = {
     },
     cv_10: {
       id: 'cv_10',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 60 页 / 共 60 页 ====================
       type: 'dialogue',
       narration: true,
       effect: 'gold-flash',
