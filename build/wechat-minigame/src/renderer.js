@@ -169,6 +169,44 @@
       }
     }
 
+    function drawCadpa12Badge(x, y, w, h, onTap) {
+      // Official CADPA (T/CADPA 1-2021) 12+ blue badge: blue body with CADPA + 12+, white bottom bar "适龄提示"
+      var r = 6;
+      var footerH = Math.round(h * 0.28);
+      ctx.save();
+      UI.drawRoundRect(ctx, x, y, w, h, r);
+      ctx.fillStyle = '#0071bc';
+      ctx.fill();
+      ctx.clip();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y + h - footerH, w, footerH);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.font = '700 ' + Math.max(7, Math.round(w * 0.16)) + 'px Arial, sans-serif';
+      ctx.fillText('CADPA', x + w / 2, y + Math.round((h - footerH) * 0.24));
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 ' + Math.round(w * 0.42) + 'px Arial, sans-serif';
+      ctx.fillText('12+', x + w / 2, y + Math.round((h - footerH) * 0.65));
+
+      ctx.fillStyle = '#0071bc';
+      ctx.font = '700 ' + Math.max(8, Math.round(w * 0.2)) + 'px "PingFang SC", "HarmonyOS Sans", sans-serif';
+      ctx.fillText('适龄提示', x + w / 2, y + h - footerH / 2 + 0.5);
+      ctx.restore();
+
+      UI.drawRoundRect(ctx, x, y, w, h, r);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      if (onTap) {
+        hits.push({ x: x - 4, y: y - 4, w: w + 8, h: h + 8, onTap: onTap });
+      }
+    }
+
     /* ==================== HEALTH ADVICE SPLASH (WECHAT MANDATORY) ==================== */
     function renderSplash() {
       ctx.fillStyle = '#090d16';
@@ -217,11 +255,14 @@
       ctx.fillText('适度游戏益脑，沉迷游戏伤身。', W / 2, boxY + 102);
       ctx.fillText('合理安排时间，享受健康生活。', W / 2, boxY + 124);
 
+      // Official CADPA 12+ badge displayed clearly on splash screen below Health Game Advice
+      drawCadpa12Badge(W / 2 - 23, boxY + boxH + 16, 46, 54);
+
       ctx.fillStyle = '#8b96ad';
       ctx.font = '500 10px "PingFang SC", sans-serif';
-      ctx.fillText('改编自大仲马公有领域经典名著（1844）· 100% 原创中文脚本', W / 2, H - runtime.safeBottom - 36);
+      ctx.fillText('19 世纪古典文学风格原创互动剧 · 100% 原创中文脚本', W / 2, H - runtime.safeBottom - 36);
       ctx.fillStyle = '#d4af6a';
-      ctx.fillText('轻触屏幕立即翻开手札', W / 2, H - runtime.safeBottom - 16);
+      ctx.fillText('轻触屏幕立即开启旅程', W / 2, H - runtime.safeBottom - 16);
 
       hits.push({
         x: 0,
@@ -245,14 +286,14 @@
       drawBackdrop(route.backdrop);
 
       var topY = runtime.safeTop + 4;
-      // Top-left utility row (safely left of WeChat top-right capsule!)
+      // Top-left utility row (safely below/left of WeChat top-right capsule!)
       UI.drawButton(
         ctx,
         14,
         topY,
-        66,
+        74,
         28,
-        audio.isBgmOn() ? '♪ 乐开' : '♪ 乐关',
+        audio.isBgmOn() ? '♪ 音乐开' : '♪ 音乐关',
         'secondary',
         hits,
         function () {
@@ -262,7 +303,7 @@
       );
       UI.drawButton(
         ctx,
-        86,
+        94,
         topY,
         meta.isFavorited ? 78 : 66,
         28,
@@ -279,7 +320,7 @@
       if (runtime.isShareEnabled && runtime.isShareEnabled()) {
         UI.drawButton(
           ctx,
-          meta.isFavorited ? 170 : 158,
+          meta.isFavorited ? 178 : 166,
           topY,
           66,
           28,
@@ -313,6 +354,12 @@
       ctx.font = '700 ' + (compactScreen ? 24 : 26) + 'px "Songti SC", "HarmonyOS Sans", "PingFang SC", serif';
       ctx.fillText('孤岛归帆', W / 2, titleY + 15);
 
+      // Official CADPA 12+ Age Rating Badge placed cleanly in unobstructed header right (zero overlap with capsule or card!)
+      drawCadpa12Badge(W - 62, topY + (compactScreen ? 22 : 28), 46, compactScreen ? 50 : 54, function () {
+        audio.playSfx('tap');
+        engine.openModal('age');
+      });
+
       // Showcase Card
       var cardX = 16;
       var cardY = titleY + (compactScreen ? 46 : 52);
@@ -344,35 +391,8 @@
         ctx.fillText(descLines[d], cardX + 88, cardY + 54 + d * 16);
       }
 
-      // CADPA 12+ Age Rating Badge (WeChat Mini Game mandatory visible badge on title screen)
-      var ageX = cardX + cardW - 44;
-      var ageY = cardY + 8;
-      UI.drawRoundRect(ctx, ageX, ageY, 36, 36, 8);
-      ctx.fillStyle = '#1b73c9';
-      ctx.fill();
-      ctx.strokeStyle = '#d4e8ff';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 13px Arial, sans-serif';
-      ctx.fillText('12+', ageX + 18, ageY + 14);
-      ctx.font = '600 8px "PingFang SC", sans-serif';
-      ctx.fillText('适龄', ageX + 18, ageY + 28);
-      hits.push({
-        x: ageX - 4,
-        y: ageY - 4,
-        w: 44,
-        h: 44,
-        onTap: function () {
-          audio.playSfx('tap');
-          engine.openModal('age');
-        }
-      });
-
-      // Bottom Shelf Panel
-      var panelH = 318;
+      // Bottom Shelf Panel (includes permanent full 8-phrase 《健康游戏忠告》 at the bottom)
+      var panelH = 330;
       var panelY = H - runtime.safeBottom - panelH;
       var grad = ctx.createLinearGradient(0, panelY - 40, 0, H);
       grad.addColorStop(0, 'rgba(10, 14, 24, 0)');
@@ -384,16 +404,16 @@
       ctx.textAlign = 'left';
       ctx.fillStyle = '#f0d9a8';
       ctx.font = '600 11px "PingFang SC", sans-serif';
-      ctx.fillText('选择命运视角（4 线独立存档）', 18, panelY + 4);
+      ctx.fillText('选择命运视角（4 线独立存档）', 18, panelY + 2);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#9aa4b8';
-      ctx.fillText('命运印章 ' + meta.completedRoutes.length + ' / 4', W - 18, panelY + 4);
+      ctx.fillText('命运印章 ' + meta.completedRoutes.length + ' / 4', W - 18, panelY + 2);
 
       // 4 Perspective Cards
-      var shelfY = panelY + 24;
+      var shelfY = panelY + 21;
       var slotGap = 8;
       var slotW = (W - 32 - slotGap * 3) / 4;
-      var slotH = 74;
+      var slotH = 70;
       for (var i = 0; i < DATA.PLAYABLE_ROUTE_ORDER.length; i++) {
         (function (rid, idx) {
           var r = DATA.ROUTES[rid];
@@ -459,8 +479,8 @@
       }
 
       // Convergence Banner
-      var convY = shelfY + slotH + 9;
-      UI.drawRoundRect(ctx, 16, convY, W - 32, 46, 11);
+      var convY = shelfY + slotH + 8;
+      UI.drawRoundRect(ctx, 16, convY, W - 32, 44, 11);
       ctx.fillStyle = selectedRoute === 'convergence' ? 'rgba(30, 52, 68, 0.96)' : 'rgba(16, 22, 36, 0.88)';
       ctx.fill();
       ctx.strokeStyle = convUnlocked ? '#7cc4d9' : 'rgba(212, 175, 106, 0.35)';
@@ -471,19 +491,19 @@
       ctx.textBaseline = 'top';
       ctx.fillStyle = convUnlocked ? '#9ce0f2' : '#d6c5a3';
       ctx.font = '700 12px "PingFang SC", sans-serif';
-      ctx.fillText('✦ 命运交汇终章 · 1838 地中海众生回响', 28, convY + 8);
+      ctx.fillText('✦ 命运交汇终章 · 1838 地中海众生回响', 28, convY + 7);
       ctx.fillStyle = '#9aa4b8';
       ctx.font = '500 10px "PingFang SC", sans-serif';
       ctx.fillText(
         convUnlocked ? '已解锁！点击开启跨视角终极真结局' : '通关任意 2 条视角解锁（当前 ' + meta.completedRoutes.length + '/2）',
         28,
-        convY + 26
+        convY + 25
       );
       hits.push({
         x: 16,
         y: convY,
         w: W - 32,
-        h: 46,
+        h: 44,
         onTap: function () {
           audio.playSfx('tap');
           if (convUnlocked) engine.setSelectedRoute('convergence');
@@ -492,55 +512,55 @@
       });
 
       // Primary Start / Continue CTA (automatically switches between Launch Clean Mode & Live Ad Mode)
-      var ctaY = convY + 55;
+      var ctaY = convY + 51;
       var hasLiveRouteAd = Boolean(ads && ads.isLiveAd && ads.isLiveAd('unlock_route'));
       var fullUnlocked = !hasLiveRouteAd || engine.isRouteFullUnlocked(selectedRoute);
       if (saves[selectedRoute]) {
         var leftW = (W - 40) * 0.58;
         var rightW = W - 40 - leftW;
-        UI.drawButton(ctx, 16, ctaY, leftW, 42, '继续 · ' + route.shortName + '线', 'primary', hits, function () {
+        UI.drawButton(ctx, 16, ctaY, leftW, 40, '继续 · ' + route.shortName + '线', 'primary', hits, function () {
           engine.continueRoute(selectedRoute);
         });
-        UI.drawButton(ctx, 24 + leftW, ctaY, rightW, 42, '重开本视角', 'secondary', hits, function () {
+        UI.drawButton(ctx, 24 + leftW, ctaY, rightW, 40, '重开本视角', 'secondary', hits, function () {
           engine.startRoute(selectedRoute);
         });
       } else if (!fullUnlocked && ads) {
         var trialW = (W - 40) * 0.46;
         var unlockW = W - 40 - trialW;
-        UI.drawButton(ctx, 16, ctaY, trialW, 42, '免费试玩第 1 幕', 'secondary', hits, function () {
+        UI.drawButton(ctx, 16, ctaY, trialW, 40, '免费试玩第 1 幕', 'secondary', hits, function () {
           engine.startRoute(selectedRoute);
         }, { fontSize: 12 });
-        UI.drawButton(ctx, 24 + trialW, ctaY, unlockW, 42, '🎬 激励解锁全 4 幕', 'primary', hits, function () {
+        UI.drawButton(ctx, 24 + trialW, ctaY, unlockW, 40, '🎬 激励解锁全 4 幕', 'primary', hits, function () {
           ads.showRewardedAd('unlock_route', '永久解锁【' + route.shortName + '】全 4 幕', function () {
             engine.unlockFullRoute(selectedRoute);
             engine.startRoute(selectedRoute);
           });
         }, { fontSize: 12 });
       } else {
-        UI.drawButton(ctx, 16, ctaY, W - 32, 42, '开启【' + route.shortName + '】视角 · ' + route.title, 'primary', hits, function () {
+        UI.drawButton(ctx, 16, ctaY, W - 32, 40, '开启【' + route.shortName + '】视角 · ' + route.title, 'primary', hits, function () {
           engine.startRoute(selectedRoute);
         });
       }
 
-      // Secondary 2x2 buttons
-      var b1Y = ctaY + 50;
+      // Secondary buttons
+      var b1Y = ctaY + 47;
       var halfW = (W - 40) / 2;
-      UI.drawButton(ctx, 16, b1Y, halfW, 38, '多视角章节 (' + meta.unlockedChapters.length + '/' + DATA.CHAPTER_ORDER.length + ')', 'secondary', hits, function () {
+      UI.drawButton(ctx, 16, b1Y, halfW, 35, '多视角章节 (' + meta.unlockedChapters.length + '/' + DATA.CHAPTER_ORDER.length + ')', 'secondary', hits, function () {
         audio.playSfx('tap');
         engine.openModal('chapters', selectedRoute);
       }, { fontSize: 11.5 });
-      UI.drawButton(ctx, 24 + halfW, b1Y, halfW, 38, '结局图鉴 (' + meta.unlockedEndings.length + '/' + DATA.ENDING_ORDER.length + ')', 'secondary', hits, function () {
+      UI.drawButton(ctx, 24 + halfW, b1Y, halfW, 35, '结局图鉴 (' + meta.unlockedEndings.length + '/' + DATA.ENDING_ORDER.length + ')', 'secondary', hits, function () {
         audio.playSfx('tap');
         engine.openModal('endings', selectedRoute);
       }, { fontSize: 11.5 });
 
-      var b2Y = b1Y + 45;
+      var b2Y = b1Y + 42;
       if (runtime.isShareEnabled && runtime.isShareEnabled()) {
-        UI.drawButton(ctx, 16, b2Y, halfW, 38, '⏳ 罗生门时间轴', 'secondary', hits, function () {
+        UI.drawButton(ctx, 16, b2Y, halfW, 35, '⏳ 罗生门时间轴', 'secondary', hits, function () {
           audio.playSfx('tap');
           engine.openModal('rashomon');
         }, { fontSize: 11.5 });
-        UI.drawButton(ctx, 24 + halfW, b2Y, halfW, 38, '📨 邀微信好友试玩', 'secondary', hits, function () {
+        UI.drawButton(ctx, 24 + halfW, b2Y, halfW, 35, '📨 邀微信好友试玩', 'secondary', hits, function () {
           audio.playSfx('seal');
           engine.recordShareAction();
           var ok = runtime.shareToFriend(
@@ -551,11 +571,20 @@
           if (!ok) runtime.showToast('已触发微信转发卡片（真机可直接发给好友）');
         }, { fontSize: 11.5 });
       } else {
-        UI.drawButton(ctx, 16, b2Y, W - 32, 38, '⏳ 1815–1838 罗生门交叉时间轴', 'secondary', hits, function () {
+        UI.drawButton(ctx, 16, b2Y, W - 32, 35, '⏳ 1815–1838 罗生门交叉时间轴', 'secondary', hits, function () {
           audio.playSfx('tap');
           engine.openModal('rashomon');
         }, { fontSize: 11.5 });
       }
+
+      // Permanent full 8-phrase 《健康游戏忠告》 on Home/Title Screen (WeChat review mandatory)
+      var adviceY = b2Y + 44;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#aeb9cc';
+      ctx.font = '500 9.5px "PingFang SC", "HarmonyOS Sans", sans-serif';
+      ctx.fillText('抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。', W / 2, adviceY);
+      ctx.fillText('适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。', W / 2, adviceY + 14);
     }
 
     /* ==================== PLAY SCREEN ==================== */
@@ -1720,7 +1749,7 @@
           );
         }
       } else if (kind === 'age') {
-        UI.drawRoundRect(ctx, 18, bodyTop + 12, W - 36, 290, 14);
+        UI.drawRoundRect(ctx, 18, bodyTop + 12, W - 36, 304, 14);
         ctx.fillStyle = '#f2e6cd';
         ctx.fill();
         ctx.strokeStyle = '#a88346';
@@ -1733,19 +1762,19 @@
         ctx.font = '500 12.5px "PingFang SC", "Songti SC", sans-serif';
         var ageLines = UI.wrapText(
           ctx,
-          '1、本游戏是一款以 19 世纪世界文学名著《基督山伯爵》（公有领域）为背景改编的竖屏互动文字推理游戏，适用于年满 12 周岁及以上的用户，建议未成年人在家长监护下使用游戏产品。\n\n2、本游戏以历史文学叙事、线索连线推理与经典人文抉择为核心玩法，不含血腥、暴力、恐怖或低俗画面，倡导正义、感恩、希望与宽宥的人文价值。\n\n3、本游戏为纯单机剧情体验，不含真实货币付费充值、不含随机抽取付费道具、不含陌生人语音/文字社交聊天功能。',
+          '1、本游戏是一款以19世纪古典文学风格为背景的竖屏多视角交互剧情与轻度解谜游戏，适用于年满12周岁及以上的用户，建议未成年人在家长监护下使用游戏产品。\n\n2、本游戏以历史文学叙事、线索梳理推理、机关解谜与正向人文抉择为核心玩法，采用古典油画美术风格，不含暴力恐怖或低俗画面，倡导诚信、感恩、希望与宽容的正向价值观。\n\n3、本游戏为纯单机剧情体验，不含真实货币充值付费、不含随机抽取付费道具、不含陌生人语音文字聊天社交系统。',
           W - 68
         );
         for (var al = 0; al < ageLines.length; al++) {
           ctx.fillText(ageLines[al], 34, bodyTop + 28 + al * 20);
         }
 
-        UI.drawButton(ctx, 32, bodyTop + 322, W - 64, 42, '查看用户隐私保护指引', 'secondary', hits, function () {
+        UI.drawButton(ctx, 32, bodyTop + 332, W - 64, 42, '查看用户隐私保护指引', 'secondary', hits, function () {
           audio.playSfx('tap');
           engine.openModal('privacy');
         }, { fontSize: 12 });
 
-        UI.drawButton(ctx, 32, bodyTop + 374, W - 64, 44, '我知道了', 'primary', hits, function () {
+        UI.drawButton(ctx, 32, bodyTop + 384, W - 64, 44, '我知道了', 'primary', hits, function () {
           audio.playSfx('tap');
           engine.closeModal();
         });

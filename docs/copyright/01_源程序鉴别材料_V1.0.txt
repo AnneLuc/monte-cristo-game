@@ -1559,36 +1559,6 @@
       screen = 'title';
 
 ==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 31 页 / 共 60 页 ====================
-          delta: { iron: 14, truth: 1 },
-          setFlag: 'mer_abandoned_estate',
-          next: 'm4_09'
-        }
-      ]
-    },
-    m4_09: {
-      id: 'm4_09',
-      type: 'dialogue',
-      narration: true,
-      text: '秋风卷落了香榭丽舍大道上的最后一片梧桐叶。你轻轻合上装有旧丝帕的木匣——这一次，你不再是谁的未婚妻，也不再是谁的夫人，你终于只是你自己。',
-      next: 'm4_end'
-    },
-    m4_end: {
-      id: 'm4_end',
-      type: 'chapter_end',
-      title: '梅塞苔丝篇 · 全剧终',
-      epigraph: '“守望不是困守过去，而是带着清白走向下一次日出。”',
-      resolveFinalEnding: true
-    }
-  }
-};
-/* ===== Module: build/app/src/data/chapters/villefort_route.ts ===== */
-import { ChapterData } from '../../types/game';
-export const vil_ch1: ChapterData = {
-  id: 'vil_ch1',
-  routeId: 'villefort',
-  order: 1,
-  roman: 'V · I',
-  title: '维尔福 · 第一幕：马赛审讯室的火漆',
   datePlace: '1815 年 2 月 28 日深夜 · 马赛代理检察官署',
   locationLabel: '马赛 · 代理检察官署审讯室',
   summary: '【罗生门镜像】本以为只是一桩寻常的匿名举报案，直到你拆开厄尔巴岛来信，看见收件人竟写着自己亲生父亲的名字。',
@@ -1609,8 +1579,6 @@ export const vil_ch1: ChapterData = {
       type: 'dialogue',
       speaker: '爱德蒙·唐泰斯',
       character: 'dantes',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 32 页 / 共 60 页 ====================
       mood: 'warm',
       secondaryCharacter: 'villefort',
       secondaryMood: 'neutral',
@@ -1641,6 +1609,8 @@ export const vil_ch1: ChapterData = {
           '致巴黎赫龙街十三号 · 诺瓦蒂埃先生亲启：',
           '潮汐将变，南风已在二月末起势。请联络巴黎旧部静候春雷，马赛港内线已备妥。',
           '——阅后即焚，切勿落入波旁王室鹰犬之手。'
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 32 页 / 共 60 页 ====================
         ],
         redStamp: '收件人：亲父诺瓦蒂埃'
       },
@@ -1661,8 +1631,6 @@ export const vil_ch1: ChapterData = {
     },
     v1_06: {
       id: 'v1_06',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 33 页 / 共 60 页 ====================
       type: 'choice',
       speaker: '热拉尔·德·维尔福',
       character: 'villefort',
@@ -1693,6 +1661,8 @@ export const vil_ch1: ChapterData = {
       ]
     },
     v1_07a: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 33 页 / 共 60 页 ====================
       id: 'v1_07a',
       type: 'dialogue',
       speaker: '热拉尔·德·维尔福',
@@ -1713,8 +1683,6 @@ export const vil_ch1: ChapterData = {
     v1_end: {
       id: 'v1_end',
       type: 'chapter_end',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 34 页 / 共 60 页 ====================
       title: '第一幕 · 马赛审讯室的火漆 完',
       epigraph: '“你以为烧掉的是一张纸，却亲手点燃了二十三年后的雷火。”',
       nextChapterId: 'vil_ch2'
@@ -1745,6 +1713,8 @@ export const vil_ch2: ChapterData = {
     v2_02: {
       id: 'v2_02',
       type: 'prop',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 34 页 / 共 60 页 ====================
       scene: 'sc_auteuil_garden',
       prop: {
         id: 'prop_v02_deed',
@@ -1765,8 +1735,6 @@ export const vil_ch2: ChapterData = {
     },
     v2_03: {
       id: 'v2_03',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 35 页 / 共 60 页 ====================
       type: 'dialogue',
       speaker: '基督山伯爵',
       character: 'count',
@@ -1797,6 +1765,8 @@ export const vil_ch2: ChapterData = {
         character: 'count',
         hint: '宾客满座，伯爵正用轻描淡写的语气设下语言陷阱！点出暴露他蓄意针对你设局的关键破绽。',
         segments: [
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 35 页 / 共 60 页 ====================
           {
             id: 'vs1',
             text: '“诸位不必紧张，我买下这栋荒宅纯粹是偏爱郊外的清静，”',
@@ -1817,8 +1787,6 @@ export const vil_ch2: ChapterData = {
             text: '“来吧，让我们为巴黎的良夜干杯。”',
             wrongReason: '这只是收尾的举杯客套，真正的心理绝杀在上一句。'
           }
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 36 页 / 共 60 页 ====================
         ],
         successLine: '（好狠的布局！他重金买下旧宅、请来丹格拉尔夫妇、又雇来当年目击者做管家，就是为了在众目睽睽下逼我露出破绽！）',
         achievementId: 'ach_vil_unmasked'
@@ -1849,6 +1817,8 @@ export const vil_ch2: ChapterData = {
           delta: { iron: 6, truth: 1 },
           setFlag: 'vil_investigated_count',
           next: 'v2_07'
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 36 页 / 共 60 页 ====================
         },
         {
           id: 'v2_opt_unease',
@@ -1869,8 +1839,6 @@ export const vil_ch2: ChapterData = {
       prompt: '散席后你在走廊截住了面色异样的科西嘉管家贝尔图乔。趁着夜色无人，你要趁机盘问哪些关键细节？',
       isMultiInquiry: true,
       options: [
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 37 页 / 共 60 页 ====================
         {
           id: 'v2_q_tree',
           label: '“方才伯爵提到栗子树下新翻的土，你为何失手险些摔碎酒壶？”',
@@ -1901,6 +1869,8 @@ export const vil_ch2: ChapterData = {
         }
       ]
     },
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 37 页 / 共 60 页 ====================
     v2_rep_tree: {
       id: 'v2_rep_tree',
       type: 'dialogue',
@@ -1921,8 +1891,6 @@ export const vil_ch2: ChapterData = {
       text: '“老爷足迹遍布地中海与罗马。至于马赛……老爷从不提起那座港口，可书房里偏偏挂着一张 1815 年的旧海图。”',
       next: 'v2_07'
     },
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 38 页 / 共 60 页 ====================
     v2_rep_child: {
       id: 'v2_rep_child',
       type: 'dialogue',
@@ -1953,6 +1921,8 @@ export const vil_ch3: ChapterData = {
   routeId: 'villefort',
   order: 3,
   roman: 'V · III',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 38 页 / 共 60 页 ====================
   title: '维尔福 · 第三幕：宅邸暗潮与卡瓦尔坎蒂案',
   datePlace: '1838 年夏 · 巴黎圣奥诺雷街维尔福公馆',
   locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
@@ -1973,8 +1943,6 @@ export const vil_ch3: ChapterData = {
     },
     v3_02: {
       id: 'v3_02',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 39 页 / 共 60 页 ====================
       type: 'prop',
       scene: 'sc_villefort_mansion',
       prop: {
@@ -2005,6 +1973,8 @@ export const vil_ch3: ChapterData = {
     },
     v3_04: {
       id: 'v3_04',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 39 页 / 共 60 页 ====================
       type: 'minigame',
       scene: 'sc_villefort_mansion',
       config: {
@@ -2025,8 +1995,6 @@ export const vil_ch3: ChapterData = {
             leftLabel: '贝尔图乔',
             avatarId: 'bertuccio',
             leftMeta: '伯爵府科西嘉管家',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 40 页 / 共 60 页 ====================
             rightId: 'vil_r_bertuccio',
             rightLabel: '欧特伊雨夜的暗处目击者，当年救活了铁匣中的弃婴'
           },
@@ -2057,6 +2025,8 @@ export const vil_ch3: ChapterData = {
       scene: 'sc_villefort_mansion',
       locationLabel: '巴黎 · 圣奥诺雷街维尔福公馆',
       speaker: '瓦朗蒂娜',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 40 页 / 共 60 页 ====================
       character: 'valentine',
       mood: 'sorrow',
       secondaryCharacter: 'villefort',
@@ -2077,8 +2047,6 @@ export const vil_ch3: ChapterData = {
       speaker: '热拉尔·德·维尔福',
       character: 'villefort',
       mood: 'tense',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 41 页 / 共 60 页 ====================
       prompt: '暗网已经收紧！一边是明日随时可能引爆的司法丑闻，一边是满眼信任望向你的女儿瓦朗蒂娜。今夜你先处理哪一边？',
       timedSeconds: 24,
       defaultOptionIndex: 0,
@@ -2109,6 +2077,8 @@ export const vil_ch3: ChapterData = {
       id: 'v3_06a',
       type: 'dialogue',
       speaker: '瓦朗蒂娜',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 41 页 / 共 60 页 ====================
       character: 'valentine',
       mood: 'warm',
       text: '瓦朗蒂娜眼眶微红，轻轻握住你冰凉的手：“父亲……您今天看起来不再像高不可攀的检察官，而像真正的父亲了。”那一刻，你封尘二十三年的心弦微微一震。',
@@ -2129,8 +2099,6 @@ export const vil_ch3: ChapterData = {
       title: '第三幕 · 宅邸暗潮与卡瓦尔坎蒂案 完',
       epigraph: '“当风雪同时叩响前门与后院，人终究要选一样最舍不得失去的东西。”',
       nextChapterId: 'vil_ch4'
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 42 页 / 共 60 页 ====================
     }
   }
 };
@@ -2161,6 +2129,8 @@ export const vil_ch4: ChapterData = {
         body: [
           '检察官大人：在押被告贝尼代托声称已有一位“神秘东方资助人”替他备齐全部证物。',
           '其宣称将于今日上午十点公开庭审中，当着全巴黎记者与贵族旁听席，出示欧特伊花园带纹章襁褓残片，并直接点名首席检察官为其生父！',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 42 页 / 共 60 页 ====================
           '此外，不知何人今晨将一份 1815 年伊夫堡狱簿抄件悄悄塞进了您的公文包。'
         ],
         redStamp: '天亮即开庭'
@@ -2181,8 +2151,6 @@ export const vil_ch4: ChapterData = {
       next: 'v4_03'
     },
     v4_03: {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 43 页 / 共 60 页 ====================
       id: 'v4_03',
       type: 'dialogue',
       speaker: '贝尼代托',
@@ -2213,6 +2181,8 @@ export const vil_ch4: ChapterData = {
           label: '披上红黑法袍硬闯法庭：绝不向一个逃犯和旧日幽灵低头，我要用二十三年的司法威严当庭压死所有指控！',
           delta: { iron: 18 },
           setFlag: 'vil_chose_court',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 43 页 / 共 60 页 ====================
           next: 'v4_05b'
         },
         {
@@ -2233,8 +2203,6 @@ export const vil_ch4: ChapterData = {
       effect: 'gold-flash',
       text: '鹅毛笔在纸上沙沙作响，你写下的每一个字都重若千钧，却又前所未有地轻松。天色微亮时，你望见马克西米利安护送着瓦朗蒂娜的马车驶向城南，随后平静地推开了最高法院的铜门。',
       next: 'v4_end'
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 44 页 / 共 60 页 ====================
     },
     v4_05b: {
       id: 'v4_05b',
@@ -2265,6 +2233,8 @@ export const vil_ch4: ChapterData = {
       epigraph: '“律法可以遮蔽他人的眼睛，却永远无法替自己签署赦免令。”',
       resolveFinalEnding: true
     }
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 44 页 / 共 60 页 ====================
   }
 };
 /* ===== Module: build/app/src/data/chapters/danglars_route.ts ===== */
@@ -2285,8 +2255,6 @@ export const dan_ch1: ChapterData = {
     d1_01: {
       id: 'd1_01',
       type: 'dialogue',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 45 页 / 共 60 页 ====================
       scene: 'sc_marseille_harbor',
       narration: true,
       text: '1815 年 2 月 28 日午后，马赛拉雷塞尔酒馆凉棚下弥漫着廉价葡萄酒与咸海风的味道。你晃动着酒杯，冷眼看着法老号甲板上春风得意的爱德蒙·唐泰斯。',
@@ -2317,6 +2285,8 @@ export const dan_ch1: ChapterData = {
       type: 'dialogue',
       speaker: '卡德鲁斯',
       character: 'caderousse',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 45 页 / 共 60 页 ====================
       mood: 'neutral',
       text: '一旁的裁缝卡德鲁斯早已喝得舌头打结，晃着酒瓶傻笑：“别胡说啦……唐泰斯是个好小伙儿……再给我满上一杯！”',
       next: 'd1_05'
@@ -2337,8 +2307,6 @@ export const dan_ch1: ChapterData = {
           '谨向您检举，“法老号”大副爱德蒙·唐泰斯返航途中私泊厄尔巴岛，受拿破仑党羽密托携带密信欲送往巴黎。',
           '若趁其今晚订婚之时搜身，必可人赃并获！——一名忠于王室的马赛市民。'
         ],
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 46 页 / 共 60 页 ====================
         redStamp: '揉皱弃于桌角'
       },
       grantClue: 'D01',
@@ -2369,6 +2337,8 @@ export const dan_ch1: ChapterData = {
           label: '先灌醉卡德鲁斯堵住他的嘴，同时暗中盘算即便事败也要把自己摘得干干净净',
           delta: { iron: 8, mercy: 10 },
           next: 'd1_07'
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 46 页 / 共 60 页 ====================
         },
         {
           id: 'd1_opt_ledger',
@@ -2389,8 +2359,6 @@ export const dan_ch1: ChapterData = {
       id: 'd1_end',
       type: 'chapter_end',
       title: '第一幕 · 拉雷塞尔酒馆的左手信 完',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 47 页 / 共 60 页 ====================
       epigraph: '“世界上最昂贵的账单，往往始于一笔自以为零成本的投机。”',
       nextChapterId: 'dan_ch2'
     }
@@ -2421,6 +2389,8 @@ export const dan_ch2: ChapterData = {
     d2_02: {
       id: 'd2_02',
       type: 'dialogue',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 47 页 / 共 60 页 ====================
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
@@ -2441,8 +2411,6 @@ export const dan_ch2: ChapterData = {
         dateLabel: '1838 年 5 月 · 巴黎',
         body: [
           '致巴黎丹格拉尔男爵银行：',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 48 页 / 共 60 页 ====================
           '兹委托贵行为持票人基督山伯爵阁下提供无上限资金兑付服务，所有款项由本行及全欧洲合作银号联名担保。',
           '——丹格拉尔批注：好肥的一条金鱼！若能借他的信用背书扩大交易所杠杆，今年身家便能翻倍！'
         ],
@@ -2473,6 +2441,8 @@ export const dan_ch2: ChapterData = {
         {
           id: 'd2_q_spain',
           label: '“不知伯爵对最近沸沸扬扬的西班牙国王公债有何高见？”',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 48 页 / 共 60 页 ====================
           visitedFlag: 'd2_asked_spain',
           delta: { iron: 6, truth: 1 },
           next: 'd2_rep_spain'
@@ -2493,8 +2463,6 @@ export const dan_ch2: ChapterData = {
         }
       ]
     },
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 49 页 / 共 60 页 ====================
     d2_rep_rome: {
       id: 'd2_rep_rome',
       type: 'dialogue',
@@ -2525,6 +2493,8 @@ export const dan_ch2: ChapterData = {
       next: 'd2_04'
     },
     d2_04_go: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 49 页 / 共 60 页 ====================
       id: 'd2_04_go',
       type: 'dialogue',
       speaker: '丹格拉尔',
@@ -2545,8 +2515,6 @@ export const dan_ch2: ChapterData = {
         achievementId: 'ach_dan_bourse_gambler',
         rounds: [
           {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 50 页 / 共 60 页 ====================
             headline: '第一轮 · 海地航运公债突发异动',
             subhead: '伦敦商船传来港口封锁传闻，市场抛盘涌现',
             rumorSource: '交易所经纪人密报',
@@ -2577,6 +2545,8 @@ export const dan_ch2: ChapterData = {
           {
             headline: '第三轮 · 蒙莱里信号塔传来紧急快报',
             subhead: '“唐·卡洛斯潜逃出境，西班牙公债恐将崩盘！”',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 50 页 / 共 60 页 ====================
             rumorSource: '内政部光学电报转抄',
             assetName: '西班牙国王公债',
             cautiousDelta: -200000,
@@ -2597,8 +2567,6 @@ export const dan_ch2: ChapterData = {
       type: 'dialogue',
       speaker: '丹格拉尔',
       character: 'danglars',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 51 页 / 共 60 页 ====================
       mood: 'tense',
       text: '三轮博弈落幕，交易所钟声刺耳地回荡在穹顶之下。你擦去额头冷汗，忽然感到一阵莫名的寒意——那位刚开完无限信用证的基督山伯爵，为何偏偏在这个节骨眼出现在巴黎？',
       next: 'd2_end'
@@ -2629,6 +2597,8 @@ export const dan_ch3: ChapterData = {
       id: 'd3_01',
       type: 'prop',
       scene: 'sc_paris_bourse',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 51 页 / 共 60 页 ====================
       prop: {
         id: 'prop_d03_telegraph',
         kind: 'telegraph',
@@ -2649,8 +2619,6 @@ export const dan_ch3: ChapterData = {
     d3_02: {
       id: 'd3_02',
       type: 'dialogue',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 52 页 / 共 60 页 ====================
       speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'shock',
@@ -2681,6 +2649,8 @@ export const dan_ch3: ChapterData = {
         hint: '在伯爵看似礼貌的提款辞令里，点出暴露“他正是蒙莱里假电报始作俑者”的致命破绽！',
         segments: [
           {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 52 页 / 共 60 页 ====================
             id: 'ds1',
             text: '“男爵何必脸色如此难看？区区数百万法郎，对贵行不过九牛一毛。”',
             wrongReason: '这是伯爵惯用的反讽试探，还没露骨地暴露电报关联。'
@@ -2701,8 +2671,6 @@ export const dan_ch3: ChapterData = {
             wrongReason: '这是他逼宫后的从容撤步，线索藏在他提到蒙莱里山丘的那句话里！'
           }
         ],
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 53 页 / 共 60 页 ====================
         successLine: '“前天去蒙莱里山丘散步……好啊，原来那座信号塔、那张无限信用证、还有这半年的连环厄运，全是你基督山伯爵一手导演的局！”'
       },
       delta: { truth: 1, mercy: 8 },
@@ -2733,6 +2701,8 @@ export const dan_ch3: ChapterData = {
       type: 'choice',
       speaker: '丹格拉尔',
       character: 'danglars',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 53 页 / 共 60 页 ====================
       mood: 'tense',
       secondaryCharacter: 'count',
       secondaryMood: 'cold',
@@ -2753,8 +2723,6 @@ export const dan_ch3: ChapterData = {
           delta: { mercy: 18, truth: 1 },
           setFlag: 'dan_chose_retreat',
           next: 'd3_06b'
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 54 页 / 共 60 页 ====================
         },
         {
           id: 'd3_opt_double',
@@ -2785,6 +2753,8 @@ export const dan_ch3: ChapterData = {
       next: 'd3_end_retreat'
     },
     d3_end: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 54 页 / 共 60 页 ====================
       id: 'd3_end',
       type: 'chapter_end',
       title: '第三幕 · 西班牙假电报与挤兑风暴 完',
@@ -2805,8 +2775,6 @@ export const dan_ch4: ChapterData = {
   routeId: 'danglars',
   order: 4,
   roman: 'D · IV',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 55 页 / 共 60 页 ====================
   title: '丹格拉尔 · 第四幕：罗马地窟与十万法郎的烤鸡',
   datePlace: '1838 年秋 · 罗马圣塞巴斯蒂安地下石窟',
   locationLabel: '罗马郊外 · 圣塞巴斯蒂安地窟',
@@ -2837,6 +2805,8 @@ export const dan_ch4: ChapterData = {
       type: 'prop',
       scene: 'sc_roman_catacomb',
       prop: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 55 页 / 共 60 页 ====================
         id: 'prop_d04_menu',
         kind: 'ledger',
         title: '圣塞巴斯蒂安石窟 · 贵宾餐单',
@@ -2857,8 +2827,6 @@ export const dan_ch4: ChapterData = {
     },
     d4_04: {
       id: 'd4_04',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 56 页 / 共 60 页 ====================
       type: 'dialogue',
       narration: true,
       effect: 'heartbeat',
@@ -2889,6 +2857,8 @@ export const dan_ch4: ChapterData = {
       text: '“你曾问我是谁——现在记起来了吗？我就是你在拉雷塞尔酒馆里用左手毁掉一生的大副，爱德蒙·唐泰斯！”',
       next: 'd4_07'
     },
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 56 页 / 共 60 页 ====================
     d4_07: {
       id: 'd4_07',
       type: 'choice',
@@ -2909,8 +2879,6 @@ export const dan_ch4: ChapterData = {
           next: 'd4_08a'
         },
         {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 57 页 / 共 60 页 ====================
           id: 'd4_opt_bargain',
           label: '颤抖着交出最后一张五万法郎汇票：“我把剩下的钱全给你！只求你饶我一条老命，我再也不敢踏回巴黎！”',
           delta: { mercy: 10, iron: 6 },
@@ -2941,6 +2909,8 @@ export const dan_ch4: ChapterData = {
       type: 'dialogue',
       speaker: '基督山伯爵',
       character: 'count',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 57 页 / 共 60 页 ====================
       mood: 'cold',
       text: '伯爵眼底掠过一丝彻底的厌倦与悲凉：“直到只剩一把枯骨，你心里装的仍只有银币与账簿。罢了——让你带着这颗贪婪却一无所有的空壳灵魂活下去，便是命运对你最严厉的裁决。”',
       next: 'd4_end'
@@ -2961,8 +2931,6 @@ export const conv_ch1: ChapterData = {
   routeId: 'convergence',
   order: 1,
   roman: '✦ FINALE',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 58 页 / 共 60 页 ====================
   title: '命运交汇 · 1838 地中海众生回响',
   datePlace: '1838 年 10 月 5 日清晨 · 地中海四岸同时刻',
   summary: '四重视角在此合流。当十月五日的晨光洒满地中海，执棋人与局中人各自迎来了属于自己的回响与终局。',
@@ -2993,6 +2961,8 @@ export const conv_ch1: ChapterData = {
       type: 'dialogue',
       scene: 'sc_catalan_village',
       locationLabel: '马赛 · 加泰罗尼亚高崖',
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 58 页 / 共 60 页 ====================
       speaker: '梅塞苔丝',
       character: 'mercedes',
       mood: 'warm',
@@ -3013,8 +2983,6 @@ export const conv_ch1: ChapterData = {
     cv_05: {
       id: 'cv_05',
       type: 'dialogue',
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 59 页 / 共 60 页 ====================
       scene: 'sc_roman_catacomb',
       locationLabel: '罗马 · 台伯河畔石桥',
       speaker: '丹格拉尔',
@@ -3045,6 +3013,8 @@ export const conv_ch1: ChapterData = {
       falseNext: 'cv_08_partial'
     },
     cv_08_all: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 59 页 / 共 60 页 ====================
       id: 'cv_08_all',
       type: 'dialogue',
       speaker: '海黛',
@@ -3065,8 +3035,6 @@ export const conv_ch1: ChapterData = {
       next: 'cv_09'
     },
     cv_09: {
-
-==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 60 页 / 共 60 页 ====================
       id: 'cv_09',
       type: 'choice',
       speaker: '命运见证者',
@@ -3097,6 +3065,8 @@ export const conv_ch1: ChapterData = {
       ]
     },
     cv_10: {
+
+==================== 孤岛归帆互动叙事小游戏软件 V1.0    第 60 页 / 共 60 页 ====================
       id: 'cv_10',
       type: 'dialogue',
       narration: true,
