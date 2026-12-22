@@ -41,7 +41,7 @@ const checks = [
   { name: 'game.json 存在且为竖屏 portrait', ok: gameJson.deviceOrientation === 'portrait' },
   { name: '主包体小于 4 MB 微信上限', ok: getDirSize(wxRoot) < 4 * 1024 * 1024, detail: (getDirSize(wxRoot) / 1024 / 1024).toFixed(2) + ' MB' },
   { name: '启动页《健康游戏忠告》完整8句已实装', ok: rendererTxt.includes('抵制不良游戏，拒绝盗版游戏。') && rendererTxt.includes('合理安排时间，享受健康生活。') },
-  { name: 'CADPA 12+ 适龄提示徽标与弹窗已实装', ok: rendererTxt.includes("'12+'") && rendererTxt.includes('CADPA 12+ 适龄提示说明') },
+  { name: '未手绘非官方适龄图标（由微信 MP 后台平台统一自动展示）', ok: !rendererTxt.includes('drawCadpa12Badge') },
   { name: '《用户隐私保护指引》首次弹窗与退出兼容已实装', ok: rendererTxt.includes('用户隐私保护指引') && engineTxt.includes('exitMiniProgram') },
   { name: '无违规直接外部收款码/虚拟支付字样', ok: !rendererTxt.includes('tip_qr') && !rendererTxt.includes('wx.requestMidasPayment') },
   { name: '全量 21 幕剧本高危敏感词检测', ok: hits.length === 0, detail: hits.length ? JSON.stringify(hits) : '0 命中' }

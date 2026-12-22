@@ -169,44 +169,6 @@
       }
     }
 
-    function drawCadpa12Badge(x, y, w, h, onTap) {
-      // Official CADPA (T/CADPA 1-2021) 12+ blue badge: blue body with CADPA + 12+, white bottom bar "适龄提示"
-      var r = 6;
-      var footerH = Math.round(h * 0.28);
-      ctx.save();
-      UI.drawRoundRect(ctx, x, y, w, h, r);
-      ctx.fillStyle = '#0071bc';
-      ctx.fill();
-      ctx.clip();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(x, y + h - footerH, w, footerH);
-
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-      ctx.font = '700 ' + Math.max(7, Math.round(w * 0.16)) + 'px Arial, sans-serif';
-      ctx.fillText('CADPA', x + w / 2, y + Math.round((h - footerH) * 0.24));
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '800 ' + Math.round(w * 0.42) + 'px Arial, sans-serif';
-      ctx.fillText('12+', x + w / 2, y + Math.round((h - footerH) * 0.65));
-
-      ctx.fillStyle = '#0071bc';
-      ctx.font = '700 ' + Math.max(8, Math.round(w * 0.2)) + 'px "PingFang SC", "HarmonyOS Sans", sans-serif';
-      ctx.fillText('适龄提示', x + w / 2, y + h - footerH / 2 + 0.5);
-      ctx.restore();
-
-      UI.drawRoundRect(ctx, x, y, w, h, r);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      if (onTap) {
-        hits.push({ x: x - 4, y: y - 4, w: w + 8, h: h + 8, onTap: onTap });
-      }
-    }
-
     /* ==================== HEALTH ADVICE SPLASH (WECHAT MANDATORY) ==================== */
     function renderSplash() {
       ctx.fillStyle = '#090d16';
@@ -254,9 +216,6 @@
       ctx.fillText('注意自我保护，谨防受骗上当。', W / 2, boxY + 80);
       ctx.fillText('适度游戏益脑，沉迷游戏伤身。', W / 2, boxY + 102);
       ctx.fillText('合理安排时间，享受健康生活。', W / 2, boxY + 124);
-
-      // Official CADPA 12+ badge displayed clearly on splash screen below Health Game Advice
-      drawCadpa12Badge(W / 2 - 23, boxY + boxH + 16, 46, 54);
 
       ctx.fillStyle = '#8b96ad';
       ctx.font = '500 10px "PingFang SC", sans-serif';
@@ -353,12 +312,6 @@
       ctx.fillStyle = '#fff5e0';
       ctx.font = '700 ' + (compactScreen ? 24 : 26) + 'px "Songti SC", "HarmonyOS Sans", "PingFang SC", serif';
       ctx.fillText('孤岛归帆', W / 2, titleY + 15);
-
-      // Official CADPA 12+ Age Rating Badge placed cleanly in unobstructed header right (zero overlap with capsule or card!)
-      drawCadpa12Badge(W - 62, topY + (compactScreen ? 22 : 28), 46, compactScreen ? 50 : 54, function () {
-        audio.playSfx('tap');
-        engine.openModal('age');
-      });
 
       // Showcase Card
       var cardX = 16;
