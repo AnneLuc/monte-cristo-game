@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ENDINGS } from '../data/endings';
+import { ENDINGS, FATE_TRACE_RULES } from '../data/endings';
 import { CONVERGENCE_REQUIRED_ROUTES, ROUTES } from '../data/routes';
 import { EndingId, GameState } from '../types/game';
 import { EndingPosterModal } from './EndingPosterModal';
@@ -35,6 +35,9 @@ export const EndingScreen: React.FC<Props> = ({
     !ending.isBadEnd &&
     ending.routeId !== 'convergence' &&
     state.completedRoutes.length >= CONVERGENCE_REQUIRED_ROUTES;
+  const fateTrace = FATE_TRACE_RULES.filter(
+    (r) => r.routeId === ending.routeId && Boolean(state.flags[r.flag])
+  ).slice(-5);
 
   return (
     <div className="stage-area" style={{ justifyContent: 'space-between' }}>
@@ -112,6 +115,39 @@ export const EndingScreen: React.FC<Props> = ({
             </div>
           )}
         </div>
+
+        {/* Fate Trajectory Recap (Dynamic memory of player's actual choices in this run) */}
+        {!ending.isBadEnd && fateTrace.length > 0 && (
+          <div
+            style={{
+              background: 'rgba(13, 19, 32, 0.88)',
+              border: '1px solid rgba(212, 175, 106, 0.42)',
+              borderRadius: 12,
+              padding: '11px 13px'
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'var(--font-serif)',
+                fontSize: 12.5,
+                fontWeight: 700,
+                color: 'var(--accent-gold-soft)',
+                marginBottom: 7,
+                letterSpacing: '0.06em'
+              }}
+            >
+              ✦ 你的命运抉择轨迹（你亲手织就了这个结局）
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {fateTrace.map((item) => (
+                <div key={item.flag} style={{ fontSize: 11.5, color: '#dfd6c5', lineHeight: 1.5 }}>
+                  <span style={{ color: routeMeta.accentColor, fontWeight: 700 }}>[{item.stage}]</span>{' '}
+                  {item.summary}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Run summary stats (route-aware) */}
         <div

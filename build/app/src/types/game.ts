@@ -299,6 +299,12 @@ export type StoryNode =
     }
   | {
       id: string;
+      type: 'branch_ending';
+      routes: Partial<Record<EndingId, string>>;
+      fallbackNext: string;
+    }
+  | {
+      id: string;
       type: 'bad_end';
       endingId: EndingId;
       retryNodeId: string;

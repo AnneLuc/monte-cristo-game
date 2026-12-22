@@ -712,16 +712,93 @@ export const mer_ch4: ChapterData = {
     },
     m4_09: {
       id: 'm4_09',
+      type: 'branch_ending',
+      routes: {
+        end_mer_dawn_reconcile: 'm4_epi_dawn_1',
+        end_mer_marseille_lantern: 'm4_epi_lantern_1',
+        end_mer_gilded_cage: 'm4_epi_cage_1'
+      },
+      fallbackNext: 'm4_epi_lantern_1'
+    },
+    /* ---- 梅塞苔丝专属终幕 1：《晨曦释怀》 ---- */
+    m4_epi_dawn_1: {
+      id: 'm4_epi_dawn_1',
       type: 'dialogue',
+      scene: 'sc_sunrise_sea',
+      locationLabel: '1838 年 10 月 5 日清晨 · 马赛海崖',
+      speaker: '基督山伯爵',
+      character: 'count',
+      mood: 'warm',
+      secondaryCharacter: 'mercedes',
+      secondaryMood: 'warm',
+      sfx: 'chord',
+      text: '临别那夜，伯爵将当年你亲手缝制的褪色旧丝帕放回你掌心，声音不再带一丝锋芒：“你从未亏欠过我，梅塞苔丝。愿地中海的晨光，替我们照亮各自的新途。”',
+      effect: 'gold-flash',
+      next: 'm4_epi_dawn_2'
+    },
+    m4_epi_dawn_2: {
+      id: 'm4_epi_dawn_2',
+      type: 'dialogue',
+      scene: 'sc_sunrise_sea',
+      speaker: '梅塞苔丝',
+      character: 'mercedes',
+      mood: 'warm',
+      text: '十月五日清晨，你独自立在马赛高崖远眺东方。金红晨雾间，一艘白帆正破浪远去。你抬手拂过被海风吹乱的鬓发，轻声微笑：“顺风，爱德蒙。”',
+      next: 'm4_end'
+    },
+    /* ---- 梅塞苔丝专属终幕 2：《马赛孤灯》 ---- */
+    m4_epi_lantern_1: {
+      id: 'm4_epi_lantern_1',
+      type: 'dialogue',
+      scene: 'sc_catalan_village',
+      locationLabel: '1838 年深秋 · 加泰罗尼亚白墙小屋',
+      speaker: '阿尔贝·德·莫尔塞夫',
+      character: 'albert',
+      mood: 'warm',
+      secondaryCharacter: 'mercedes',
+      secondaryMood: 'warm',
+      sfx: 'chord',
+      text: '你亲手退还了莫尔塞夫府全部庄园与珠宝。加泰罗尼亚海畔的小院里，换上朴素棉衣的阿尔贝红着眼眶深深拥抱了你：“母亲，您让我终于懂得，真正的荣誉从来不在爵位和金银里。”',
+      next: 'm4_epi_lantern_2'
+    },
+    m4_epi_lantern_2: {
+      id: 'm4_epi_lantern_2',
+      type: 'dialogue',
+      scene: 'sc_catalan_village',
+      speaker: '梅塞苔丝',
+      character: 'mercedes',
+      mood: 'warm',
+      text: '目送儿子踏上远行之路后，你在暮色窗前亲手点起那盏铜制风灯。这一次，你不再是谁的未婚妻，也不再是谁的伯爵夫人——你终于迎着海风，活成了清白自由的自己。',
+      next: 'm4_end'
+    },
+    /* ---- 梅塞苔丝专属终幕 3：《金丝华笼》 ---- */
+    m4_epi_cage_1: {
+      id: 'm4_epi_cage_1',
+      type: 'dialogue',
+      scene: 'sc_mercedes_night',
+      locationLabel: '1838 年冬 · 巴黎空荡公馆',
+      speaker: '阿尔贝·德·莫尔塞夫',
+      character: 'albert',
+      mood: 'sorrow',
+      secondaryCharacter: 'mercedes',
+      secondaryMood: 'sorrow',
+      sfx: 'thunder',
+      text: '巴黎冬夜的壁炉冷火摇曳。阿尔贝拎起简朴行囊站在宴会厅门口，眼神沉痛：“母亲，您保住了莫尔塞夫家的体面，可这座华丽的房子太冷了……请原谅我必须出去呼吸属于自己的空气。”',
+      next: 'm4_epi_cage_2'
+    },
+    m4_epi_cage_2: {
+      id: 'm4_epi_cage_2',
+      type: 'dialogue',
+      scene: 'sc_mercedes_night',
       narration: true,
-      text: '秋风卷落了香榭丽舍大道上的最后一片梧桐叶。你轻轻合上装有旧丝帕的木匣——这一次，你不再是谁的未婚妻，也不再是谁的夫人，你终于只是你自己。',
+      text: '厚重的橡木大门轻轻合上，脚步声消失在漫天飞雪中。水晶吊灯依然璀璨，却只照着孤坐于镀金扶手椅上的“莫尔塞夫夫人”——体面保住了，春天却永远停在了门外。',
       next: 'm4_end'
     },
     m4_end: {
       id: 'm4_end',
       type: 'chapter_end',
       title: '梅塞苔丝篇 · 全剧终',
-      epigraph: '“守望不是困守过去，而是带着清白走向下一次日出。”',
+      epigraph: '“守望不是困守过去，而是直面心底最真实的选择。”',
       resolveFinalEnding: true
     }
   }

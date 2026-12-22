@@ -490,11 +490,34 @@ export const dan_ch3: ChapterData = {
     d3_06b: {
       id: 'd3_06b',
       type: 'dialogue',
+      scene: 'sc_paris_bourse',
       speaker: '丹格拉尔',
       character: 'danglars',
       mood: 'sorrow',
       effect: 'gold-flash',
-      text: '你长叹一声，第一次把公章与地契全部交到清算官手中：“告诉门外所有人，丹格拉尔银行绝不赖账。”虽然一夜散尽豪门荣华，但你背上那道冷汗终于止住了——这一局，你选择在棋盘合拢前亲手退场。',
+      text: '你长叹一声，第一次把银行公章与巴黎豪宅地契全部交到清算官手中：“告诉门外所有储户，丹格拉尔银行按约赔付，绝不赖账。”半生荣华一夜散尽，可你背上那道冷汗终于止住了。',
+      next: 'd3_06b_2'
+    },
+    d3_06b_2: {
+      id: 'd3_06b_2',
+      type: 'dialogue',
+      scene: 'sc_marseille_harbor',
+      locationLabel: '夜航商船 · 驶离马赛外海',
+      narration: true,
+      sfx: 'chord',
+      text: '三日后，你辞去男爵头衔，携女儿欧仁妮仅存的清白积蓄登上驶往热那亚的夜航商船。推开船舱木门时，门缝下却静静躺着一张没有署名的黑边卡片——',
+      next: 'd3_06b_3'
+    },
+    d3_06b_3: {
+      id: 'd3_06b_3',
+      type: 'dialogue',
+      scene: 'sc_marseille_harbor',
+      speaker: '基督山伯爵（留笺）',
+      character: 'count',
+      mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
+      text: '卡片上只有两行凌厉手迹：“丹格拉尔，你算得比二十三年前精明多了。既然肯舍财还清欠储户的债，罗马石窟的餐单，今次便为你撕了。”你望着远处渐隐的马赛灯塔，冷汗瞬间湿透衣襟。',
       next: 'd3_end_retreat'
     },
     d3_end: {
@@ -640,8 +663,22 @@ export const dan_ch4: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'sorrow',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'sorrow',
       effect: 'gold-flash',
       text: '伯爵凝视着你早已在一夜之间尽数花白的鬓发，良久，将最后那五万法郎轻轻放回石桌：“留着它活下去吧。我饶恕你，如同神明终将宽恕我。从此以后，别再把人的性命写进你的账本。”',
+      next: 'd4_08a_2'
+    },
+    d4_08a_2: {
+      id: 'd4_08a_2',
+      type: 'dialogue',
+      scene: 'sc_sunrise_sea',
+      locationLabel: '罗马清晨 · 台伯河畔',
+      speaker: '丹格拉尔',
+      character: 'danglars',
+      mood: 'sorrow',
+      sfx: 'chord',
+      text: '你踉跄爬出冰冷地窟，扑到台伯河边捧水洗脸——水面倒映出你一夜霜白的满头白发。远处街角面包店飘来麦香与晨钟声，昔日的银行家男爵终于对着水面痛哭失声。',
       next: 'd4_end'
     },
     d4_08b: {
@@ -650,7 +687,20 @@ export const dan_ch4: ChapterData = {
       speaker: '基督山伯爵',
       character: 'count',
       mood: 'cold',
+      secondaryCharacter: 'danglars',
+      secondaryMood: 'shock',
       text: '伯爵眼底掠过一丝彻底的厌倦与悲凉：“直到只剩一把枯骨，你心里装的仍只有银币与账簿。罢了——让你带着这颗贪婪却一无所有的空壳灵魂活下去，便是命运对你最严厉的裁决。”',
+      next: 'd4_08b_2'
+    },
+    d4_08b_2: {
+      id: 'd4_08b_2',
+      type: 'dialogue',
+      scene: 'sc_paris_bourse',
+      locationLabel: '1838 年深秋 · 贴满封条的巴黎银行旧址',
+      narration: true,
+      effect: 'shake',
+      sfx: 'thunder',
+      text: '秋风卷起漫天作废的西班牙债券。曾经显赫巴黎的丹格拉尔银行铜门紧锁、贴满商事法庭封条——你死抱怀里空无一物的旧账本喃喃算着虚幻的利润，彻底被自己的贪念吞没。',
       next: 'd4_end'
     },
     d4_end: {

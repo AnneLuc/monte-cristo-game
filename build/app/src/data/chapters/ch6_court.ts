@@ -236,6 +236,7 @@ export const ch6_court: ChapterData = {
           id: 'val_ignore',
           label: '转身离去：维尔福家的悲剧由他自己种下，我无意插手其中的因果',
           sublabel: '冷眼置身事外',
+          setFlag: 'ignored_valentine',
           delta: { iron: 25 },
           next: 'c6_10_ignore'
         }

@@ -379,6 +379,13 @@
         enterCurrentNode();
         return;
       }
+      if (node.type === 'branch_ending') {
+        var resolvedId = resolveFinalEnding();
+        var endTarget = (node.routes && node.routes[resolvedId]) || node.fallbackNext;
+        state.nodeId = endTarget;
+        enterCurrentNode();
+        return;
+      }
 
       if (node.type === 'dialogue') {
         if (node.effect) {
@@ -485,12 +492,12 @@
         return 'end_mer_marseille_lantern';
       }
       if (rid === 'villefort') {
-        if (flags.vil_chose_confess && mercy >= 25) return 'end_vil_confession';
+        if (flags.vil_chose_confess) return 'end_vil_confession';
         if (flags.vil_chose_escape) return 'end_vil_cold_escape';
         return 'end_vil_court_collapse';
       }
       if (rid === 'danglars') {
-        if (flags.dan_chose_retreat && mercy >= 25) return 'end_dan_early_retreat';
+        if (flags.dan_chose_retreat) return 'end_dan_early_retreat';
         if (flags.dan_refused_repent || (iron > mercy + 20 && !flags.dan_repented)) return 'end_dan_golden_ruin';
         return 'end_dan_catacomb_epiphany';
       }

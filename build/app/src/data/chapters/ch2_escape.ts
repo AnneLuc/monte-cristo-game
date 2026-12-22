@@ -246,6 +246,7 @@ export const ch2_escape: ChapterData = {
           label: '化身【布索尼神父】——自称受唐泰斯临终所托前来转交一颗钻石',
           sublabel: '温情告解路线',
           maskIdentity: 'busoni',
+          setFlag: 'mask_busoni',
           delta: { truth: 1, mercy: 5 },
           next: 'c2_switch_busoni'
         },
@@ -254,6 +255,7 @@ export const ch2_escape: ChapterData = {
           label: '化身【水手辛巴达】——豪爽点上好酒，借江湖闲聊把卡德鲁斯灌醉套话',
           sublabel: '江湖酒桌路线',
           maskIdentity: 'sinbad',
+          setFlag: 'mask_sinbad',
           delta: { truth: 1 },
           next: 'c2_switch_sinbad'
         },
@@ -262,6 +264,7 @@ export const ch2_escape: ChapterData = {
           label: '化身【匿名富商】——直接把金袋拍在柜台，明码标价买当年旧案口供',
           sublabel: '重金权谋路线',
           maskIdentity: 'count',
+          setFlag: 'mask_count_early',
           delta: { iron: 6, truth: 1 },
           next: 'c2_switch_rich'
         },
@@ -270,6 +273,7 @@ export const ch2_escape: ChapterData = {
           label: '不作任何伪装，压低帽檐以【归来故人】的压迫感直面旧邻居',
           sublabel: '险中直逼路线',
           maskIdentity: 'dantes',
+          setFlag: 'mask_dantes_raw',
           delta: { exposure: 1, iron: 10 },
           next: 'c2_raw_enter'
         }
@@ -438,6 +442,7 @@ export const ch2_escape: ChapterData = {
           id: 'cade_mercy',
           label: '赠予钻石并郑重告诫他洗手行善，给良心留最后一次机会',
           sublabel: '留一线余地',
+          setFlag: 'cade_mercy',
           delta: { mercy: 10 },
           next: 'c2_09'
         },
@@ -445,6 +450,7 @@ export const ch2_escape: ChapterData = {
           id: 'cade_iron',
           label: '不动声色留下钻石，冷眼看贪婪如何自行反噬这个懦夫',
           sublabel: '冷峻旁观',
+          setFlag: 'cade_iron',
           delta: { iron: 10 },
           next: 'c2_09'
         },
@@ -452,6 +458,7 @@ export const ch2_escape: ChapterData = {
           id: 'cade_contract',
           label: '让他写下签字画押的证词再交出钻石，为日后多留一道后手',
           sublabel: '审慎留证',
+          setFlag: 'cade_contract',
           delta: { truth: 1, iron: 5 },
           next: 'c2_09'
         }

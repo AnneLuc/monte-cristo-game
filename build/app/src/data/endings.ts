@@ -348,3 +348,49 @@ export const ENDING_ORDER: EndingId[] = [
   'bad_dan_bank_run',
   'end_convergence_symphony'
 ];
+
+export interface FateTraceRule {
+  routeId: EndingMeta['routeId'];
+  flag: string;
+  stage: string;
+  summary: string;
+}
+
+export const FATE_TRACE_RULES: FateTraceRule[] = [
+  // 唐泰斯线关键轨迹
+  { routeId: 'dantes', flag: 'oath_strict', stage: '伊夫堡立誓', summary: '你在黑暗囚室立下凛冽誓言，决意让构陷者付出同等代价。' },
+  { routeId: 'dantes', flag: 'oath_balanced', stage: '伊夫堡立誓', summary: '你向恩师起誓恩怨分明，绝不辜负昔日伸出援手的善人。' },
+  { routeId: 'dantes', flag: 'mask_busoni', stage: '加尔桥客栈', summary: '你披上【布索尼神父】黑袍，借告解威严卸下卡德鲁斯防备。' },
+  { routeId: 'dantes', flag: 'mask_sinbad', stage: '加尔桥客栈', summary: '你化身【水手辛巴达】豪爽对饮，从酒桌套出十四年旧闻。' },
+  { routeId: 'dantes', flag: 'mask_count_early', stage: '加尔桥客栈', summary: '你以【匿名富商】重金砸开贪婪之口，直接买下旧案口供。' },
+  { routeId: 'dantes', flag: 'mask_dantes_raw', stage: '加尔桥客栈', summary: '你不戴伪装直面旧邻，用归来者的压迫感震慑了卡德鲁斯。' },
+  { routeId: 'dantes', flag: 'cade_mercy', stage: '处置旧邻', summary: '你赠予钻石并劝诫行善，为怯懦见证者留下一线余地。' },
+  { routeId: 'dantes', flag: 'cade_iron', stage: '处置旧邻', summary: '你冷眼留下钻石，任由贪念自行反噬这位怯懦旧邻。' },
+  { routeId: 'dantes', flag: 'cade_contract', stage: '处置旧邻', summary: '你让卡德鲁斯签字画押留证，步步为营不留后患。' },
+  { routeId: 'dantes', flag: 'save_morrel_julie', stage: '九月五日', summary: '你化名水手辛巴达暗送红丝绸钱袋，无声救下老莫雷尔全家。' },
+  { routeId: 'dantes', flag: 'save_morrel_direct', stage: '九月五日', summary: '你以威尔莫勋爵身份亲自递交清偿票据，结交马克西米利安。' },
+  { routeId: 'dantes', flag: 'save_morrel_banker', stage: '九月五日', summary: '你托银行当众结清全部债务，替老船主在全城挽回清誉。' },
+  { routeId: 'dantes', flag: 'bread_refuse', stage: '面包与盐', summary: '你在莫尔塞夫府冷峻婉拒葡萄，守住地中海古戒。' },
+  { routeId: 'dantes', flag: 'bread_soft', stage: '面包与盐', summary: '你在温室轻叹旧规矩不针对无辜者，暗藏未冷的旧情。' },
+  { routeId: 'dantes', flag: 'bread_deflect', stage: '面包与盐', summary: '你以加泰罗尼亚旧地名试探，令梅塞苔丝瞬间认出真身。' },
+  { routeId: 'dantes', flag: 'mercedes_dream_flag', stage: '决斗前夜', summary: '面对昔日挚爱泣求，你选择放缓布局、与廿三载旧梦和解。' },
+  { routeId: 'dantes', flag: 'spared_albert', stage: '决斗前夜', summary: '你答应绝不伤阿尔贝分毫，在最锋利的时刻守住了仁心。' },
+  { routeId: 'dantes', flag: 'refused_mercedes', stage: '决斗前夜', summary: '你拒绝为任何人收起锋芒，决意将巴黎棋局冷酷走到底。' },
+  { routeId: 'dantes', flag: 'saved_valentine', stage: '维尔福公馆', summary: '你再披布索尼黑袍暗夜施救，为马克西米利安护下瓦朗蒂娜。' },
+  { routeId: 'dantes', flag: 'ignored_valentine', stage: '维尔福公馆', summary: '你在秋雨中转身离去，对维尔福家的悲剧冷眼旁观。' },
+  { routeId: 'dantes', flag: 'pardoned_danglars', stage: '罗马石窟', summary: '你放走了满头白发的丹格拉尔，终于松开紧握廿三年的执念。' },
+  { routeId: 'dantes', flag: 'punished_danglars', stage: '罗马石窟', summary: '你缓缓合上石室铁门，以最铁腕的方式划去最后一个名字。' },
+  // 梅塞苔丝线
+  { routeId: 'mercedes', flag: 'mer_proved_waiting', stage: '深夜对峙', summary: '你出示 1816 马赛港务回执，证明了苦等十八个月的赤诚。' },
+  { routeId: 'mercedes', flag: 'mer_confessed_truth', stage: '坦诚剖白', summary: '你摊开二十三年的误解与伤痛，融化了伯爵眼底的寒冰。' },
+  { routeId: 'mercedes', flag: 'mer_abandoned_estate', stage: '清白新生', summary: '你毅然退还莫尔塞夫全部不义家产，携清白重返海畔。' },
+  { routeId: 'mercedes', flag: 'mer_kept_cage', stage: '深宅体面', summary: '你选择克制沉默保全家族表面体面，却将自己困于华笼。' },
+  // 维尔福线
+  { routeId: 'villefort', flag: 'vil_chose_confess', stage: '黎明抉择', summary: '你在开庭前亲手摘下法袍、护送瓦朗蒂娜离城并主动自首。' },
+  { routeId: 'villefort', flag: 'vil_chose_court', stage: '黎明抉择', summary: '你执意披袍登庭压制指控，终在重罪法庭直面假面崩塌。' },
+  { routeId: 'villefort', flag: 'vil_chose_escape', stage: '黎明抉择', summary: '你提前嗅出杀机连夜弃位出逃，隐姓埋名流亡异乡。' },
+  // 丹格拉尔线
+  { routeId: 'danglars', flag: 'dan_chose_retreat', stage: '交易所风暴', summary: '你识破假电报破绽，果断赔付储户弃爵退场、急流抽身。' },
+  { routeId: 'danglars', flag: 'dan_repented', stage: '罗马石窟', summary: '五百万法郎散尽后你低头忏悔，换得伯爵宽宥与一线余生。' },
+  { routeId: 'danglars', flag: 'dan_refused_repent', stage: '罗马石窟', summary: '身陷绝境仍死抱旧账本不肯悔改，终被贪念彻底反噬。' }
+];

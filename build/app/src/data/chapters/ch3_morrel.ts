@@ -127,6 +127,7 @@ export const ch3_morrel: ChapterData = {
           id: 'save_julie',
           label: '以“水手辛巴达”密信指引莫雷尔之女朱莉，在旧居壁炉架找到红丝绸钱袋',
           sublabel: '隐姓埋名 · 侠义浪漫',
+          setFlag: 'save_morrel_julie',
           delta: { mercy: 15, truth: 1 },
           grantClue: 'E05',
           next: 'c3_04'
@@ -135,6 +136,7 @@ export const ch3_morrel: ChapterData = {
           id: 'save_direct',
           label: '以威尔莫勋爵身份亲自敲开书房递上清偿票据，顺带结交马克西米利安',
           sublabel: '当面托付 · 稳妥高效',
+          setFlag: 'save_morrel_direct',
           delta: { mercy: 10, iron: 5 },
           grantClue: 'E05',
           next: 'c3_04'
@@ -143,6 +145,7 @@ export const ch3_morrel: ChapterData = {
           id: 'save_banker',
           label: '委托马赛银行行长当众宣布所有债务已结清，让全城见证莫雷尔的清誉',
           sublabel: '公开扬名 · 恢复商誉',
+          setFlag: 'save_morrel_banker',
           delta: { mercy: 12, truth: 1 },
           grantClue: 'E05',
           next: 'c3_04'

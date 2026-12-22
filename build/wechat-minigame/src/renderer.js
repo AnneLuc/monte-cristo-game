@@ -989,6 +989,47 @@
         ctx.fillText('—— ' + end.signature, cardX + cardW - 18, ly + 4);
         ly += 26;
       }
+
+      // Dynamic Fate Trajectory Recap inside the scrollable parchment card
+      if (!end.isBadEnd && DATA.FATE_TRACE_RULES && st && st.flags) {
+        var matchedTrace = [];
+        for (var tr = 0; tr < DATA.FATE_TRACE_RULES.length; tr++) {
+          var rule = DATA.FATE_TRACE_RULES[tr];
+          if (rule.routeId === end.routeId && st.flags[rule.flag]) {
+            matchedTrace.push(rule);
+          }
+        }
+        if (matchedTrace.length > 5) {
+          matchedTrace = matchedTrace.slice(matchedTrace.length - 5);
+        }
+        if (matchedTrace.length > 0) {
+          ly += 6;
+          ctx.strokeStyle = 'rgba(138, 102, 50, 0.38)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cardX + 18, ly);
+          ctx.lineTo(cardX + cardW - 18, ly);
+          ctx.stroke();
+          ly += 12;
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#6e4a1f';
+          ctx.font = '700 12px "Songti SC", "PingFang SC", serif';
+          ctx.fillText('✦ 你的命运抉择轨迹（你亲手织就了这个结局）', cardX + 18, ly);
+          ly += 20;
+
+          ctx.fillStyle = '#3c2b18';
+          ctx.font = '500 11.5px "PingFang SC", "HarmonyOS Sans", sans-serif';
+          for (var ti = 0; ti < matchedTrace.length; ti++) {
+            var trLines = UI.wrapText(ctx, '· [' + matchedTrace[ti].stage + '] ' + matchedTrace[ti].summary, cardW - 36);
+            for (var tl = 0; tl < trLines.length; tl++) {
+              ctx.fillText(trLines[tl], cardX + 18, ly);
+              ly += 17;
+            }
+            ly += 4;
+          }
+        }
+      }
       ctx.restore();
       activeScrollMax = Math.max(0, ly + engine.getModalScrollY() - (y + cardH) + 20);
 

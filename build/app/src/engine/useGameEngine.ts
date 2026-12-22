@@ -226,7 +226,7 @@ export function resolveFinalEnding(state: GameState): EndingId {
   }
 
   if (routeId === 'villefort') {
-    if (flags.vil_chose_confess && mercy >= 25) {
+    if (flags.vil_chose_confess) {
       return 'end_vil_confession';
     }
     if (flags.vil_chose_escape) {
@@ -236,7 +236,7 @@ export function resolveFinalEnding(state: GameState): EndingId {
   }
 
   if (routeId === 'danglars') {
-    if (flags.dan_chose_retreat && mercy >= 25) {
+    if (flags.dan_chose_retreat) {
       return 'end_dan_early_retreat';
     }
     if (flags.dan_refused_repent || (iron > mercy + 20 && !flags.dan_repented)) {
@@ -451,6 +451,10 @@ export function useGameEngine() {
       setScreen('ending');
     } else if (currentNode.type === 'branch_flag') {
       const target = state.flags[currentNode.flag] ? currentNode.trueNext : currentNode.falseNext;
+      setState((prev) => ({ ...prev, nodeId: target }));
+    } else if (currentNode.type === 'branch_ending') {
+      const eid = resolveFinalEnding(state);
+      const target = currentNode.routes[eid] ?? currentNode.fallbackNext;
       setState((prev) => ({ ...prev, nodeId: target }));
     }
   }, [

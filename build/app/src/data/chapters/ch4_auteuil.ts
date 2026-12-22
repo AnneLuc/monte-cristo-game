@@ -50,6 +50,7 @@ export const ch4_auteuil: ChapterData = {
           id: 'bread_refuse',
           label: '礼貌躬身婉拒：“夫人美意心领，只是我在东方养成古怪戒律，绝不食主人家一粟一水。”',
           sublabel: '冷峻守戒',
+          setFlag: 'bread_refuse',
           delta: { iron: 8, truth: 1 },
           next: 'c4_03_refuse'
         },
@@ -57,6 +58,7 @@ export const ch4_auteuil: ChapterData = {
           id: 'bread_soft',
           label: '轻声叹息：“夫人，即便隔着二十三年风雨，也并非所有旧规矩都针对无辜之人。”',
           sublabel: '暗藏温情',
+          setFlag: 'bread_soft',
           delta: { mercy: 10 },
           next: 'c4_03_soft'
         },
@@ -64,6 +66,7 @@ export const ch4_auteuil: ChapterData = {
           id: 'bread_deflect',
           label: '举杯轻笑岔开：“巴黎的葡萄虽甜，却比不上马赛海风吹拂过的加泰罗尼亚果园。”',
           sublabel: '以旧地名试探',
+          setFlag: 'bread_deflect',
           delta: { truth: 1, mercy: 5 },
           next: 'c4_03_refuse'
         }

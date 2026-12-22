@@ -188,7 +188,25 @@ export const ch5_peers: ChapterData = {
       narration: true,
       text: '决斗前夜，书房内两支白烛摇曳。一阵急促叩门声后，面色苍白的梅塞苔丝独自步入烛影之中，唤出了一个二十三年无人呼喊的名字。',
       sfx: 'chord',
-      next: 'c5_07'
+      next: 'c5_07_branch'
+    },
+    c5_07_branch: {
+      id: 'c5_07_branch',
+      type: 'branch_flag',
+      flag: 'bread_soft',
+      trueNext: 'c5_07_soft',
+      falseNext: 'c5_07'
+    },
+    c5_07_soft: {
+      id: 'c5_07_soft',
+      type: 'dialogue',
+      speaker: '梅塞苔丝',
+      character: 'mercedes',
+      mood: 'sorrow',
+      secondaryCharacter: 'count',
+      secondaryMood: 'tense',
+      text: '爱德蒙……从你在莫尔塞夫府温室里轻叹那句“旧规矩不针对无辜之人”起，我就知道你心里还没有完全变成寒冰。当年是我怯懦，误信你死在狱中才嫁给费尔南……求你看在那句尚未冷透的旧情上，饶过一无所知的阿尔贝！',
+      next: 'c5_08'
     },
     c5_07: {
       id: 'c5_07',

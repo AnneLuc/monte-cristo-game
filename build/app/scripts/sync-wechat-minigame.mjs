@@ -28,7 +28,7 @@ const built = esbuild.buildSync({
       export { CHAPTERS, CHAPTER_ORDER } from './src/data/chapters/index';
       export { CHARACTERS, CHARACTER_ORDER, PARIS_CHAPTER_IDS } from './src/data/characters';
       export { CLUES, CLUE_ORDER } from './src/data/clues';
-      export { ENDINGS, ENDING_ORDER } from './src/data/endings';
+      export { ENDINGS, ENDING_ORDER, FATE_TRACE_RULES } from './src/data/endings';
       export { IDENTITIES } from './src/data/identities';
       export { ROUTES, PLAYABLE_ROUTE_ORDER, ALL_ROUTE_ORDER, CONVERGENCE_REQUIRED_ROUTES, getRouteForChapter } from './src/data/routes';
       export { ACHIEVEMENTS, ACHIEVEMENT_MAP } from './src/data/achievements';
@@ -57,6 +57,7 @@ const payload = {
   CLUE_ORDER: mod.exports.CLUE_ORDER,
   ENDINGS: mod.exports.ENDINGS,
   ENDING_ORDER: mod.exports.ENDING_ORDER,
+  FATE_TRACE_RULES: mod.exports.FATE_TRACE_RULES,
   IDENTITIES: mod.exports.IDENTITIES,
   ROUTES: mod.exports.ROUTES,
   PLAYABLE_ROUTE_ORDER: mod.exports.PLAYABLE_ROUTE_ORDER,
